@@ -13,9 +13,10 @@
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0x0a1226, 30, 400);
   const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 500);
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.shadowMap.enabled = true;
+  // Ограничиваем нагрузку на GPU: на Retina/DPR=2 браузер иначе рисует в 4 раза больше пикселей.
+  const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.shadowMap.enabled = false;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   // r128: никакого color management / tone mapping не нужно — оригинальный яркий вид игры
   // Защита от «белого экрана»: если GPU теряет контекст (перегруз), пробуем восстановить
@@ -1393,13 +1394,26 @@ return g;
     }
   }
 
+  function removeEnemy(e) {
+    scene.remove(e.mesh);
+    if (e.label) scene.remove(e.label);
+    // Геометрия слизней создаётся заново на каждом спавне. Освобождаем её сразу,
+    // иначе при долгой игре GPU-память постепенно заканчивается и экран пропадает.
+    if (e.type === "slime" && e.mesh) {
+      e.mesh.traverse((part) => {
+        if (part.geometry) part.geometry.dispose();
+        if (part.material) {
+          const materials = Array.isArray(part.material) ? part.material : [part.material];
+          materials.forEach((material) => material.dispose());
+        }
+      });
+    }
+  }
+
   function resetGame() {
     // remove old meshes
     shots.forEach((s) => scene.remove(s.mesh));
-    enemies.forEach((e) => {
-      scene.remove(e.mesh);
-      if (e.label) scene.remove(e.label);
-    });
+    enemies.forEach(removeEnemy);
     bonuses.forEach((b) => scene.remove(b.mesh));
     particles.forEach((p) => scene.remove(p.mesh));
     smoke.forEach((s) => scene.remove(s.mesh));
@@ -1914,8 +1928,8 @@ return g;
       const hasFrozen = enemies.some((e) => e.frozen);
       if (freezeActive && hasFrozen) {
         spawnTimer = 200;
-      } else if (enemies.length >= 14) {
-        // защита от перегруза: не даём толпе врагов заполнить экран (GPU и так нагружен)
+      } else if (enemies.length >= (planetMode ? 8 : 14)) {
+        // Слизни состоят из нескольких мешей: ограничиваем их число, чтобы не терять WebGL-контекст на слабых устройствах.
         spawnTimer = 500;
       } else {
         spawnEnemy();
@@ -1956,8 +1970,7 @@ return g;
         if (dx * dx + dy * dy < (s.r + e.r) * (s.r + e.r)) {
           enemies.splice(i, 1);
           shots.splice(j, 1);
-          scene.remove(e.mesh);
-          if (e.label) scene.remove(e.label);
+          removeEnemy(e);
           scene.remove(s.mesh);
            const gained = e.type === "nun" ? 25 : e.type === "meteor" ? 15 : e.type === "slime" ? 12 : (scoreBoost ? 20 : 10);
            score += gained;
@@ -2004,8 +2017,7 @@ return g;
       }
       if (e.y + e.r >= H - 70) {
         enemies.splice(i, 1);
-        scene.remove(e.mesh);
-        if (e.label) scene.remove(e.label);
+        removeEnemy(e);
          lives -= (perks.includes("score") ? 2 : 1);
          if (e.frozen && !enemies.some((x) => x.frozen)) freezeUntil = 0;
         addParticles(e.x, H - 70, 0xff4d4d, 24);
@@ -2036,8 +2048,7 @@ return g;
              if (e.y >= 0 && e.y <= H) {
                gained += e.type === "nun" ? 25 : 10;
                addParticles(e.x, e.y, 0xffaa00, 28);
-               try { scene.remove(e.mesh); } catch (err) {}
-               if (e.label) try { scene.remove(e.label); } catch (err) {}
+               try { removeEnemy(e); } catch (err) {}
                enemies.splice(j, 1);
              }
            }
@@ -2748,10 +2759,10 @@ for (const h of houses) {
       // для каждого меша — толпа слизней на высоких уровнях перегружала GPU
       // (падение FPS до нуля и потеря WebGL-контекста => белый экран).
     });
-    const blob = new THREE.Mesh(new THREE.SphereGeometry(0.92, 32, 24), bodyMat);
+    const blob = new THREE.Mesh(new THREE.SphereGeometry(0.92, 24, 16), bodyMat);
     blob.scale.set(1, 0.68, 1); blob.castShadow = true; g.add(blob);
     // «пузико» — упрощённая нижняя часть, чтобы сидело на земле
-    const baseBlob = new THREE.Mesh(new THREE.SphereGeometry(0.85, 24, 16), bodyMat);
+    const baseBlob = new THREE.Mesh(new THREE.SphereGeometry(0.85, 18, 12), bodyMat);
     baseBlob.scale.set(1.05, 0.35, 1.05); baseBlob.position.y = -0.35; g.add(baseBlob);
     // внутреннее ядро (как у реальной слизи с «сердцем»)
     const core = new THREE.Mesh(new THREE.SphereGeometry(0.35, 16, 12), new THREE.MeshStandardMaterial({ color: 0x8affaa, emissive: 0x44cc66, emissiveIntensity: 1.4, transparent: true, opacity: 0.5, roughness: 0.2 }));
@@ -3246,7 +3257,7 @@ for (const h of houses) {
   function startCinematicInner(kind) {
     cinematicKind = kind;
     cinematic = { start: performance.now() };
-    for (const e of enemies) { scene.remove(e.mesh); if (e.label) scene.remove(e.label); }
+    for (const e of enemies) removeEnemy(e);
     enemies = [];
     for (const b of bonuses) { scene.remove(b.mesh); if (b.label) scene.remove(b.label); }
     bonuses = [];
