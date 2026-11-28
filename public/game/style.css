@@ -21,3 +21,163 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: #050510; f
   #hud { font-size: 13px; }
   #overlayInner h1 { font-size: 28px; }
 }
+
+/* Winter holiday refresh */
+html, body { background: #061322; }
+#gameWrap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, transparent 42%, rgba(4, 12, 27, .32) 100%);
+}
+#hud {
+  top: max(12px, env(safe-area-inset-top));
+  left: 14px;
+  right: auto;
+  max-width: calc(100% - 110px);
+  gap: 8px;
+  padding: 9px 12px;
+  border: 1px solid rgba(183, 224, 255, .2);
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(9, 26, 47, .84), rgba(7, 42, 54, .64));
+  box-shadow: 0 10px 35px rgba(0, 0, 0, .24), inset 0 1px rgba(255, 255, 255, .08);
+  backdrop-filter: blur(12px);
+  text-shadow: 0 1px 8px #00101b;
+}
+#hud > div {
+  padding: 5px 9px;
+  border-radius: 10px;
+  color: #e9f7ff;
+  background: rgba(220, 244, 255, .075);
+  font-size: 13px;
+  letter-spacing: .02em;
+}
+#hud .score { color: #ffe6a0; }
+#hud #level { color: #8fe8cf; }
+#overlay {
+  overflow: hidden;
+  padding: max(18px, env(safe-area-inset-top)) 14px max(18px, env(safe-area-inset-bottom));
+  background:
+    radial-gradient(ellipse at 50% 25%, rgba(36, 104, 132, .3), transparent 48%),
+    linear-gradient(145deg, rgba(3, 13, 29, .84), rgba(5, 26, 40, .84));
+  backdrop-filter: blur(5px);
+}
+#overlay::before, #overlay::after {
+  content: "✦  ·  ❄  ·  ✧  ·  ❄  ·  ✦";
+  position: absolute;
+  left: 50%;
+  color: rgba(210, 242, 255, .18);
+  font-size: clamp(20px, 5vw, 46px);
+  letter-spacing: .45em;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: snow-drift 8s ease-in-out infinite alternate;
+}
+#overlay::before { top: 8%; transform: translateX(-50%); }
+#overlay::after { bottom: 7%; transform: translateX(-50%); animation-delay: -4s; }
+#overlayInner {
+  position: relative;
+  z-index: 1;
+  gap: 11px;
+  width: min(92vw, 500px);
+  max-height: 88vh;
+  padding: 12px clamp(18px, 5vw, 34px);
+  border: 1px solid rgba(205, 237, 255, .24);
+  border-radius: 26px;
+  background: linear-gradient(155deg, rgba(12, 35, 54, .94), rgba(7, 21, 37, .94));
+  box-shadow: 0 28px 90px rgba(0, 0, 0, .48), 0 0 55px rgba(89, 205, 220, .1), inset 0 1px rgba(255, 255, 255, .1);
+  scrollbar-color: rgba(151, 211, 226, .4) transparent;
+}
+#overlayInner h1 {
+  margin: 0;
+  color: #fff3cd;
+  font-size: clamp(30px, 7vw, 46px);
+  line-height: 1.05;
+  text-align: center;
+  letter-spacing: -.04em;
+  text-shadow: 0 3px 0 #6d243b, 0 0 25px rgba(255, 198, 97, .34);
+}
+#overlayInner p { color: #c7d9e5; line-height: 1.55; }
+#overlayInner .menu-subtitle {
+  color: #8fe8cf;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .17em;
+}
+.holiday-crest {
+  position: relative;
+  display: grid;
+  width: 92px;
+  height: 76px;
+  place-items: center;
+  margin-bottom: 1px;
+  border: 1px solid rgba(255, 222, 157, .38);
+  border-radius: 28px 28px 38px 38px;
+  background: radial-gradient(circle at 50% 25%, rgba(255, 235, 179, .18), rgba(30, 91, 96, .22) 60%, rgba(5, 19, 35, .25));
+  box-shadow: 0 0 34px rgba(255, 210, 125, .12), inset 0 0 28px rgba(124, 217, 221, .1);
+  animation: crest-float 3s ease-in-out infinite;
+}
+.crest-present { font-size: 40px; filter: drop-shadow(0 7px 12px rgba(0, 0, 0, .45)); }
+.crest-snow { position: absolute; top: 11px; left: 12px; color: #a8eaff; font-size: 20px; animation: snow-spin 8s linear infinite; }
+.crest-snow-right { top: auto; left: auto; right: 12px; bottom: 10px; color: #ffe29a; font-size: 17px; animation-direction: reverse; }
+.seasonal-note {
+  width: 100%;
+  padding: 10px 13px;
+  border: 1px solid rgba(127, 215, 210, .19);
+  border-radius: 13px;
+  background: linear-gradient(100deg, rgba(19, 94, 92, .22), rgba(40, 77, 114, .2));
+  color: #d2e8ed;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+}
+#overlayInner button {
+  min-height: 46px;
+  margin-top: 5px;
+  border: 1px solid rgba(255, 237, 192, .56);
+  border-radius: 14px;
+  background: linear-gradient(135deg, #c83c4e, #8d243b 58%, #6d243b);
+  color: #fff8e8;
+  font-weight: 800;
+  box-shadow: 0 9px 24px rgba(100, 16, 34, .32), inset 0 1px rgba(255, 255, 255, .18);
+  transition: transform .18s ease, filter .18s ease, box-shadow .18s ease;
+}
+#overlayInner button:hover { transform: translateY(-2px); filter: brightness(1.12); box-shadow: 0 13px 28px rgba(100, 16, 34, .42); }
+#overlayInner input { border: 1px solid rgba(176, 220, 238, .24); background: rgba(4, 16, 30, .84); color: white; }
+#backToSiteBtn {
+  top: max(12px, env(safe-area-inset-top));
+  right: 12px;
+  border: 1px solid rgba(210, 238, 255, .24);
+  border-radius: 12px;
+  background: rgba(10, 34, 52, .78);
+  color: #eaf8ff;
+  backdrop-filter: blur(10px);
+}
+#fireBtn {
+  right: 22px;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  border: 2px solid rgba(255, 241, 206, .62);
+  background: radial-gradient(circle at 30% 24%, #ffe5a1, #d13d50 48%, #792442);
+  box-shadow: 0 0 24px rgba(255, 91, 98, .36), 0 8px 25px rgba(0, 0, 0, .45);
+}
+@keyframes crest-float { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-7px) rotate(2deg); } }
+@keyframes snow-spin { to { transform: rotate(360deg); } }
+@keyframes snow-drift { from { margin-left: -10px; opacity: .6; } to { margin-left: 10px; opacity: 1; } }
+@media (max-width: 600px) {
+  #hud { top: max(8px, env(safe-area-inset-top)); left: 8px; right: 92px; max-width: none; gap: 5px; padding: 7px; border-radius: 13px; }
+  #hud > div { padding: 4px 6px; font-size: 11px; }
+  #overlayInner { width: min(94vw, 500px); padding: 19px 16px; gap: 9px; border-radius: 21px; }
+  .holiday-crest { width: 92px; height: 76px; border-radius: 23px 23px 30px 30px; }
+  .crest-present { font-size: 40px; }
+  #overlayInner .menu-subtitle { font-size: 9px; letter-spacing: .12em; }
+  .seasonal-note { font-size: 11px; }
+  #fireBtn { right: 14px; width: 68px; height: 68px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+}
+#leaderboard { width: 100%; }
+#tgWidgetContainer { width: 100%; }
+#overlayInner h3 { margin-top: 5px; color: #ffe6a0 !important; }
+#overlayInner .menu-subtitle { text-align: center; }

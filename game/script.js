@@ -423,12 +423,59 @@ for (let i = 0; i < 6; i++) {
     g.position.set(x, ground.position.y, z);
     scene.add(g);
     g.userData.decor = true;
+    g.userData.christmasTree = true;
     return g;
   }
   for (let i = 0; i < 12; i++) {
      makeTree(-12, -80 + i * 14);
      makeTree(12, -80 + i * 14);
   }
+
+  // Новогодние гирлянды: лёгкие emissive-огоньки на елях (один общий материал на цвет).
+  const garlandMats = [0xff334d, 0xffd166, 0x52e3a4, 0x74c7ff].map((color) =>
+    new THREE.MeshBasicMaterial({ color, transparent: true }),
+  );
+  const garlandBulbGeo = new THREE.SphereGeometry(0.11, 6, 5);
+  const garlandTrees = [];
+  for (const object of scene.children) {
+    if (object.userData && object.userData.christmasTree) garlandTrees.push(object);
+  }
+  garlandTrees.forEach((tree, treeIndex) => {
+    if (treeIndex % 2) return;
+    for (let tier = 0; tier < 3; tier++) {
+      const radius = 1.7 - tier * 0.42;
+      for (let bulb = 0; bulb < 7; bulb++) {
+        const angle = (bulb / 7) * Math.PI * 2 + tier * 0.55;
+        const light = new THREE.Mesh(garlandBulbGeo, garlandMats[(bulb + tier) % garlandMats.length]);
+        light.position.set(Math.cos(angle) * radius, 3.1 + tier * 1.1, Math.sin(angle) * radius);
+        light.userData.garlandPhase = bulb * 0.8 + tier * 1.7 + treeIndex;
+        tree.add(light);
+      }
+    }
+  });
+
+  // Новогодний подарок у дороги — компактная low-poly 3D-модель.
+  const holidayGift = new THREE.Group();
+  const giftBox = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.85, 1.0), new THREE.MeshStandardMaterial({ color: 0xb51f3b, roughness: 0.42, metalness: 0.12 }));
+  giftBox.position.y = 0.45;
+  holidayGift.add(giftBox);
+  const giftRibbonMat = new THREE.MeshStandardMaterial({ color: 0xffd166, metalness: 0.55, roughness: 0.28, emissive: 0x7a4c00, emissiveIntensity: 0.45 });
+  const ribbonA = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.88, 1.04), giftRibbonMat);
+  ribbonA.position.y = 0.45;
+  const ribbonB = new THREE.Mesh(new THREE.BoxGeometry(1.19, 0.88, 0.16), giftRibbonMat);
+  ribbonB.position.y = 0.45;
+  holidayGift.add(ribbonA, ribbonB);
+  const bowL = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.055, 7, 12, Math.PI * 1.65), giftRibbonMat);
+  bowL.position.set(-0.13, 0.98, 0);
+  bowL.rotation.z = -0.35;
+  const bowR = bowL.clone();
+  bowR.position.x = 0.13;
+  bowR.rotation.z = Math.PI + 0.35;
+  holidayGift.add(bowL, bowR);
+  holidayGift.position.set(-4.2, ground.position.y, -10);
+  holidayGift.userData.decor = true;
+  scene.add(holidayGift);
+
   // fence along road
   for (let z = -100; z <= 100; z += 4) {
     const post = new THREE.Mesh(
@@ -2177,6 +2224,18 @@ return g;
           u.baseX = (Math.random() - 0.5) * (W * SCALE + 10);
         }
       }
+      // Плавное мерцание гирлянд без новых источников света и тяжёлых постэффектов.
+      for (const tree of garlandTrees) {
+        for (const bulb of tree.children) {
+          if (bulb.userData && bulb.userData.garlandPhase !== undefined) {
+            const wave = 0.55 + 0.45 * Math.sin(nowS / 320 + bulb.userData.garlandPhase);
+            bulb.scale.setScalar(0.72 + wave * 0.5);
+            bulb.material.opacity = 0.72 + wave * 0.28;
+          }
+        }
+      }
+      holidayGift.rotation.y = Math.sin(nowS / 1600) * 0.12;
+      holidayGift.position.y = ground.position.y + 0.08 + Math.sin(nowS / 500) * 0.07;
     }
 
 // player mesh
@@ -3717,12 +3776,22 @@ for (const h of houses) {
   function buildMenu() {
     overlay.classList.remove("hidden");
     overlayInner.innerHTML = "";
+    const crest = document.createElement("div");
+    crest.className = "holiday-crest";
+    crest.setAttribute("aria-hidden", "true");
+    crest.innerHTML = "<span class=\"crest-snow\">❄</span><span class=\"crest-present\">🎁</span><span class=\"crest-snow crest-snow-right\">❄</span>";
+    overlayInner.appendChild(crest);
     const h1 = document.createElement("h1");
     h1.textContent = "Sweet Zombie Hunt";
     overlayInner.appendChild(h1);
     const sub = document.createElement("p");
-    sub.textContent = "New Year Vape Edition — 3D";
+    sub.className = "menu-subtitle";
+    sub.textContent = "НОВОГОДНИЙ 3D-ЗАБЕГ · СЕЗОН 2026";
     overlayInner.appendChild(sub);
+    const seasonalNote = document.createElement("div");
+    seasonalNote.className = "seasonal-note";
+    seasonalNote.textContent = "🎄 Заснеженный Sweet Hollow ждёт защитника · Собирай подарки и отбейся от злых Сант";
+    overlayInner.appendChild(seasonalNote);
     // —— РЮКЗАК (3 слота, предметы НАВСЕГДА) ——
     let _menuPerks = [];
     try { _menuPerks = JSON.parse(localStorage.getItem("szh_perm_perks") || "[]"); } catch (e) {}
