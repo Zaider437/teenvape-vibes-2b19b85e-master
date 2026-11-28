@@ -616,9 +616,52 @@ for (let i = 0; i < 6; i++) {
   let spaceMode = false;
   let planetMode = false;
 
+  // Небольшая, но выразительная 3D-модель доброго Санты для саней.
+  function makeSantaRider() {
+    const santa = new THREE.Group();
+    const coat = new THREE.MeshStandardMaterial({ color: 0xc51f32, roughness: 0.72 });
+    const trim = new THREE.MeshStandardMaterial({ color: 0xfff5e8, roughness: 0.86 });
+    const skin = new THREE.MeshStandardMaterial({ color: 0xf0bd98, roughness: 0.7 });
+    const dark = new THREE.MeshStandardMaterial({ color: 0x33251f, roughness: 0.8 });
+    const gold = new THREE.MeshStandardMaterial({ color: 0xffd166, metalness: 0.55, roughness: 0.3 });
+    const torso = new THREE.Mesh(new THREE.SphereGeometry(0.34, 16, 12), coat);
+    torso.scale.set(1.05, 1.25, 0.9); torso.position.y = 0.48; torso.castShadow = true; santa.add(torso);
+    const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.34, 0.09, 16), dark);
+    belt.position.y = 0.35; santa.add(belt);
+    const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.04), gold);
+    buckle.position.set(0, 0.35, 0.3); santa.add(buckle);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 12), skin);
+    head.position.y = 0.98; head.castShadow = true; santa.add(head);
+    const beard = new THREE.Mesh(new THREE.SphereGeometry(0.2, 14, 10), trim);
+    beard.scale.set(1.05, 1.1, 0.7); beard.position.set(0, 0.82, 0.13); santa.add(beard);
+    const eyeMat = new THREE.MeshBasicMaterial({ color: 0x241914 });
+    for (const ex of [-0.08, 0.08]) {
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 6), eyeMat);
+      eye.position.set(ex, 1.02, 0.215); santa.add(eye);
+    }
+    const hat = new THREE.Mesh(new THREE.ConeGeometry(0.19, 0.38, 12), coat);
+    hat.position.set(0, 1.27, 0); hat.rotation.z = -0.12; santa.add(hat);
+    const brim = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.045, 8, 16), trim);
+    brim.rotation.x = Math.PI / 2; brim.position.y = 1.12; santa.add(brim);
+    const pom = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), trim);
+    pom.position.set(-0.08, 1.47, 0); santa.add(pom);
+    const wavingArm = new THREE.Group();
+    wavingArm.position.set(0.32, 0.7, 0);
+    const sleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.22, 4, 8), coat);
+    sleeve.position.y = 0.08; wavingArm.add(sleeve);
+    const cuff = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), trim);
+    cuff.position.y = 0.24; wavingArm.add(cuff);
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 6), skin);
+    hand.position.y = 0.34; wavingArm.add(hand);
+    santa.add(wavingArm);
+    const otherArm = wavingArm.clone(); otherArm.position.x = -0.32; otherArm.rotation.z = 0.5; santa.add(otherArm);
+    santa.userData.wavingArm = wavingArm;
+    return santa;
+  }
+
   // Сани Санты с оленями (вместо летучих мышей — новогодняя тема)
   const bats = [];
-  function makeBat() {
+  function makeBat(isEvilSanta) {
     const g = new THREE.Group();
     const sledMat = new THREE.MeshStandardMaterial({ color: 0x8a2424, roughness: 0.55, metalness: 0.25 });
     const goldMat = new THREE.MeshStandardMaterial({ color: 0xffd700, metalness: 0.9, roughness: 0.3, emissive: 0x664400, emissiveIntensity: 0.3 });
@@ -679,12 +722,25 @@ for (let i = 0; i < 6; i++) {
       rein.position.set(0.6 + i * 0.3, 0.4, 0);
       g.add(rein);
     }
-    // Санта внутри — настоящая модель злого Санты (как враги), в миниатюре
-    const santa = makeZombie();
-    santa.scale.setScalar(0.28);
-    santa.position.set(-0.15, 0.4, 0);
-    santa.rotation.y = 0;
-    g.add(santa);
+    // В каждой паре саней летят две разные модели — добрый и злой Санта.
+    const rider = isEvilSanta ? makeZombie() : makeSantaRider();
+    rider.scale.setScalar(isEvilSanta ? 0.3 : 0.58);
+    rider.position.set(-0.18, isEvilSanta ? 0.55 : 0.28, 0.02);
+    rider.rotation.y = 0;
+    g.add(rider);
+    g.userData.rider = rider;
+    g.userData.isEvilSanta = isEvilSanta;
+    // Искорки за санями добавляют ощущение волшебного полёта.
+    const trailMat = new THREE.MeshBasicMaterial({ color: isEvilSanta ? 0x9b63ff : 0xffd166, transparent: true, opacity: 0.8 });
+    const trail = [];
+    for (let i = 0; i < 5; i++) {
+      const sparkle = new THREE.Mesh(new THREE.OctahedronGeometry(0.055 + (i % 2) * 0.025, 0), trailMat);
+      sparkle.position.set(-0.95 - i * 0.22, 0.18 + Math.sin(i * 2) * 0.12, (i % 2 ? 0.18 : -0.18));
+      sparkle.userData.phase = i * 1.3;
+      g.add(sparkle);
+      trail.push(sparkle);
+    }
+    g.userData.trail = trail;
 
     scene.add(g);
     return {
@@ -696,7 +752,7 @@ for (let i = 0; i < 6; i++) {
       flapSpeed: 0.4,
     };
   }
-  for (let i = 0; i < 4; i++) bats.push(makeBat());
+  for (let i = 0; i < 4; i++) bats.push(makeBat(i % 2 === 1));
   const alienShips = [];
   function makeAlienShip() {
     const g = new THREE.Group();
@@ -2200,6 +2256,19 @@ return g;
       b.g.rotation.z = (b.vx > 0 ? -0.08 : 0.08) + Math.sin(now / 700 + b.phase) * 0.04;
       b.g.rotation.y = b.vx > 0 ? 0 : Math.PI;
       b.g.rotation.x = Math.sin(now / 1100 + b.phase) * 0.06;
+      // Всадники покачиваются вместе с санями; добрый Санта приветственно машет.
+      const rider = b.g.userData.rider;
+      if (rider) {
+        rider.position.y = (b.g.userData.isEvilSanta ? 0.55 : 0.28) + Math.sin(now / 240 + b.phase) * 0.045;
+        if (rider.userData.wavingArm) rider.userData.wavingArm.rotation.z = -0.55 + Math.sin(now / 190 + b.phase) * 0.32;
+        if (b.g.userData.isEvilSanta) rider.rotation.z = Math.sin(now / 260 + b.phase) * 0.035;
+      }
+      for (const sparkle of b.g.userData.trail || []) {
+        const pulse = 0.7 + 0.3 * Math.sin(now / 130 + sparkle.userData.phase + b.phase);
+        sparkle.scale.setScalar(pulse);
+        sparkle.rotation.y += 0.035;
+        sparkle.material.opacity = 0.4 + pulse * 0.5;
+      }
       // олени семенят ногами
       if (b.g.userData.deers) {
         for (const d of b.g.userData.deers) {
