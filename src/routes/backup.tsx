@@ -8,7 +8,7 @@ export const Route = createFileRoute("/backup")({
       { title: "LoveVape — Мы на связи" },
       {
         name: "description",
-        content: "Запасной аккаунт LoveVape — мы всегда остаёмся на связи.",
+        content: "Резервный аккаунт LoveVape — мы всегда остаёмся на связи.",
       },
     ],
   }),
@@ -58,14 +58,11 @@ function BackupContactPage() {
             технические неполадки с основным аккаунтом.
           </p>
           <p>
-            Для вашего удобства мы создали запасной аккаунт, через который вы
+            Для вашего удобства мы создали резервный аккаунт, через который вы
             всегда можете с нами связаться.
           </p>
           <p>Остаёмся на связи! Спасибо за понимание и что вы с нами! ❤️</p>
         </div>
-        <p className="mt-8 text-lg font-bold text-foreground sm:text-xl">
-          Ваша команда LoveVape
-        </p>
       </section>
     </main>
   );
