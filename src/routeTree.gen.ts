@@ -13,6 +13,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as OrderCancelRouteImport } from './routes/order-cancel'
 import { Route as GameRouteImport } from './routes/game'
 import { Route as EventRouteImport } from './routes/event'
+import { Route as BackupRouteImport } from './routes/backup'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as GameTelegramConfigRouteImport } from './routes/game/telegram-config'
@@ -45,6 +46,11 @@ const GameRoute = GameRouteImport.update({
 const EventRoute = EventRouteImport.update({
   id: '/event',
   path: '/event',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BackupRoute = BackupRouteImport.update({
+  id: '/backup',
+  path: '/backup',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
@@ -116,6 +122,7 @@ const AuthenticatedAdminNewsRoute = AuthenticatedAdminNewsRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/backup': typeof BackupRoute
   '/event': typeof EventRoute
   '/game': typeof GameRouteWithChildren
   '/order-cancel': typeof OrderCancelRoute
@@ -134,6 +141,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/backup': typeof BackupRoute
   '/event': typeof EventRoute
   '/game': typeof GameRouteWithChildren
   '/order-cancel': typeof OrderCancelRoute
@@ -153,6 +161,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/backup': typeof BackupRoute
   '/event': typeof EventRoute
   '/game': typeof GameRouteWithChildren
   '/order-cancel': typeof OrderCancelRoute
@@ -173,6 +182,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/backup'
     | '/event'
     | '/game'
     | '/order-cancel'
@@ -191,6 +201,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/backup'
     | '/event'
     | '/game'
     | '/order-cancel'
@@ -209,6 +220,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_authenticated'
+    | '/backup'
     | '/event'
     | '/game'
     | '/order-cancel'
@@ -229,6 +241,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  BackupRoute: typeof BackupRoute
   EventRoute: typeof EventRoute
   GameRoute: typeof GameRouteWithChildren
   OrderCancelRoute: typeof OrderCancelRoute
@@ -265,6 +278,13 @@ declare module '@tanstack/react-router' {
       path: '/event'
       fullPath: '/event'
       preLoaderRoute: typeof EventRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/backup': {
+      id: '/backup'
+      path: '/backup'
+      fullPath: '/backup'
+      preLoaderRoute: typeof BackupRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated': {
@@ -408,6 +428,7 @@ const GameRouteWithChildren = GameRoute._addFileChildren(GameRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  BackupRoute: BackupRoute,
   EventRoute: EventRoute,
   GameRoute: GameRouteWithChildren,
   OrderCancelRoute: OrderCancelRoute,
