@@ -63,6 +63,9 @@ function BackupContactPage() {
           </p>
           <p>Остаёмся на связи! Спасибо за понимание и что вы с нами! ❤️</p>
         </div>
+        <p className="mt-8 text-lg font-bold text-foreground sm:text-xl">
+          LoveVape
+        </p>
       </section>
     </main>
   );
