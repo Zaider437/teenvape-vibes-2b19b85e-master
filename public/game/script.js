@@ -722,13 +722,30 @@ for (let i = 0; i < 6; i++) {
       rein.position.set(0.6 + i * 0.3, 0.4, 0);
       g.add(rein);
     }
-    // В каждой паре саней летят две разные модели — добрый и злой Санта.
+    // Размещаем пассажира выше борта и поворачиваем лицом к камере:
+    // камера в 3D-мире находится перед сценой, по оси +Z.
     const rider = isEvilSanta ? makeZombie() : makeSantaRider();
-    rider.scale.setScalar(isEvilSanta ? 0.3 : 0.58);
-    rider.position.set(-0.18, isEvilSanta ? 0.55 : 0.28, 0.02);
+    rider.scale.setScalar(isEvilSanta ? 0.82 : 1.08);
+    rider.position.set(-0.12, isEvilSanta ? 1.02 : 0.58, 0.72);
     rider.rotation.y = 0;
+    rider.traverse((part) => {
+      if (part.isMesh) {
+        part.castShadow = false;
+        part.frustumCulled = false;
+      }
+    });
     g.add(rider);
     g.userData.rider = rider;
+    g.userData.riderBaseY = rider.position.y;
+    g.userData.riderArm = rider.userData.wavingArm || null;
+    const seatGlow = new THREE.Mesh(
+      new THREE.SphereGeometry(0.035, 8, 8),
+      new THREE.MeshBasicMaterial({ color: isEvilSanta ? 0xaa55ff : 0xffdf7a, transparent: true, opacity: 0.9 }),
+    );
+    seatGlow.position.set(-0.12, isEvilSanta ? 1.05 : 0.92, 0.78);
+    seatGlow.scale.set(1, 0.8, 0.45);
+    g.add(seatGlow);
+    g.userData.seatGlow = seatGlow;
     g.userData.isEvilSanta = isEvilSanta;
     // Искорки за санями добавляют ощущение волшебного полёта.
     const trailMat = new THREE.MeshBasicMaterial({ color: isEvilSanta ? 0x9b63ff : 0xffd166, transparent: true, opacity: 0.8 });
@@ -2252,17 +2269,24 @@ return g;
       const now = performance.now();
       const wy = b.y + Math.sin(now / 900 + b.phase) * 8;
       b.g.position.set(screenToWorldX(b.x), screenToWorldY(wy), 0.5);
-      // крен в сторону полёта + лёгкое рыскание
-      b.g.rotation.z = (b.vx > 0 ? -0.08 : 0.08) + Math.sin(now / 700 + b.phase) * 0.04;
-      b.g.rotation.y = b.vx > 0 ? 0 : Math.PI;
-      b.g.rotation.x = Math.sin(now / 1100 + b.phase) * 0.06;
+      // Не разворачиваем упряжку от камеры: иначе пассажиры скрываются за бортом.
+      // Для полёта влево используем отражение по X, сохраняя лица к зрителю.
+      b.g.rotation.set(
+        Math.sin(now / 1100 + b.phase) * 0.025,
+        0,
+        (b.vx > 0 ? -0.035 : 0.035) + Math.sin(now / 700 + b.phase) * 0.025,
+      );
+      b.g.scale.x = b.vx > 0 ? 1 : -1;
       // Всадники покачиваются вместе с санями; добрый Санта приветственно машет.
       const rider = b.g.userData.rider;
       if (rider) {
-        rider.position.y = (b.g.userData.isEvilSanta ? 0.55 : 0.28) + Math.sin(now / 240 + b.phase) * 0.045;
-        if (rider.userData.wavingArm) rider.userData.wavingArm.rotation.z = -0.55 + Math.sin(now / 190 + b.phase) * 0.32;
-        if (b.g.userData.isEvilSanta) rider.rotation.z = Math.sin(now / 260 + b.phase) * 0.035;
+        rider.position.y = b.g.userData.riderBaseY + Math.sin(now / 240 + b.phase) * 0.045;
+        rider.rotation.z = Math.sin(now / 260 + b.phase) * 0.035;
+        const wavingArm = b.g.userData.riderArm;
+        if (wavingArm) wavingArm.rotation.z = -0.55 + Math.sin(now / 190 + b.phase) * 0.32;
       }
+      const seatGlow = b.g.userData.seatGlow;
+      if (seatGlow) seatGlow.material.opacity = 0.55 + 0.4 * Math.sin(now / 180 + b.phase);
       for (const sparkle of b.g.userData.trail || []) {
         const pulse = 0.7 + 0.3 * Math.sin(now / 130 + sparkle.userData.phase + b.phase);
         sparkle.scale.setScalar(pulse);
