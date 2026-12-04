@@ -1,5 +1,14 @@
 import { describe, it, expect } from "vitest";
-import { escapeHtml } from "./orders.functions";
+import { escapeHtml, isTelegramSendSuccessful } from "./orders.functions";
+
+describe("isTelegramSendSuccessful", () => {
+  it("requires both an HTTP success and Telegram ok=true", () => {
+    expect(isTelegramSendSuccessful(true, { ok: true })).toBe(true);
+    expect(isTelegramSendSuccessful(true, { ok: false, description: "Bad Request" })).toBe(false);
+    expect(isTelegramSendSuccessful(false, { ok: true })).toBe(false);
+    expect(isTelegramSendSuccessful(true, null)).toBe(false);
+  });
+});
 
 describe("escapeHtml", () => {
   it("escapes ampersands", () => {

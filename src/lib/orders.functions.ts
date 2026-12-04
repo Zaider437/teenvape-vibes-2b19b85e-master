@@ -243,10 +243,11 @@ export const createOrder = createServerFn({ method: "POST" })
     // Save the order details in our in-memory cache so the cancellation page can load them!
     ordersCache.set(cancellationToken, { ...orderData, cancellation_token: cancellationToken });
 
-    // Persist order to Supabase so cancellation link works across server instances/restarts
+    // Persist the order and notification state so a failed Telegram delivery is diagnosable.
+    let orderPersisted = false;
     try {
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      await supabaseAdmin.from("orders" as any).insert({
+      const { error: insertError } = await supabaseAdmin.from("orders" as any).insert({
         id: orderId,
         customer_name: data.customer_name,
         customer_phone: data.customer_phone,
@@ -257,8 +258,13 @@ export const createOrder = createServerFn({ method: "POST" })
         status: "new",
         cancellation_token: cancellationToken,
       });
+      if (insertError) {
+        console.error("[order] Failed to persist order to Supabase:", insertError);
+      } else {
+        orderPersisted = true;
+      }
     } catch (err) {
-      console.warn("[order] Failed to persist order to Supabase, relying on in-memory cache", err);
+      console.error("[order] Failed to persist order to Supabase:", err);
     }
 
     // Build cancellation link from the request origin or fallback
@@ -309,9 +315,10 @@ ${data.customer_note ? `<p>Note: ${data.customer_note}</p>` : ""}
       console.warn("[order] email send skipped:", err);
     }
 
-    // Telegram notification (best-effort)
+    // Telegram delivery is part of accepting an order: do not report success when it fails.
+    let telegramSent = false;
     try {
-      await sendTelegramNotification({
+      telegramSent = await sendTelegramNotification({
         orderId: orderData.id,
         customerName: data.customer_name,
         customerPhone: data.customer_phone,
@@ -324,12 +331,44 @@ ${data.customer_note ? `<p>Note: ${data.customer_note}</p>` : ""}
         env,
       });
     } catch (err) {
-      console.warn("[order] telegram notification skipped:", err);
+      console.error("[order] telegram notification failed:", err);
+    }
+    if (!telegramSent) {
+      console.error("[order] Telegram delivery failed for order", orderId);
+      if (orderPersisted) {
+        try {
+          const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+          const { error: statusError } = await supabaseAdmin
+            .from("orders" as any)
+            .update({ status: "notification_failed" })
+            .eq("id", orderId);
+          if (statusError) {
+            console.error("[order] Failed to record Telegram delivery failure:", statusError);
+          }
+        } catch (err) {
+          console.error("[order] Failed to record Telegram delivery failure:", err);
+        }
+      }
+    }
+
+    if (orderPersisted && telegramSent) {
+      try {
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const { error: updateError } = await supabaseAdmin
+          .from("orders" as any)
+          .update({ email_sent: emailSent })
+          .eq("id", orderId);
+        if (updateError) console.warn("[order] Failed to update notification state:", updateError);
+      } catch (err) {
+        console.warn("[order] Failed to update notification state:", err);
+      }
     }
 
     // Decrement stock quantities for ordered products and auto-deactivate when stock hits 0.
     // Uses an atomic SQL function so concurrent orders cannot overwrite each other's
-    // write (lost update) — stock never goes below 0.
+    // write (stock never goes below 0).
+
+
     try {
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       for (const item of trustedItems) {
@@ -367,7 +406,16 @@ ${data.customer_note ? `<p>Note: ${data.customer_note}</p>` : ""}
       console.warn("[order] cache invalidation failed:", err);
     }
 
-    return { id: orderData.id, emailSent, cancellationToken };
+    return {
+      id: orderData.id,
+      emailSent,
+      telegramSent,
+      orderPersisted,
+      cancellationToken,
+      ...(telegramSent
+        ? {}
+        : { warning: "Заказ сохранён, но уведомление не дошло до Telegram. Свяжитесь с нами напрямую." }),
+    };
   });
 
 // Send order notification to Telegram (best-effort, non-blocking failure)
@@ -392,15 +440,8 @@ async function sendTelegramNotification(params: {
   origin?: string;
   env?: any;
 }) {
-  const tgKey =
-    params.env?.TELEGRAM_API_KEY ||
-    getEnv("TELEGRAM_API_KEY") ||
-    "8777027201:AAFD8QYw5ita5wIzYFRJTS4LH75DF6eU1jo";
-  const chatId = (
-    params.env?.TELEGRAM_CHAT_ID ||
-    getEnv("TELEGRAM_CHAT_ID") ||
-    "-1004456309860"
-  )?.trim();
+  const tgKey = params.env?.TELEGRAM_API_KEY || getEnv("TELEGRAM_API_KEY");
+  const chatId = (params.env?.TELEGRAM_CHAT_ID || getEnv("TELEGRAM_CHAT_ID"))?.trim();
   if (!tgKey || !chatId) {
     console.warn("[order] telegram notification skipped: missing tgKey or chatId", {
       tgKey: !!tgKey,
@@ -420,7 +461,7 @@ async function sendTelegramNotification(params: {
            i.old_price != null && i.old_price > i.price
              ? ` (скидка, было ${i.old_price.toFixed(2)} BYN)`
              : "";
-         return `• ${categoryLabel(i.category)}: ${escapeHtml(i.name)} (${escapeHtml(i.brand)})${i.flavor ? `, вкус: ${escapeHtml(i.flavor)}` : ""}; ${i.qty} шт. по ${i.price.toFixed(2)} BYN${discountNote} — ${(i.price * i.qty).toFixed(2)} BYN`;
+         return `• ${escapeHtml(categoryLabel(i.category))}: ${escapeHtml(i.name)} (${escapeHtml(i.brand)})${i.flavor ? `, вкус: ${escapeHtml(i.flavor)}` : ""}; ${i.qty} шт. по ${i.price.toFixed(2)} BYN${discountNote} — ${(i.price * i.qty).toFixed(2)} BYN`;
        },
      )
      .join("\n");
@@ -442,9 +483,6 @@ async function sendTelegramNotification(params: {
 
   // Always send the main order text message
   try {
-    const textController = new AbortController();
-    const textTimeout = setTimeout(() => textController.abort(), 8000);
-
     const bodyPayload: any = {
       chat_id: chatId,
       text: lines.join("\n"),
@@ -464,20 +502,40 @@ async function sendTelegramNotification(params: {
       };
     }
 
-    const textRes = await fetch(`https://api.telegram.org/bot${tgKey}/sendMessage`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(bodyPayload),
-      signal: textController.signal,
-    });
-    clearTimeout(textTimeout);
-    if (!textRes.ok) {
-      console.warn("[order] telegram send failed", textRes.status, await textRes.text());
-      return false;
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      const textController = new AbortController();
+      const textTimeout = setTimeout(() => textController.abort(), 8000);
+      try {
+        const textRes = await fetch(`https://api.telegram.org/bot${tgKey}/sendMessage`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(bodyPayload),
+          signal: textController.signal,
+        });
+        const telegramResult = await textRes.json().catch(() => null);
+        if (isTelegramSendSuccessful(textRes.ok, telegramResult)) return true;
+
+        console.error("[order] telegram send failed", {
+          attempt,
+          status: textRes.status,
+          errorCode: telegramResult?.error_code,
+          description: telegramResult?.description || "Invalid or empty Telegram API response",
+        });
+        const retryable = textRes.status === 429 || textRes.status >= 500;
+        if (!retryable || attempt === 3) return false;
+        const retryAfter = Number(telegramResult?.parameters?.retry_after);
+        await new Promise((resolve) =>
+          setTimeout(resolve, retryAfter > 0 ? retryAfter * 1000 : attempt * 500),
+        );
+      } catch (err) {
+        console.warn(`[order] telegram request attempt ${attempt} failed:`, err);
+        if (attempt === 3) return false;
+        await new Promise((resolve) => setTimeout(resolve, attempt * 500));
+      } finally {
+        clearTimeout(textTimeout);
+      }
     }
-    return true;
+    return false;
   } catch (err) {
     console.warn("[order] telegram fetch failed or timed out", err);
     return false;
@@ -499,16 +557,12 @@ async function sendTelegramCancellationNotification(params: {
   total?: number;
   env?: any;
 }) {
-  const tgKey =
-    params.env?.TELEGRAM_API_KEY ||
-    getEnv("TELEGRAM_API_KEY") ||
-    "8777027201:AAFD8QYw5ita5wIzYFRJTS4LH75DF6eU1jo";
-  const chatId = (
-    params.env?.TELEGRAM_CHAT_ID ||
-    getEnv("TELEGRAM_CHAT_ID") ||
-    "-1004456309860"
-  )?.trim();
-  if (!tgKey || !chatId) return false;
+  const tgKey = params.env?.TELEGRAM_API_KEY || getEnv("TELEGRAM_API_KEY");
+  const chatId = (params.env?.TELEGRAM_CHAT_ID || getEnv("TELEGRAM_CHAT_ID"))?.trim();
+  if (!tgKey || !chatId) {
+    console.error("[cancelOrder] Telegram notification skipped: missing bot token or chat ID");
+    return false;
+  }
 
   const itemsHtml = (params.items || [])
     .map(
@@ -540,7 +594,16 @@ async function sendTelegramCancellationNotification(params: {
       }),
       signal: AbortSignal.timeout(6000),
     });
-    return res.ok;
+    const telegramResult = await res.json().catch(() => null);
+    if (!res.ok || !telegramResult?.ok) {
+      console.error("[cancelOrder] telegram cancel notification failed", {
+        status: res.status,
+        errorCode: telegramResult?.error_code,
+        description: telegramResult?.description || "Invalid or empty Telegram API response",
+      });
+      return false;
+    }
+    return true;
   } catch (err) {
     console.warn("[cancelOrder] telegram cancel notification failed:", err);
     return false;
@@ -571,6 +634,15 @@ export function escapeHtml(s: string) {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
+}
+
+export function isTelegramSendSuccessful(httpOk: boolean, response: unknown): boolean {
+  return (
+    httpOk &&
+    typeof response === "object" &&
+    response !== null &&
+    (response as { ok?: unknown }).ok === true
+  );
 }
 
 const tokenSchema = z.object({ token: z.string().min(1) });

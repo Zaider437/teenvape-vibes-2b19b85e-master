@@ -546,7 +546,7 @@ function CheckoutSheet({
   const [change, setChange] = useState("");
   const [meetingTime, setMeetingTime] = useState<string>(meetingTimes[0] || "");
   const [loading, setLoading] = useState(false);
-  const [done, setDone] = useState<null | { id: string }>(null);
+  const [done, setDone] = useState<null | { id: string; warning?: string }>(null);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -585,7 +585,10 @@ function CheckoutSheet({
         toast.error((res as any).error);
         return;
       }
-      setDone({ id: String(res?.id ?? "") });
+      setDone({
+        id: String((res as any)?.id ?? ""),
+        warning: typeof (res as any)?.warning === "string" ? (res as any).warning : undefined,
+      });
       clear();
       invalidateProductsCache();
       onOrderPlaced?.(currentItems);
@@ -601,7 +604,7 @@ function CheckoutSheet({
     <div className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm flex flex-col">
       <div className="mt-auto bg-card rounded-t-3xl border-t-2 border-secondary max-h-[92vh] flex flex-col">
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 p-4 border-b border-border">
-          <h3 className="font-display text-2xl truncate">{done ? "Заказ принят" : "Оформление"}</h3>
+          <h3 className="font-display text-2xl truncate">{done ? (done.warning ? "Заказ сохранён" : "Заказ принят") : "Оформление"}</h3>
           <button
             onClick={onClose}
             className="w-9 h-9 rounded-lg bg-muted grid place-items-center shrink-0"
@@ -620,7 +623,7 @@ function CheckoutSheet({
             <h4 className="font-display text-3xl mt-3 text-glow-pink text-primary">Готово!</h4>
             <p className="mt-2 text-sm text-muted-foreground">
               Номер заказа <span className="font-mono text-foreground">#{done.id.slice(0, 8)}</span>
-              . Скоро мы напишем вам в Telegram. Если ответа не будет в течение часа, свяжитесь с нами — контакты указаны в шапке сайта.
+              {done.warning ? ` — ${done.warning}` : ". Скоро мы напишем вам в Telegram. Если ответа не будет в течение часа, свяжитесь с нами — контакты указаны в шапке сайта."}
             </p>
             <button
               onClick={onClose}
