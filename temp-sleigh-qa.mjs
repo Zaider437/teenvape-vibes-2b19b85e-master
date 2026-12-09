@@ -9,9 +9,9 @@ export default async function run(page, ui) {
   await page.waitForFunction(() => {
     const video = document.querySelector('#cutsceneVideo');
     return !video || video.style.display === 'none';
-  }, { timeout: 60000 }).catch(() => {});
+  }, { timeout: 60000 }).catch(() => { });
   await page.waitForTimeout(1500);
-  const videoState = await page.locator('#cutsceneVideo').evaluate((v) => ({ display: v.style.display, time: v.currentTime, duration: v.duration } )).catch(() => null);
+  const videoState = await page.locator('#cutsceneVideo').evaluate((v) => ({ display: v.style.display, time: v.currentTime, duration: v.duration })).catch(() => null);
   await page.screenshot({ path: 'C:/Users/User/Downloads/newyear-sleigh-qa.png' });
   return { hud: await page.locator('#hud').innerText().catch(() => ''), errors, videoState, canvasCount: await page.locator('#gameWrap canvas').count() };
 }

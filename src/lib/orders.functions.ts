@@ -443,7 +443,7 @@ async function sendTelegramNotification(params: {
   const tgKey = params.env?.TELEGRAM_API_KEY || getEnv("TELEGRAM_API_KEY");
   const chatId = (params.env?.TELEGRAM_CHAT_ID || getEnv("TELEGRAM_CHAT_ID"))?.trim();
   if (!tgKey || !chatId) {
-    console.warn("[order] telegram notification skipped: missing tgKey or chatId", {
+    console.error("[order] telegram notification skipped: missing tgKey or chatId", {
       tgKey: !!tgKey,
       chatId: !!chatId,
     });

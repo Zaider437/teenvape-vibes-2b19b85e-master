@@ -181,3 +181,97 @@ html, body { background: #061322; }
 #tgWidgetContainer { width: 100%; }
 #overlayInner h3 { margin-top: 5px; color: #ffe6a0 !important; }
 #overlayInner .menu-subtitle { text-align: center; }
+
+/* Living stage atmosphere, level-up callouts and consistent mobile/touch HUD. */
+#gameWrap::before {
+  content: "";
+  position: absolute;
+  inset: -12%;
+  z-index: 1;
+  pointer-events: none;
+  opacity: .38;
+  background:
+    radial-gradient(ellipse at 16% 28%, rgba(105, 219, 255, .17), transparent 28%),
+    radial-gradient(ellipse at 86% 64%, rgba(255, 93, 170, .12), transparent 30%);
+  animation: stage-aurora 13s ease-in-out infinite alternate;
+  transition: opacity .8s ease, filter .8s ease;
+}
+body[data-game-stage="space"] #gameWrap::before {
+  opacity: .74;
+  filter: hue-rotate(45deg) saturate(1.3);
+}
+body[data-game-stage="planet"] #gameWrap::before {
+  opacity: .64;
+  filter: hue-rotate(100deg) saturate(1.2);
+}
+body[data-game-stage="city"] #gameWrap::before {
+  opacity: .8;
+  filter: hue-rotate(275deg) saturate(1.7);
+}
+body[data-level-tier="1"] #gameWrap::before { opacity: .56; filter: hue-rotate(24deg) saturate(1.2); }
+body[data-level-tier="2"] #gameWrap::before { opacity: .68; filter: hue-rotate(72deg) saturate(1.35); }
+body[data-level-tier="3"] #gameWrap::before { opacity: .78; filter: hue-rotate(145deg) saturate(1.55); }
+#gameWrap canvas { position: relative; z-index: 0; }
+
+#levelPulse {
+  position: fixed;
+  z-index: 6;
+  top: clamp(86px, 15vh, 150px);
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  min-width: min(76vw, 330px);
+  padding: 15px 26px;
+  border: 1px solid rgba(195, 237, 255, .45);
+  border-radius: 22px;
+  background: linear-gradient(145deg, rgba(6, 23, 42, .9), rgba(24, 46, 68, .78));
+  box-shadow: 0 16px 44px rgba(0, 0, 0, .4), 0 0 42px rgba(93, 214, 255, .2), inset 0 1px rgba(255, 255, 255, .19);
+  backdrop-filter: blur(12px);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 14px) scale(.88);
+  color: #fff7da;
+  text-align: center;
+}
+#levelPulse span {
+  color: #9deee2;
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: .2em;
+}
+#levelPulse strong {
+  font-size: clamp(22px, 5vw, 34px);
+  font-weight: 950;
+  letter-spacing: .06em;
+  text-shadow: 0 0 22px rgba(127, 228, 255, .55);
+}
+#levelPulse i {
+  color: #ffda8c;
+  font-size: 12px;
+  font-style: normal;
+  letter-spacing: .18em;
+}
+#levelPulse.level-pulse-show {
+  animation: level-arrive 2.15s cubic-bezier(.2, .8, .2, 1) both;
+}
+
+@keyframes stage-aurora {
+ 0% { transform: translate3d(-1.4%, -1%, 0) scale(1); }
+ 50% { transform: translate3d(1.2%, .8%, 0) scale(1.035); }
+ 100% { transform: translate3d(-.3%, 1.5%, 0) scale(1.015); }
+}
+@keyframes level-arrive {
+ 0% { opacity: 0; transform: translate(-50%, 18px) scale(.82); }
+ 14%, 72% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+ 100% { opacity: 0; transform: translate(-50%, -12px) scale(1.04); }
+}
+
+@media (max-width: 600px) {
+  #levelPulse { top: 22%; min-width: min(84vw, 330px); padding: 12px 18px; border-radius: 18px; }
+  #fireBtn { z-index: 30; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #gameWrap::before { animation: none; }
+  #levelPulse.level-pulse-show { animation-duration: .01ms; }
+}

@@ -13,6 +13,72 @@ type Score = {
   tg_photo_url?: string;
 };
 
+type TelegramUser = {
+  id: number;
+  first_name?: string | null;
+  last_name?: string | null;
+  username?: string | null;
+  photo_url?: string | null;
+  auth_date: number;
+  hash: string;
+};
+
+async function getGameBotToken(): Promise<string | undefined> {
+  const globalEnv = globalThis as Record<string, unknown>;
+  let eventEnv: Record<string, unknown> = {};
+  try {
+    // @ts-expect-error vinxi/http is resolved at runtime by TanStack Start
+    const { getEvent } = await import("vinxi/http");
+    const event = getEvent();
+    eventEnv = (event?.context?.cloudflare?.env || event?.context?.env || {}) as Record<
+      string,
+      unknown
+    >;
+  } catch {
+    // Use process/global environment when the request runtime has no Vinxi event.
+  }
+  const processEnv = typeof process !== "undefined" ? process.env : undefined;
+  const token =
+    eventEnv.TELEGRAM_GAME_BOT_TOKEN ||
+    (globalEnv.env as Record<string, unknown> | undefined)?.TELEGRAM_GAME_BOT_TOKEN ||
+    (globalEnv.__env__ as Record<string, unknown> | undefined)?.TELEGRAM_GAME_BOT_TOKEN ||
+    globalEnv.TELEGRAM_GAME_BOT_TOKEN ||
+    processEnv?.TELEGRAM_GAME_BOT_TOKEN;
+  return typeof token === "string" && token.length > 0 ? token : undefined;
+}
+
+async function verifyTelegramUser(user: TelegramUser, botToken: string): Promise<boolean> {
+  const now = Math.floor(Date.now() / 1000);
+  if (user.auth_date > now + 30 || now - user.auth_date > 60 * 60 * 24) return false;
+
+  const { hash, ...fields } = user;
+  if (!/^[a-f0-9]{64}$/i.test(hash)) return false;
+  const dataCheckString = Object.entries(fields)
+    .filter(([, value]) => value !== undefined && value !== null)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([key, value]) => `${key}=${value}`)
+    .join("\n");
+  const encoder = new TextEncoder();
+  const secret = await crypto.subtle.digest("SHA-256", encoder.encode(botToken));
+  const key = await crypto.subtle.importKey(
+    "raw",
+    secret,
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const signature = await crypto.subtle.sign("HMAC", key, encoder.encode(dataCheckString));
+  const expected = Array.from(new Uint8Array(signature), (byte) =>
+    byte.toString(16).padStart(2, "0"),
+  ).join("");
+  let difference = 0;
+  const normalizedHash = hash.toLowerCase();
+  for (let i = 0; i < expected.length; i++) {
+    difference |= expected.charCodeAt(i) ^ normalizedHash.charCodeAt(i);
+  }
+  return difference === 0;
+}
+
 async function readBoard(): Promise<Score[]> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data, error } = await supabaseAdmin
@@ -54,43 +120,81 @@ async function writeBoard(scores: Score[]) {
   if (error) throw error;
 }
 
+function formatScores(scores: Score[], privileged: boolean): Record<string, unknown>[] {
+  return [...scores]
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 15)
+    .map((score, index) => {
+      const isTop3 = index < 3;
+      const item: Record<string, unknown> = {
+        name: isTop3 && !privileged ? "Игрок" : score.name,
+        score: score.score,
+        date: score.date,
+      };
+      if (isTop3 && privileged && (score.tg_username || score.tg_id)) {
+        item.tg_username = score.tg_username;
+        item.tg_id = score.tg_id;
+        item.contact = score.tg_username
+          ? `https://t.me/${encodeURIComponent(score.tg_username)}`
+          : score.tg_id
+            ? `tg://user?id=${score.tg_id}`
+            : null;
+      }
+      return item;
+    });
+}
+
 async function isAdminRequest(request: Request): Promise<boolean> {
   try {
     const auth = request.headers.get("authorization");
     const token = auth?.replace(/^Bearer\s+/i, "").trim();
     if (!token) return false;
-    const supabaseUrl = process.env.SUPABASE_URL || "https://ueazjqvxjlppgtkhcmut.supabase.co";
+
+    const globalEnv = globalThis as Record<string, unknown>;
+    let eventEnv: Record<string, unknown> = {};
+    try {
+      // @ts-expect-error vinxi/http is resolved at runtime by TanStack Start
+      const { getEvent } = await import("vinxi/http");
+      const event = getEvent();
+      eventEnv = (event?.context?.cloudflare?.env || event?.context?.env || {}) as Record<
+        string,
+        unknown
+      >;
+    } catch {
+      // Use process/global environment when the request runtime has no Vinxi event.
+    }
+    const processEnv = typeof process !== "undefined" ? process.env : undefined;
+    const supabaseUrl =
+      eventEnv.SUPABASE_URL ||
+      (globalEnv.env as Record<string, unknown> | undefined)?.SUPABASE_URL ||
+      (globalEnv.__env__ as Record<string, unknown> | undefined)?.SUPABASE_URL ||
+      globalEnv.SUPABASE_URL ||
+      processEnv?.SUPABASE_URL ||
+      "https://ueazjqvxjlppgtkhcmut.supabase.co";
     const anonKey =
-      process.env.SUPABASE_PUBLISHABLE_KEY ||
-      process.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
-      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVlYXpqcXZ4amxwcGd0a2hjbXV0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQyMDg2MjgsImV4cCI6MjA5OTc4NDYyOH0.jyJjCPse3Woz3ghOs3exBEGMImG7SSsa69BTlCvVx50";
+      eventEnv.SUPABASE_PUBLISHABLE_KEY ||
+      eventEnv.VITE_SUPABASE_PUBLISHABLE_KEY ||
+      (globalEnv.env as Record<string, unknown> | undefined)?.SUPABASE_PUBLISHABLE_KEY ||
+      (globalEnv.__env__ as Record<string, unknown> | undefined)?.SUPABASE_PUBLISHABLE_KEY ||
+      globalEnv.SUPABASE_PUBLISHABLE_KEY ||
+      processEnv?.SUPABASE_PUBLISHABLE_KEY ||
+      processEnv?.VITE_SUPABASE_PUBLISHABLE_KEY;
+    if (typeof supabaseUrl !== "string" || typeof anonKey !== "string" || !anonKey) return false;
     const userRes = await fetch(`${supabaseUrl}/auth/v1/user`, {
-      headers: { Authorization: `Bearer ${token}`, apikey: anonKey },
+      headers: { Authorization: `Bearer ${token}`, apikey: String(anonKey) },
     });
     if (!userRes.ok) return false;
-    const user = (await userRes.json()) as {
-      id?: string;
-      user_metadata?: { telegram_username?: string };
-    };
+    const user = (await userRes.json()) as { id?: string };
     if (!user?.id) return false;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { data: role } = await (supabaseAdmin as any)
+    const { data: role } = await supabaseAdmin
       .from("user_roles")
       .select("role")
       .eq("user_id", user.id)
       .eq("role", "admin")
       .maybeSingle();
-    if (role) return true;
-    const username = user.user_metadata?.telegram_username;
-    if (username) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { data: allowed } = await (supabaseAdmin as any).rpc("is_admin_telegram_username", {
-        _username: username,
-      });
-      if (allowed) return true;
-    }
-    return false;
+    // Never authorize from user_metadata: Supabase user metadata is user-editable.
+    return !!role;
   } catch {
     return false;
   }
@@ -102,73 +206,89 @@ export const Route = createFileRoute("/game/leaderboard")({
       GET: async ({ request }) => {
         try {
           const scores = await readBoard();
-          const sorted = [...scores].sort((a, b) => b.score - a.score).slice(0, 15);
-          const url = new URL(request.url);
-          const viewer = url.searchParams.get("viewer");
-          const viewerId = viewer ? Number(viewer) : null;
-          const admin = await isAdminRequest(request);
-          const privileged = admin;
-          const out = sorted.map((s, i) => {
-            const isTop3 = i < 3;
-            let name = s.name;
-            if (isTop3 && !privileged) name = "Игрок";
-            const item: Record<string, unknown> = { name, score: s.score, date: s.date };
-            if (isTop3 && privileged && (s.tg_username || s.tg_id)) {
-              item.tg_username = s.tg_username;
-              item.tg_id = s.tg_id;
-              item.contact = s.tg_username
-                ? `https://t.me/${s.tg_username}`
-                : s.tg_id
-                  ? `tg://user?id=${s.tg_id}`
-                  : null;
-            }
-            return item;
-          });
+          const privileged = await isAdminRequest(request);
+          const out = formatScores(scores, privileged);
           return new Response(JSON.stringify({ scores: out }), {
             headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
           });
         } catch (e) {
-          return new Response(JSON.stringify({ scores: [], error: String(e) }), {
-            status: 200,
-            headers: { "Content-Type": "application/json" },
+          console.error("[game leaderboard] Failed to load scores:", e);
+          return new Response(JSON.stringify({ scores: [], error: "Could not load scores" }), {
+            status: 500,
+            headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
           });
         }
       },
       POST: async ({ request }) => {
         try {
-          const body = await request.json();
+          let body: unknown;
+          try {
+            body = await request.json();
+          } catch {
+            return new Response(JSON.stringify({ error: "invalid" }), {
+              status: 400,
+              headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+            });
+          }
           const parsed = z
             .object({
-              name: z.string().trim().min(1).max(20),
-              score: z.number().int().nonnegative(),
-              telegram_id: z.number().optional(),
-              telegram_username: z.string().trim().max(64).optional(),
-              telegram_first_name: z.string().trim().max(64).optional(),
-              telegram_photo_url: z.string().trim().max(512).optional(),
+              score: z.number().int().safe().nonnegative(),
+              telegram: z.object({
+                id: z.number().int().positive().safe(),
+                first_name: z.string().max(64).nullable().optional(),
+                last_name: z.string().max(64).nullable().optional(),
+                username: z.string().max(64).nullable().optional(),
+                photo_url: z.string().max(512).nullable().optional(),
+                auth_date: z.number().int().positive().safe(),
+                hash: z.string().regex(/^[a-f0-9]{64}$/i),
+              }),
             })
             .safeParse(body);
           if (!parsed.success) {
             return new Response(JSON.stringify({ error: "invalid" }), {
               status: 400,
-              headers: { "Content-Type": "application/json" },
+              headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
             });
           }
-          const {
-            name,
-            score,
-            telegram_id,
-            telegram_username,
-            telegram_first_name,
-            telegram_photo_url,
-          } = parsed.data;
+          const botToken = await getGameBotToken();
+          if (!botToken) {
+            return new Response(JSON.stringify({ error: "Leaderboard authentication unavailable" }), {
+              status: 503,
+              headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+            });
+          }
+          if (!(await verifyTelegramUser(parsed.data.telegram, botToken))) {
+            return new Response(JSON.stringify({ error: "unauthorized" }), {
+              status: 401,
+              headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+            });
+          }
+          const { score, telegram } = parsed.data;
+          const name = (telegram.first_name || telegram.username || "Игрок").trim().slice(0, 20);
+          const telegram_id = telegram.id;
+          const telegram_username = telegram.username?.trim().replace(/^@+/, "");
+          const telegram_first_name = telegram.first_name?.trim();
+          const telegram_photo_url = telegram.photo_url?.trim();
           const scores = await readBoard();
           const existing =
             telegram_id !== undefined ? scores.find((s) => s.tg_id === telegram_id) : undefined;
-          // Keep the best score per player: do not add a duplicate lower/equal score.
+          // Keep the best score, but refresh the player's current Telegram name/contact metadata.
           if (existing && existing.score >= score) {
-            const top = [...scores].sort((a, b) => b.score - a.score).slice(0, 15);
+            const refreshed = scores.map((entry) =>
+              entry.tg_id === telegram_id
+                ? {
+                    ...entry,
+                    name,
+                    tg_username: telegram_username ?? entry.tg_username,
+                    tg_first_name: telegram_first_name ?? entry.tg_first_name,
+                    tg_photo_url: telegram_photo_url ?? entry.tg_photo_url,
+                  }
+                : entry,
+            );
+            await writeBoard(refreshed);
+            const top = formatScores(refreshed, false);
             return new Response(JSON.stringify({ scores: top }), {
-              headers: { "Content-Type": "application/json" },
+              headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
             });
           }
           const filtered =
@@ -184,14 +304,15 @@ export const Route = createFileRoute("/game/leaderboard")({
           });
           const trimmed = filtered.sort((a, b) => b.score - a.score).slice(0, 15);
           await writeBoard(trimmed);
-          const top = trimmed.slice(0, 15);
+          const top = formatScores(trimmed, false);
           return new Response(JSON.stringify({ scores: top }), {
-            headers: { "Content-Type": "application/json" },
+            headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
           });
         } catch (e) {
-          return new Response(JSON.stringify({ scores: [], error: String(e) }), {
-            status: 200,
-            headers: { "Content-Type": "application/json" },
+          console.error("[game leaderboard] Failed to submit score:", e);
+          return new Response(JSON.stringify({ error: "Could not submit score" }), {
+            status: 500,
+            headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
           });
         }
       },

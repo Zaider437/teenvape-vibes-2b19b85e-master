@@ -9,9 +9,164 @@
   const overlay = document.getElementById("overlay");
   const overlayInner = document.getElementById("overlayInner");
 
+  const safeStorage = (() => {
+    try {
+      const storage = window.localStorage;
+      const testKey = "__szh_storage_test__";
+      storage.setItem(testKey, "1");
+      storage.removeItem(testKey);
+      return storage;
+    } catch (error) {
+      console.warn("Game storage is unavailable; progress is session-only.", error);
+      const memory = new Map();
+      return {
+        getItem: (key) => memory.get(key) ?? null,
+        setItem: (key, value) => memory.set(key, String(value)),
+        removeItem: (key) => memory.delete(key),
+        get length() { return memory.size; },
+        key: (index) => Array.from(memory.keys())[index] ?? null,
+      };
+    }
+  })();
+
   // Three.js setup
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0x0a1226, 30, 400);
+  const stageAnimations = [];
+  let activeStage = "winter";
+  let planetSceneObjects = [];
+  let planetGround = null;
+
+  function clearStageAnimations() {
+    for (const animation of stageAnimations) {
+      if (animation.object.userData.stageDecoration) continue;
+      if (animation.object.parent) animation.object.parent.remove(animation.object);
+    }
+    stageAnimations.length = 0;
+  }
+
+  function addFloatingStageMarker(x, y, z, color, scale = 1) {
+    const group = new THREE.Group();
+    const stoneMaterial = new THREE.MeshStandardMaterial({
+      color,
+      emissive: color,
+      emissiveIntensity: 0.38,
+      metalness: 0.56,
+      roughness: 0.32,
+    });
+    const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.78 * scale, 1), stoneMaterial);
+    core.scale.y = 1.45;
+    group.add(core);
+    const halo = new THREE.Mesh(
+      new THREE.TorusGeometry(1.18 * scale, 0.035 * scale, 8, 48),
+      new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.76 }),
+    );
+    halo.rotation.x = Math.PI / 2.4;
+    group.add(halo);
+    const orbit = new THREE.Group();
+    for (let i = 0; i < 4; i++) {
+      const shard = new THREE.Mesh(new THREE.TetrahedronGeometry(0.16 * scale, 0), stoneMaterial);
+      const angle = (i / 4) * Math.PI * 2;
+      shard.position.set(Math.cos(angle) * 1.55 * scale, Math.sin(angle) * 0.3 * scale, Math.sin(angle) * 1.55 * scale);
+      orbit.add(shard);
+    }
+    group.add(orbit);
+    group.position.set(x, y, z);
+    group.userData.stageDecoration = true;
+    scene.add(group);
+    registerStageAnimation(group, { halo, orbit, rotationSpeed: 0 });
+    return group;
+  }
+
+  function animateStageDecorations(now = performance.now()) {
+    for (const animation of stageAnimations) {
+      if (!animation.object.parent || !animation.object.visible) continue;
+      const t = now / 1000 + animation.phase;
+      animation.object.position.y = animation.baseY + Math.sin(t * (animation.bobSpeed || 1.15)) * (animation.bobAmount || 0.22);
+      if (animation.baseX !== undefined) {
+        animation.object.position.x = animation.baseX + Math.sin(t * (animation.driftSpeed || 0.24)) * (animation.drift || 0);
+      }
+      animation.object.rotation.y = animation.baseRotationY + t * (animation.rotationSpeed || 0.28);
+      if (animation.halo) {
+        animation.halo.rotation.z = t * 0.35;
+        if (animation.halo.material) animation.halo.material.opacity = 0.58 + (Math.sin(t * 1.8) + 1) * 0.1;
+      }
+      if (animation.orbit) {
+        animation.orbit.rotation.y = -t * 0.9;
+        animation.orbit.rotation.x = Math.sin(t * 0.6) * 0.16;
+      }
+      if (animation.pulseMaterials) {
+        const pulse = 0.72 + (Math.sin(t * (animation.pulseSpeed || 1.8)) + 1) * 0.14;
+        for (const material of animation.pulseMaterials) material.emissiveIntensity = pulse;
+      }
+      if (animation.spinParts) {
+        for (let i = 0; i < animation.spinParts.length; i++) {
+          animation.spinParts[i].rotation.y = t * (i % 2 ? -0.24 : 0.34);
+        }
+      }
+    }
+  }
+
+  function registerStageAnimation(object, options = {}) {
+    stageAnimations.push({ object, phase: Math.random() * Math.PI * 2, baseY: object.position.y, baseX: object.position.x, baseRotationY: object.rotation.y, bobAmount: 0.22, bobSpeed: 1.15, rotationSpeed: 0.28, ...options });
+    return object;
+  }
+
+  let playerLight;
+  let rimLight;
+  let ambient;
+  let hemi;
+  const stageAmbientRef = { current: null };
+  const stageHemiRef = { current: null };
+
+  function applyLevelAtmosphere(currentLevel) {
+    if (currentLevel < 1 || !playerLight || !rimLight || !ambient || !hemi) return;
+    const levelColor = activeStage === "space" ? 0x85baff : activeStage === "planet" ? 0xa8ffba : activeStage === "city" ? 0xff67df : 0x91edff;
+    playerLight.color.setHex(levelColor);
+    rimLight.color.setHex(activeStage === "city" ? 0xff44cc : activeStage === "planet" ? 0x88ff9d : activeStage === "space" ? 0x9d80ff : 0x79dfff);
+    rimLight.intensity = 0.55 + Math.min(0.45, currentLevel * 0.006);
+    if (stageAmbientRef.current !== null) ambient.intensity = stageAmbientRef.current * (1 + Math.min(0.24, currentLevel * 0.003));
+    if (stageHemiRef.current !== null) hemi.intensity = stageHemiRef.current * (1 + Math.min(0.12, currentLevel * 0.0015));
+    document.body.dataset.levelTier = String(Math.floor((currentLevel - 1) / 5) % 4);
+  }
+
+  function showLevelPulse(currentLevel) {
+    let pulse = levelPulseRef.current;
+    if (!pulse) {
+      pulse = document.createElement("div");
+      pulse.id = "levelPulse";
+      pulse.setAttribute("aria-live", "polite");
+      pulse.setAttribute("role", "status");
+      document.body.appendChild(pulse);
+      levelPulseRef.current = pulse;
+    }
+    const chapter = activeStage === "space" ? "КОСМИЧЕСКИЙ СЕКТОР" : activeStage === "planet" ? "ПЛАНЕТА ВЕЙП-ПРАЙМ" : activeStage === "city" ? "НЕОН-СИТИ" : "СВИТ-ХОЛЛОУ";
+    pulse.innerHTML = `<span>${chapter}</span><strong>УРОВЕНЬ ${currentLevel}</strong><i>✦ ━━━ ✦</i>`;
+    pulse.classList.remove("level-pulse-show");
+    void pulse.offsetWidth;
+    pulse.classList.add("level-pulse-show");
+  }
+
+  function setActiveStage(stage) {
+    clearStageAnimations();
+    activeStage = stage;
+    document.body.dataset.gameStage = stage;
+    applyLevelAtmosphere(level);
+  }
+  document.body.dataset.gameStage = activeStage;
+  window.__qa = {
+    getStageState: () => ({ stage: activeStage, decorations: stageAnimations.length }),
+    setStage: (stage) => {
+      if (stage === "winter") resetGame();
+      else if (stage === "space") enterSpaceMode();
+      else if (stage === "planet") enterPlanetMode();
+      else if (stage === "city") enterCityMode();
+      else throw new Error(`Unknown stage: ${stage}`);
+      return { stage: activeStage, decorations: stageAnimations.length };
+    },
+    finishCinematic: (stage) => finishCinematic(stage),
+    animateStageDecorations,
+  };
   const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 500);
   // Ограничиваем нагрузку на GPU: на Retina/DPR=2 браузер иначе рисует в 4 раза больше пикселей.
   const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false });
@@ -26,6 +181,7 @@
 
   let W = window.innerWidth,
     H = window.innerHeight;
+  const levelPulseRef = { current: null };
   const SCALE = 0.045;
   function screenToWorldX(sx) {
     return (sx - W / 2) * SCALE;
@@ -49,9 +205,13 @@
   resize();
 
   // Lights
-  const ambient = new THREE.AmbientLight(0x667799, 0.35);
+  const winterAmbient = 0.35;
+  const winterHemi = 0.4;
+  stageAmbientRef.current = winterAmbient;
+  stageHemiRef.current = winterHemi;
+  ambient = new THREE.AmbientLight(0x667799, winterAmbient);
   scene.add(ambient);
-  const hemi = new THREE.HemisphereLight(0x88aaff, 0x221100, 0.4);
+  hemi = new THREE.HemisphereLight(0x88aaff, 0x221100, winterHemi);
   scene.add(hemi);
   const dir = new THREE.DirectionalLight(0xffaa66, 1.1);
   dir.position.set(8, 14, 10);
@@ -61,9 +221,9 @@
   dir.shadow.camera.far = 80;
   dir.shadow.bias = -0.0005;
   scene.add(dir);
-  const playerLight = new THREE.PointLight(0x88ccff, 1.2, 8);
+  playerLight = new THREE.PointLight(0x88ccff, 1.2, 8);
   scene.add(playerLight);
-  const rimLight = new THREE.PointLight(0xff5533, 0.6, 20);
+  rimLight = new THREE.PointLight(0xff5533, 0.6, 20);
   rimLight.position.set(0, 5, -10);
   scene.add(rimLight);
 
@@ -76,6 +236,9 @@
   starGeo.setAttribute("position", new THREE.Float32BufferAttribute(starVerts, 3));
   const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.25, transparent: true, opacity: 0.8 }));
   scene.add(stars);
+  const starMaterial = stars.material;
+  let citySignalLights = [];
+  let planetWindMaterials = [];
 
   // Sky dome
   const sky = new THREE.Mesh(
@@ -333,6 +496,14 @@ for (let i = 0; i < 30; i++) {
     roof.rotation.y = Math.PI / 4;
     roof.castShadow = true;
     g.add(roof);
+    const snowRoof = new THREE.Mesh(
+      new THREE.ConeGeometry(6.12, 2.72, 4),
+      new THREE.MeshStandardMaterial({ color: 0xf1f8ff, roughness: 0.94, metalness: 0.02 }),
+    );
+    snowRoof.position.set(0, 8.06, -0.02);
+    snowRoof.rotation.y = Math.PI / 4;
+    snowRoof.castShadow = true;
+    g.add(snowRoof);
     const chimney = new THREE.Mesh(
       new THREE.BoxGeometry(0.8, 2.2, 0.8),
       new THREE.MeshStandardMaterial({ color: 0x6a3a2a, roughness: 0.9 }),
@@ -370,8 +541,13 @@ for (let i = 0; i < 30; i++) {
       grp.position.set(px, py, 3.02);
       return grp;
     }
-    g.add(makeWindow(2.5, 3.5));
-    g.add(makeWindow(-2.5, 3.5));
+    const frontWindows = [makeWindow(2.5, 3.5), makeWindow(-2.5, 3.5)];
+    frontWindows.forEach((windowGroup) => {
+      g.add(windowGroup);
+      const crossbar = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.07, 0.06), new THREE.MeshStandardMaterial({ color: 0xffe4ad, emissive: 0xff9c38, emissiveIntensity: 0.36 }));
+      crossbar.position.set(windowGroup.position.x, windowGroup.position.y, windowGroup.position.z + 0.035);
+      g.add(crossbar);
+    });
     const pump = new THREE.Mesh(
       new THREE.SphereGeometry(0.6, 12, 12),
       new THREE.MeshStandardMaterial({ color: 0xe8f0fa, emissive: 0x66aaff, emissiveIntensity: 0.25, roughness: 0.6 }),
@@ -380,12 +556,17 @@ for (let i = 0; i < 30; i++) {
     pump.position.set(3.5, 0.5, 4);
     pump.castShadow = true;
     g.add(pump);
+    const chimneySnow = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.5, 0.15, 8), new THREE.MeshStandardMaterial({ color: 0xeaf6ff, roughness: 0.88 }));
+    chimneySnow.position.set(2, 9.3, -1);
+    g.add(chimneySnow);
 g.traverse((o) => {
   if (o.isMesh && o.material) {
     const m = o.material;
     if (m.transparent === undefined) m.transparent = false;
     m._origOpacity = m.opacity !== undefined ? m.opacity : 1;
     m._origTransparent = m.transparent;
+    m._origColor = m.color ? m.color.clone() : null;
+    m._origEmissive = m.emissive ? m.emissive.clone() : null;
   }
 });
 g.position.set(x, ground.position.y + 0.0, z);
@@ -402,6 +583,7 @@ for (let i = 0; i < 6; i++) {
   // Trees to fill background
   function makeTree(x, z) {
     const g = new THREE.Group();
+    const scale = 0.82 + Math.random() * 0.45;
     const trunk = new THREE.Mesh(
       new THREE.CylinderGeometry(0.3, 0.4, 3, 8),
       new THREE.MeshStandardMaterial({ color: 0x3a2a1a, roughness: 0.9 }),
@@ -420,10 +602,23 @@ for (let i = 0; i < 6; i++) {
     leaves2.position.y = 6;
     leaves2.scale.set(0.7, 0.7, 0.7);
     g.add(leaves2);
+    const snowMat = new THREE.MeshStandardMaterial({ color: 0xeaf6ff, roughness: 0.86 });
+    for (let tier = 0; tier < 3; tier++) {
+      const radius = 1.9 - tier * 0.48;
+      const snow = new THREE.Mesh(new THREE.ConeGeometry(radius * 0.88, 0.45, 8), snowMat);
+      snow.position.y = 2.55 + tier * 1.28;
+      snow.castShadow = true;
+      g.add(snow);
+    }
+    const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.34, 0), new THREE.MeshStandardMaterial({ color: 0xffdc82, emissive: 0xffaa36, emissiveIntensity: 1.2, metalness: 0.45, roughness: 0.28 }));
+    star.position.y = 8.0;
+    g.add(star);
+    g.scale.setScalar(scale);
     g.position.set(x, ground.position.y, z);
     scene.add(g);
     g.userData.decor = true;
     g.userData.christmasTree = true;
+    g.userData.swayPhase = Math.random() * Math.PI * 2;
     return g;
   }
   for (let i = 0; i < 12; i++) {
@@ -472,6 +667,11 @@ for (let i = 0; i < 6; i++) {
   bowR.position.x = 0.13;
   bowR.rotation.z = Math.PI + 0.35;
   holidayGift.add(bowL, bowR);
+  const giftAura = new THREE.Mesh(new THREE.TorusGeometry(0.92, 0.035, 8, 40), new THREE.MeshBasicMaterial({ color: 0xffdf91, transparent: true, opacity: 0.5 }));
+  giftAura.rotation.x = Math.PI / 2;
+  giftAura.position.y = 0.08;
+  holidayGift.add(giftAura);
+  holidayGift.userData.aura = giftAura;
   holidayGift.position.set(-4.2, ground.position.y, -10);
   holidayGift.userData.decor = true;
   scene.add(holidayGift);
@@ -813,7 +1013,7 @@ for (let i = 0; i < 6; i++) {
   // State
   let state = "menu";
   let score = 0;
-  let best = +localStorage.getItem("szh_best") || 0;
+  let best = Number(safeStorage.getItem("szh_best")) || 0;
   let level = 1;
   let lives = 3;
   let player = null;
@@ -839,16 +1039,17 @@ for (let i = 0; i < 6; i++) {
   let reloadUntil = 0;
   let reloadStart = 0;
 
-  let playerName = localStorage.getItem("szh_name") || "";
+  let playerName = safeStorage.getItem("szh_name") || "";
   let tgUser = null;
-  try { tgUser = JSON.parse(localStorage.getItem("szh_tg") || "null"); } catch (e) { tgUser = null; }
+  try { tgUser = JSON.parse(safeStorage.getItem("szh_tg") || "null"); } catch (e) { tgUser = null; }
+  if (tgUser && (!tgUser.hash || !tgUser.auth_date || !Number.isSafeInteger(tgUser.id))) tgUser = null;
   if (tgUser && (tgUser.first_name || tgUser.username)) {
     playerName = tgUser.first_name || tgUser.username || playerName;
   }
   let leaderboard = [];
   // —— Перки / рюкзак / сундук / город ——
   let _permPerks = [];
-  try { _permPerks = JSON.parse(localStorage.getItem("szh_perm_perks") || "[]"); } catch (e) { _permPerks = []; }
+  try { _permPerks = JSON.parse(safeStorage.getItem("szh_perm_perks") || "[]"); } catch (e) { _permPerks = []; }
   let chest = null;
   let chestTakenThisRun = false; // 1 предмет за забег
   let perks = [];
@@ -1429,6 +1630,7 @@ return g;
       strip.userData = {
         vx: (Math.random() * 0.5 + 0.2) * (Math.random() > 0.5 ? 1 : -1),
         baseX: strip.position.x,
+        baseY: strip.position.y,
         phase: Math.random() * Math.PI * 2,
         baseOpacity: 0.05 + Math.random() * 0.05,
       };
@@ -1531,7 +1733,13 @@ return g;
   }
 
   function resetGame() {
-    // remove old meshes
+    // remove old meshes and stop any previous intro/transition playback
+    endCutsceneVideo(true);
+    if (introShop.length) {
+      introShop.forEach((object) => scene.remove(object));
+      introShop = [];
+    }
+    introCinematic = null;
     shots.forEach((s) => scene.remove(s.mesh));
     enemies.forEach(removeEnemy);
     bonuses.forEach((b) => scene.remove(b.mesh));
@@ -1544,7 +1752,7 @@ return g;
     smoke = [];
     score = 0;
     level = 1;
-    try { _permPerks = JSON.parse(localStorage.getItem("szh_perm_perks") || "[]"); } catch (e) { _permPerks = []; }
+    try { _permPerks = JSON.parse(safeStorage.getItem("szh_perm_perks") || "[]"); } catch (e) { _permPerks = []; }
     perks = _permPerks.slice(0, 3);
     extraLives = perks.includes("lives") ? 1 : 0;
     bulletSpread = perks.includes("bullets") ? 1 : 0;
@@ -1564,6 +1772,9 @@ return g;
     levelEl.textContent = 1;
     upgradeLine.textContent = "Улучшения: нет";
      // reset world
+     setActiveStage("winter");
+     applyLevelAtmosphere(1);
+     cityMode = false;
      spaceMode = false;
      planetMode = false;
      spaceCinematicDone = false;
@@ -1577,16 +1788,36 @@ return g;
      // ВАЖНО: возвращаем видимость ВСЕМ наземным объектам (groundDecor),
      // а не только тем, у кого есть userData.decor — иначе после космоса
      // навсегда пропадают горы, лес, камни и валуны (баг «исчезающего фона»)
+     cityDecor.forEach((object) => {
+       if (object.geometry) object.geometry.dispose();
+       if (object.material) {
+         const materials = Array.isArray(object.material) ? object.material : [object.material];
+         materials.forEach((material) => material.dispose());
+       }
+     });
      scene.children.slice().forEach((o) => { if (o.userData && o.userData.cityDecor) scene.remove(o); });
      cityDecor = []; cityCars = []; cityPedestrians = []; cityMode = false;
+     citySignalLights = [];
+     starMaterial.color.set(0xffffff);
+     stars.material.opacity = 0.8;
+     stars.material.size = 0.25;
+     stageAmbientRef.current = 0.35;
+     stageHemiRef.current = 0.4;
+     ambient.intensity = stageAmbientRef.current;
+     hemi.intensity = stageHemiRef.current;
+     planetWindMaterials = [];
      cityCinematicDone = false;
      groundDecor.forEach((o) => { o.visible = true; });
      scene.children.forEach((o) => { if (o.userData && o.userData.decor) o.visible = true; });
      scene.children.forEach((o) => { if (o.userData && o.userData.backgroundDecor) o.visible = true; });
      // восстанавливаем освещение и атмосферу ночного Хэллоуина
-     ambient.intensity = 0.35;
+     ambient.intensity = stageAmbientRef.current = 0.35;
      ambient.color.set(0x667799);
-     hemi.intensity = 0.4;
+     playerLight.color.set(0x88ccff);
+     rimLight.color.set(0xff5533);
+     rimLight.intensity = 0.6;
+     document.body.dataset.levelTier = "0";
+     hemi.intensity = stageHemiRef.current = 0.4;
      dir.color.set(0xffaa66);
      dir.intensity = 1.1;
      stars.material.opacity = 0.8;
@@ -1881,11 +2112,8 @@ return g;
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: playerName || "Игрок",
           score,
-          telegram_id: tgUser ? tgUser.id : undefined,
-          telegram_username: tgUser ? tgUser.username : undefined,
-          telegram_first_name: tgUser ? tgUser.first_name : undefined,
+          telegram: tgUser,
         }),
       });
       const j = await r.json();
@@ -1893,7 +2121,7 @@ return g;
     } catch (e) {}
     if (score > best) {
       best = score;
-      localStorage.setItem("szh_best", best);
+      safeStorage.setItem("szh_best", best);
       bestEl.textContent = best;
     }
     renderLeaderboard();
@@ -1903,112 +2131,89 @@ return g;
 
   function update(dt) {
     if (state !== "playing") return;
+    const frameScale = Math.min(2, Math.max(0, dt / (1000 / 60)));
     updateIntroCutscene();
      if (cinematic) {
-       // —— Видео-кат-сцена: рендерим видео, 3D-сцену не трогаем ——
-       if (cutsceneVideoMode) {
-         // ждём конец видео — все действия делает cutsceneVideoDone
-         return;
-       }
+       // —— Реально проигрываемое видео блокирует 3D-кат-сцену; заблокированное видео переключается на 3D-фолбэк ——
+       if (cutsceneVideoMode && cutsceneVideoStarted && !document.hidden) return;
+       if (cutsceneVideoMode && !cutsceneVideoStarted) endCutsceneVideo(true);
        const t = (performance.now() - cinematic.start) / 1000;
+       const cinematicDur = cinematicKind === "space" ? 7.2 : 4.2;
        if (cinematicKind === "planet") {
-         // УРОВЕНЬ 20: корабль просто УЛЕТАЕТ ВДАЛЬ по -Z
+         const launch = Math.min(1, t / 3.4);
+         const ease = launch * launch * (3 - 2 * launch);
+         const approachReveal = Math.min(1, Math.max(0, (t - cinematicDur + 0.65) / 0.65));
+         const approachEase = approachReveal * approachReveal * (3 - 2 * approachReveal);
+         planetSceneObjects.forEach((object) => {
+           if (object.userData.castleDetail) object.visible = approachReveal > 0.38;
+           else if (object.userData.stageDecoration) object.visible = approachReveal > 0.25;
+           else if (!object.userData.planetRoadDetail) object.visible = approachReveal > 0.01;
+         });
+         if (planetGround) planetGround.material.opacity = approachEase;
          if (spaceship) {
-           const fly = Math.min(1, t / 3.6);
-           const ease = fly * fly; // ускорение
-           spaceship.scale.setScalar(0.7 + ease * 0.3);
-           spaceship.position.set(0, -4 + ease * 2, -ease * 130); // уходит вдаль
-           if (spaceship.userData.engines) {
-             spaceship.userData.engines.forEach((eng) => { eng.scale.set(1 + ease * 1.5, 1 + ease * 2.2, 1 + ease * 1.5); });
-           }
+           const closeApproach = Math.max(0, (t - 2.7) / 1.5);
+           spaceship.visible = closeApproach < 1;
+           spaceship.position.set(0, 5 + ease * 28 + Math.sin(t * 3) * 0.18, -18 - ease * 36 - closeApproach * 46);
+           spaceship.rotation.x = -0.16 - ease * 0.12;
+           spaceship.rotation.z = Math.sin(t * 1.5) * 0.035;
+           if (spaceship.userData.engines) spaceship.userData.engines.forEach((engine) => { engine.scale.set(1 + ease * 1.5, 1 + ease * 2.8, 1 + ease * 1.5); });
          }
-         // игрок-вейп смотрит вслед и чуть приседает от ветра реактивной струи
          if (player && player.mesh) {
-           player.mesh.position.x = screenToWorldX(player.x);
-           player.mesh.position.y = screenToWorldY(player.y) + Math.sin(t * 8) * 0.15;
+           player.mesh.visible = true;
+           player.mesh.position.set(0, 1.4 + Math.sin(t * 2.5) * 0.08, -8);
+           player.mesh.rotation.y = Math.sin(t * 0.8) * 0.05;
          }
-       } else {
-         // УРОВЕНЬ 5: кат-сцена «взлёта» — вейп идёт по дороге к кораблю, садится, корабль ВЗЛЕТАЕТ ВВЕРХ
-         if (cinematicKind === "space") {
-           const groundY = -(H / 2) * SCALE - 0.6;
+       } else if (cinematicKind === "space") {
+         const groundY = -(H / 2) * SCALE - 0.6;
+         const flight = Math.min(1, Math.max(0, (t - 2.6) / 3.9));
+         if (t < 2.6) {
+           const hover = Math.sin(t * 2) * 0.3;
            if (spaceship) {
-             if (t < 2.6) {
-               // фаза 1: корабль стоит на земле, ждёт, слегка парит
-               const hover = Math.sin(t * 2) * 0.4;
-               spaceship.position.set(0, groundY + 1.5 + hover, -18);
-               spaceship.rotation.z = Math.sin(t * 1.5) * 0.05;
-             } else if (t < 6.5) {
-               // фаза 2: ВЗЛЁТ — набирает высоту и уходит в небо
-               const rise = Math.min(1, (t - 2.6) / 3.9);
-               const ease = rise * rise;
-               spaceship.position.set(0, groundY + 1.5 + ease * 55, -18 - ease * 8);
-               spaceship.rotation.x = ease * 0.35; // задирает нос
-               if (spaceship.userData.engines) {
-                 spaceship.userData.engines.forEach((eng) => { eng.scale.set(1 + ease * 1.2, 1 + ease * 2.0, 1 + ease * 1.2); });
-               }
-             } else {
-               spaceship.visible = false;
-             }
+             spaceship.position.set(0, groundY + 2.3 + hover, -18);
+             spaceship.rotation.set(-Math.PI / 2, 0, Math.sin(t * 1.4) * 0.035);
+             spaceship.visible = true;
+             if (spaceship.userData.engines) spaceship.userData.engines.forEach((engine) => { engine.scale.set(1, 1.25 + Math.sin(t * 7) * 0.15, 1); });
            }
            if (player && player.mesh) {
-             if (t < 2.6) {
-               // фаза 1: вейп ИДЁТ ПО ДОРОГЕ к кораблю (шагает, покачиваясь)
-               const walk = Math.min(1, t / 2.4);
-               const easeW = walk * walk;
-               const sx = screenToWorldX(player.x);
-               const sy = screenToWorldY(player.y);
-               player.mesh.visible = true;
-               player.mesh.position.set(sx * (1 - easeW), sy * (1 - easeW) - easeW * 2.5, -easeW * 17);
-               player.mesh.rotation.y = Math.sin(t * 6) * 0.18; // шага
-               player.mesh.position.y += Math.abs(Math.sin(t * 6)) * -0.12; // подпрыгивание шага
-               player.mesh.scale.setScalar(1 - easeW * 0.15);
-             } else if (t < 3.2) {
-               // фаза 2: садится в корабль (масштаб к нулю)
-               player.mesh.visible = true;
-               player.mesh.position.set(0, screenToWorldY(player.y) - 2.5, -17.2);
-               const shrink = Math.min(1, (t - 2.6) / 0.6);
-               player.mesh.scale.setScalar(0.85 * (1 - shrink));
-               if (shrink >= 1) player.mesh.visible = false;
-             } else {
-               player.mesh.visible = false;
-             }
+             const walk = Math.min(1, t / 2.3);
+             const ease = walk * walk;
+             player.mesh.visible = true;
+             player.mesh.position.set(screenToWorldX(player.x) * (1 - ease), screenToWorldY(player.y) * (1 - ease) + ease * (groundY + 0.8 + Math.abs(Math.sin(t * 6)) * 0.12), -ease * 13);
+             player.mesh.rotation.y = Math.sin(t * 6) * 0.12;
+             player.mesh.scale.setScalar(1 - ease * 0.18);
            }
-         } else if (cinematicKind === "planet") {
-           // УРОВЕНЬ 20: корабль стоит вдалеке НА ЗЕМЛЕ, вейп смотрит вслед
+         } else if (t < 3.2 && player && player.mesh) {
+           player.mesh.visible = true;
+           player.mesh.position.set(0, groundY + 0.7, -14);
+           player.mesh.scale.setScalar(Math.max(0.05, 0.82 * (1 - Math.min(1, (t - 2.6) / 0.6))));
+         }
+         if (t >= 3.2 && player && player.mesh) player.mesh.visible = false;
+         if (t >= 2.6) {
+           const ease = flight * flight;
            if (spaceship) {
-             const groundY = -(H / 2) * SCALE - 0.6;
-             const hover = Math.sin(t * 2) * 0.4;
-             spaceship.position.set(0, groundY + 1.5 + hover, -18);
-             spaceship.rotation.z = Math.sin(t * 1.5) * 0.05;
+             spaceship.visible = flight < 1;
+             spaceship.position.set(Math.sin(t * 1.2) * 0.5, groundY + 2.3 + ease * 52, -18 - ease * 7);
+             spaceship.rotation.set(-Math.PI / 2 + ease * 0.24, 0, Math.sin(t * 1.5) * 0.025);
+             if (spaceship.userData.engines) spaceship.userData.engines.forEach((engine) => { engine.scale.set(1 + ease, 1 + ease * 2.4, 1 + ease); });
+             if (flight > 0.1 && Math.random() < 0.7) addParticles(W / 2 + (Math.random() - 0.5) * 90, H * 0.75 + Math.random() * 50, Math.random() > 0.5 ? 0x73ddff : 0xffaa55, 2);
+           }
+           if (flight >= 1) {
+             finishCinematic("space");
+             return;
            }
          }
        }
-        const zoomFactor = t < 2 ? (1 - 0.4 * (t / 2)) : 0.6;
-        if (cinematicKind === "space") {
-          // С боку с плеча персонажа (over-the-shoulder): камера за игроком/кораблём, смотрит вперёд
-          if (spaceship) {
-            const sx = spaceship.position.x;
-            const sy = spaceship.position.y;
-            const sz = spaceship.position.z;
-            camera.position.set(sx - 4, sy + 3, sz + 6);
-            camera.lookAt(sx, sy, sz);
-          } else {
-            camera.position.z = baseCameraZ * zoomFactor;
-            camera.lookAt(0, 0, 0);
-          }
-        } else if (cinematicKind === "planet") {
-          // От 1 лица (first-person): камера на уровне глаз, смотрит вдаль к кораблю
-          camera.position.set(-3, 1.4, -5);
-          camera.lookAt(0, 0, -25);
-        } else {
-          camera.position.z = baseCameraZ * zoomFactor;
-          camera.lookAt(0, 0, 0);
-        }
-       const cinematicDur = cinematicKind === "space" ? 7.2 : 4.2; // взлёт — длиннее
-       if (t >= cinematicDur) {
-          const wasKind = cinematicKind;
-          finishCinematic(wasKind);
+       if (cinematicKind === "space") {
+         const launchView = Math.min(1, Math.max(0, (t - 2.6) / 3.9));
+         const takeoffAngle = launchView * launchView;
+         camera.position.set(-10 + launchView * 4, 12 + takeoffAngle * 13, 28 - launchView * 8);
+         camera.lookAt(0, 3 + takeoffAngle * 28, -24 - launchView * 8);
+       } else if (cinematicKind === "planet") {
+         const launchView = Math.min(1, t / 3.4);
+         camera.position.set(-2.6, 4.4 + launchView * 13, 5 - launchView * 13);
+         camera.lookAt(0, 2 + launchView * 17, -28 - launchView * 22);
        }
+       if (cinematicKind !== "space" && t >= cinematicDur) finishCinematic(cinematicKind);
        return;
      }
 
@@ -2023,17 +2228,17 @@ return g;
       spawnTimer = Math.max(spawnTimer, 800);
     }
 
-    if (keys.left) player.x -= player.speed;
-    if (keys.right) player.x += player.speed;
-    if (mouseX !== null && !introCinematic) player.x += (mouseX - player.x) * 0.22;
+    if (keys.left) player.x -= player.speed * frameScale;
+    if (keys.right) player.x += player.speed * frameScale;
+    if (mouseX !== null && !introCinematic) player.x += (mouseX - player.x) * (1 - Math.pow(0.78, frameScale));
     player.x = clamp(player.x, player.w / 2 + 10, W - player.w / 2 - 10);
 
     for (let i = shots.length - 1; i >= 0; i--) {
       const s = shots[i];
-      s.x += s.vx;
-      s.y += s.vy;
-      s.vy -= 0.02;
-      s.life -= 0.006;
+      s.x += s.vx * frameScale;
+      s.y += s.vy * frameScale;
+      s.vy -= 0.02 * frameScale;
+      s.life -= 0.006 * frameScale;
       s.mesh.position.set(screenToWorldX(s.x), screenToWorldY(s.y), 0);
       s.mesh.scale.setScalar(Math.max(0.1, s.life));
       if (s.y < -60 || s.life <= 0) {
@@ -2070,8 +2275,8 @@ return g;
      for (let i = enemies.length - 1; i >= 0; i--) {
        const e = enemies[i];
        if (!e.frozen) {
-         let _sp = e.speed; if (spaceMode && !planetMode && performance.now() < slowUntil) _sp *= 0.5; e.y += _sp;
-         e.x += Math.sin(performance.now() / 600 + e.wobble) * 0.4;
+         let _sp = e.speed; if (spaceMode && !planetMode && performance.now() < slowUntil) _sp *= 0.5; e.y += _sp * frameScale;
+         e.x += Math.sin(performance.now() / 600 + e.wobble) * 0.4 * frameScale;
        }
        e.mesh.position.set(screenToWorldX(e.x), screenToWorldY(e.y), 0);
        // позиция врага
@@ -2102,6 +2307,8 @@ return g;
           if (newLevel !== level) {
             level = newLevel;
             levelEl.textContent = level;
+            applyLevelAtmosphere(level);
+            showLevelPulse(level);
             beep(920, 0.18, "triangle", 0.09);
             if (level >= 5 && !spaceMode && !cinematicStarted) startCinematic("space");
             if (level >= 20 && !planetCinematicDone && !cinematic) startCinematic("planet");
@@ -2148,7 +2355,7 @@ return g;
 
     for (let i = bonuses.length - 1; i >= 0; i--) {
       const b = bonuses[i];
-      b.y += b.speed;
+      b.y += b.speed * frameScale;
       const dtSec = dt / 1000; // dt в секундах — стабильная скорость на любом FPS
       // Вращение как в играх: полный оборот 360° вокруг вертикальной оси мира (Y)
       // Полный оборот за ~4.2 сек (2*PI/1.5), только вокруг Y — как пикапы в UE5/Mario
@@ -2179,6 +2386,8 @@ return g;
            if (newLevel !== level) {
              level = newLevel;
              levelEl.textContent = level;
+             applyLevelAtmosphere(level);
+             showLevelPulse(level);
              beep(920, 0.18, "triangle", 0.09);
              if (level >= 5 && !spaceMode && !cinematicStarted) startCinematic("space");
              if (level >= 20 && !planetCinematicDone && !cinematic) startCinematic("planet");
@@ -2218,10 +2427,10 @@ return g;
 
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
-      p.x += p.vx;
-      p.y += p.vy;
-      p.vy += 0.08;
-      p.life -= 0.022;
+      p.x += p.vx * frameScale;
+      p.y += p.vy * frameScale;
+      p.vy += 0.08 * frameScale;
+      p.life -= 0.022 * frameScale;
       p.mesh.position.set(screenToWorldX(p.x), screenToWorldY(p.y), 0);
       p.mesh.material.opacity = p.life;
       if (p.life <= 0) {
@@ -2231,11 +2440,11 @@ return g;
     }
     for (let i = smoke.length - 1; i >= 0; i--) {
       const s = smoke[i];
-      s.x += s.vx;
-      s.y += s.vy;
-      s.vy -= 0.02;
-      s.life -= 0.025;
-      s.r += 0.15;
+      s.x += s.vx * frameScale;
+      s.y += s.vy * frameScale;
+      s.vy -= 0.02 * frameScale;
+      s.life -= 0.025 * frameScale;
+      s.r += 0.15 * frameScale;
       s.mesh.position.set(screenToWorldX(s.x), screenToWorldY(s.y), 0);
       s.mesh.scale.setScalar(Math.max(0.1, s.life));
       s.mesh.material.opacity = s.life * 0.5;
@@ -2245,25 +2454,27 @@ return g;
       }
     }
 
-     if (cityMode) updateCity(dt);
+     if (cityMode) updateCity(frameScale);
     // движущийся туман у земли (только на начальных уровнях — полосы скрыты в космосе/на планете вместе с decor)
     if (window.__groundFogStrips) {
       const nowF = performance.now();
       for (const strip of window.__groundFogStrips) {
+        strip.visible = activeStage === "winter";
+        if (!strip.visible) continue;
         const u = strip.userData;
         // дрейф по X с плавным возвратом-гулянием вокруг базовой позиции
         strip.position.x = u.baseX + Math.sin(nowF / 4000 + u.phase) * 6 + Math.sin(nowF / 1700 + u.phase * 2) * 1.5;
         // колыхание плотности (туман «дышит»)
         strip.material.opacity = u.baseOpacity * (0.7 + 0.3 * Math.sin(nowF / 2500 + u.phase * 3));
         // лёгкое вертикальное парение
-        strip.position.y += Math.sin(nowF / 3000 + u.phase) * 0.003;
+        strip.position.y = u.baseY + Math.sin(nowF / 3000 + u.phase) * 0.08;
         strip.rotation.z = Math.sin(nowF / 5000 + u.phase) * 0.03;
       }
     }
 
     // Сани Санты — плавный полёт: покачивание, крен в повороте, олени «перебирают» ногами
     for (const b of bats) {
-      b.x += b.vx;
+      b.x += b.vx * frameScale;
       if (b.x < -40) b.x = W + 40;
       if (b.x > W + 40) b.x = -40;
       const now = performance.now();
@@ -2307,11 +2518,15 @@ return g;
     {
       const nowS = performance.now();
       const camH = (H * SCALE) / 2 + 2;
+      const winterVisible = activeStage === "winter";
       for (const f of snowflakes) {
+        f.visible = winterVisible;
+        if (!winterVisible) continue;
         const u = f.userData;
-        f.position.y -= u.fallSpeed;
+        f.position.y -= u.fallSpeed * frameScale;
         f.position.x = Math.sin(nowS / u.swaySpeed + u.phase) * u.sway + u.baseX;
         f.rotation.y += u.spin;
+        f.position.z = Math.max(-3, Math.min(2, f.position.z + Math.sin(nowS / 850 + u.phase) * 0.0015));
         if (f.position.y < -camH) {
           f.position.y = camH + Math.random() * 3;
           u.baseX = (Math.random() - 0.5) * (W * SCALE + 10);
@@ -2319,6 +2534,7 @@ return g;
       }
       // Плавное мерцание гирлянд без новых источников света и тяжёлых постэффектов.
       for (const tree of garlandTrees) {
+        if (!winterVisible) continue;
         for (const bulb of tree.children) {
           if (bulb.userData && bulb.userData.garlandPhase !== undefined) {
             const wave = 0.55 + 0.45 * Math.sin(nowS / 320 + bulb.userData.garlandPhase);
@@ -2327,8 +2543,20 @@ return g;
           }
         }
       }
-      holidayGift.rotation.y = Math.sin(nowS / 1600) * 0.12;
-      holidayGift.position.y = ground.position.y + 0.08 + Math.sin(nowS / 500) * 0.07;
+      holidayGift.visible = winterVisible;
+      if (winterVisible) {
+        holidayGift.rotation.y = Math.sin(nowS / 1600) * 0.12;
+        holidayGift.position.y = ground.position.y + 0.08 + Math.sin(nowS / 500) * 0.07;
+        holidayGift.userData.aura.rotation.z = nowS / 1500;
+        holidayGift.userData.aura.material.opacity = 0.3 + (Math.sin(nowS / 420) + 1) * 0.2;
+      }
+      garlandTrees.forEach((tree) => {
+        tree.visible = winterVisible;
+        tree.rotation.z = Math.sin(nowS / 1400 + tree.userData.swayPhase) * 0.035;
+        const treeStar = tree.children.find((child) => child.geometry && child.geometry.type === "OctahedronGeometry");
+        if (treeStar) treeStar.rotation.y = nowS / 900;
+      });
+      if (activeStage !== "winter") animateStageDecorations(nowS);
     }
 
 // player mesh
@@ -2404,9 +2632,13 @@ for (const h of houses) {
       if (occludes) {
         m.transparent = true;
         m.opacity = 0.3;
+        if (m.color) m.color.setHex(0x7798ad);
+        if (m.emissive) m.emissive.setHex(0x365568);
       } else {
         m.transparent = m._origTransparent;
         m.opacity = m._origOpacity;
+        if (m.color && m._origColor) m.color.copy(m._origColor);
+        if (m.emissive && m._origEmissive) m.emissive.copy(m._origEmissive);
       }
     }
   });
@@ -2552,9 +2784,9 @@ for (const h of houses) {
 
   function chooseChestPerk(key) {
     let perms = [];
-    try { perms = JSON.parse(localStorage.getItem("szh_perm_perks") || "[]"); } catch (e) {}
+    try { perms = JSON.parse(safeStorage.getItem("szh_perm_perks") || "[]"); } catch (e) {}
     if (!perms.includes(key)) perms.push(key); // только 1 предмет за раз
-    localStorage.setItem("szh_perm_perks", JSON.stringify(perms));
+    safeStorage.setItem("szh_perm_perks", JSON.stringify(perms));
     _permPerks = perms;
     perks = perms.slice(0, 3);
     extraLives = perks.includes("lives") ? 1 : 0;
@@ -2571,6 +2803,10 @@ for (const h of houses) {
 
   // ================= УРОВЕНЬ 50: ГОРОД =================
   function enterCityMode() {
+    setActiveStage("city");
+    stageAmbientRef.current = 0.55;
+    stageHemiRef.current = 0.35;
+    applyLevelAtmosphere(level);
     cityMode = true;
     groundDecor.forEach((o) => { o.visible = false; });
     scene.children.forEach((o) => { if (o.userData && o.userData.backgroundDecor) o.visible = false; });
@@ -2607,6 +2843,9 @@ for (const h of houses) {
     hemi.intensity = 0.35;
     dir.color.set(0xff9aee);
     dir.intensity = 0.55;
+    starMaterial.color.set(0xff8ce8);
+    stars.material.opacity = 0.5;
+    stars.material.size = 0.27;
     // —— НЕОН-СИТИ в стиле кат-сцены: тёмные башни + неоновые контуры + цветные окна ——
     const neonEdgeColors = [0x33e5ff, 0xff44cc, 0xffe94d, 0x33e5ff, 0xff44cc];
     const windowColors = [0x33e5ff, 0xff44cc, 0xffe94d];
@@ -2636,20 +2875,26 @@ for (const h of houses) {
         roofGlow.userData.cityDecor = true;
         scene.add(roofGlow); cityDecor.push(roofGlow);
         // окна в 3 неоновых цветах (голубые/розовые/жёлтые)
+        const towerWindowGlow = [];
         for (let wy = 1.5; wy < bh - 1.5; wy += 2.4) {
           for (let wx = -bw / 2 + 1; wx < bw / 2 - 0.5; wx += 1.7) {
             if (Math.random() < 0.6) {
               const wc = windowColors[(Math.random() * windowColors.length) | 0];
-              const win = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 1.0), new THREE.MeshBasicMaterial({ color: wc }));
+              const win = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 1.0), new THREE.MeshBasicMaterial({ color: wc, transparent: true, opacity: 0.74 }));
               win.position.set(bx + wx * side, ground.position.y + wy, bz + side * (bw / 2 + 0.06));
               win.userData.cityDecor = true;
               scene.add(win);
               cityDecor.push(win);
+              towerWindowGlow.push(win);
             }
           }
         }
+        citySignalLights.push({ windows: towerWindowGlow, phase: Math.random() * 7, color: neonCol });
       }
     }
+    addFloatingStageMarker(-13, ground.position.y + 8, -34, 0xff57df, 0.84);
+    addFloatingStageMarker(14, ground.position.y + 10, -74, 0x55eaff, 0.96);
+    addFloatingStageMarker(0, ground.position.y + 11, -110, 0xffc75e, 1.1);
     // —— Зелёное зарево слизи в небе (как над городом в кат-сцене) ——
     const slimeGlow = new THREE.Mesh(new THREE.SphereGeometry(60, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2.6), new THREE.MeshBasicMaterial({ color: 0x44ff66, transparent: true, opacity: 0.14, side: THREE.BackSide, depthWrite: false }));
     slimeGlow.position.set(0, ground.position.y + 10, -60);
@@ -2698,6 +2943,11 @@ for (const h of houses) {
         cityDecor.push(pole);
         const lampHead = new THREE.Mesh(new THREE.SphereGeometry(0.3, 10, 10), new THREE.MeshStandardMaterial({ color: 0xffeebb, emissive: 0xffcc66, emissiveIntensity: 1.5 }));
         lampHead.position.set(lx, ground.position.y + 7.2, z);
+        const lampHalo = new THREE.Mesh(new THREE.SphereGeometry(0.95, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffb955, transparent: true, opacity: 0.11, depthWrite: false }));
+        lampHalo.position.copy(lampHead.position);
+        lampHalo.userData.cityDecor = true;
+        scene.add(lampHalo);
+        cityDecor.push(lampHalo);
         lampHead.userData.cityDecor = true;
         scene.add(lampHead);
         cityDecor.push(lampHead);
@@ -2731,7 +2981,9 @@ for (const h of houses) {
       const dirSign = Math.random() > 0.5 ? 1 : -1;
       car.position.set(dirSign > 0 ? -4.5 : 4.5, ground.position.y + 0.4, -60 - i * 40);
       if (dirSign < 0) car.rotation.y = Math.PI;
+      car.userData.cityDecor = true;
       scene.add(car);
+      cityDecor.push(car);
       cityCars.push({ mesh: car, dir: dirSign, speed: 0.3 + Math.random() * 0.3 });
     }
     cityPedestrians = [];
@@ -2739,8 +2991,10 @@ for (const h of houses) {
     for (let i = 0; i < 8; i++) {
       const ped = makePedestrian(pedShirts[i % pedShirts.length]);
       ped.position.set(rand(-14, 14), ground.position.y + 0.1, rand(-80, 20));
+      ped.userData.cityDecor = true;
       scene.add(ped);
-      cityPedestrians.push({ mesh: ped, x: ped.position.x, z: ped.position.z, vx: rand(-0.08, 0.08), vz: rand(-0.08, 0.08), alive: true });
+      cityDecor.push(ped);
+      cityPedestrians.push({ mesh: ped, x: ped.position.x, z: ped.position.z, vx: rand(-0.08, 0.08), vz: rand(-0.08, 0.08), phase: Math.random() * Math.PI * 2, alive: true });
     }
   }
 
@@ -2791,20 +3045,36 @@ for (const h of houses) {
     return g;
   }
 
-  function updateCity(dt) {
+  function updateCity(frameScale) {
     for (const c of cityCars) {
-      c.mesh.position.z += c.dir * c.speed;
+      c.mesh.position.z += c.dir * c.speed * frameScale;
+      c.mesh.position.x = (c.dir > 0 ? -4.5 : 4.5) + Math.sin(performance.now() / 740 + c.mesh.position.z * 0.025) * 0.32;
+      c.mesh.rotation.z = Math.sin(performance.now() / 420 + c.mesh.position.z * 0.04) * 0.018;
+      const headlightPulse = 0.8 + (Math.sin(performance.now() / 120 + c.mesh.position.z) + 1) * 0.35;
+      c.mesh.children.forEach((part) => {
+        if (part.material && part.material.emissive && part.material.color.getHex() === 0xffffcc) {
+          part.material.emissiveIntensity = headlightPulse;
+        }
+      });
       if (c.mesh.position.z > 100) c.mesh.position.z = -160;
       if (c.mesh.position.z < -160) c.mesh.position.z = 100;
     }
+    for (const signal of citySignalLights) {
+      const pulse = 0.48 + (Math.sin(performance.now() / 280 + signal.phase) + 1) * 0.26;
+      for (const windowMesh of signal.windows) {
+        windowMesh.material.opacity = pulse;
+        windowMesh.scale.y = 0.96 + pulse * 0.08;
+      }
+    }
     for (const p of cityPedestrians) {
       if (!p.alive) continue;
-      p.x += p.vx;
-      p.z += p.vz;
+      p.x += p.vx * frameScale;
+      p.z += p.vz * frameScale;
       if (Math.abs(p.x) > 15) p.vx *= -1;
       if (p.z > 30 || p.z < -100) p.vz *= -1;
-      p.mesh.position.set(p.x, ground.position.y + 0.1, p.z);
+      p.mesh.position.set(p.x, ground.position.y + 0.1 + Math.max(0, Math.sin(performance.now() / 125 + p.phase) * 0.045), p.z);
       p.mesh.rotation.y = Math.atan2(p.vx, p.vz);
+      p.mesh.rotation.z = Math.sin(performance.now() / 250 + p.phase) * 0.025;
     }
   }
 
@@ -2831,7 +3101,11 @@ for (const h of houses) {
   }
 
   function gameOver() {
+    if (state === "gameover") return;
     state = "gameover";
+    keys.left = false;
+    keys.right = false;
+    mouseX = null;
     submitScore();
     overlay.classList.remove("hidden");
     overlayInner.innerHTML = "";
@@ -3016,6 +3290,23 @@ for (const h of houses) {
     return g;
   }
   function enterSpaceMode() {
+    setActiveStage("space");
+    if (spaceCinematicDone && level >= 20 && !planetCinematicDone) {
+      if (player && player.mesh) scene.remove(player.mesh);
+      const shuttle = makeSpaceship();
+      shuttle.scale.setScalar(0.85);
+      shuttle.userData.shipFor = "planet";
+      spaceship = shuttle;
+      player.mesh = makePlayer();
+      player.mesh.visible = true;
+      player.mesh.position.set(0, 1.4, -8);
+      cinematicStarted = true;
+      startCinematic("planet");
+      return;
+    }
+    stageAmbientRef.current = 0.25;
+    stageHemiRef.current = 0.2;
+    applyLevelAtmosphere(level);
     spaceMode = true;
     groundDecor.forEach((o) => { o.visible = false; });
     // прячем фоновый декор (горы, лес, туман) — иначе закрывает космический пейзаж
@@ -3036,11 +3327,12 @@ for (const h of houses) {
     scene.fog.near = 120;
     scene.fog.far = 420;
     sky.material.color.set(0x000005);
+    starMaterial.color.set(0x99bbff);
     stars.material.opacity = 1.0;
     stars.material.size = 0.35;
-    ambient.intensity = 0.25;
+    ambient.intensity = stageAmbientRef.current = 0.25;
     ambient.color.set(0x8899cc);
-    hemi.intensity = 0.2;
+    hemi.intensity = stageHemiRef.current = 0.2;
     dir.color.set(0xffffff);
     dir.intensity = 0.9;
     upgradeLine.textContent = "Космос: скафандры и реактивные ранцы! 🚀";
@@ -3081,6 +3373,9 @@ for (const h of houses) {
     gasGiant.position.set(-55, 30, -160);
     gasGiant.userData.spaceDecor = true;
     scene.add(gasGiant);
+    registerStageAnimation(gasGiant, { bobAmount: 0.35, rotationSpeed: 0.035 });
+    addFloatingStageMarker(17, 11, -68, 0x66d9ff, 1.1);
+    addFloatingStageMarker(-18, 20, -95, 0xc06bff, 0.8);
     const ring = new THREE.Mesh(
       new THREE.RingGeometry(20, 28, 48),
       new THREE.MeshBasicMaterial({ color: 0xd8b070, transparent: true, opacity: 0.4, side: THREE.DoubleSide })
@@ -3100,6 +3395,15 @@ for (const h of houses) {
     const coloredStars = new THREE.Points(coloredStarsGeo, new THREE.PointsMaterial({ color: 0xaaddff, size: 0.4, transparent: true, opacity: 0.9 }));
     coloredStars.userData.spaceDecor = true;
     scene.add(coloredStars);
+    const nebulaGlowMat = new THREE.MeshBasicMaterial({ color: 0x6688ff, transparent: true, opacity: 0.08, depthWrite: false, side: THREE.DoubleSide });
+    for (let i = 0; i < 4; i++) {
+      const aurora = new THREE.Mesh(new THREE.PlaneGeometry(105, 26), nebulaGlowMat.clone());
+      aurora.position.set((i - 1.5) * 34, 23 + i * 3.2, -112 - i * 16);
+      aurora.rotation.z = (i % 2 ? -1 : 1) * 0.2;
+      aurora.userData.spaceDecor = true;
+      scene.add(aurora);
+      registerStageAnimation(aurora, { bobAmount: 1.6, bobSpeed: 0.24, drift: 2.4, driftSpeed: 0.13, rotationSpeed: 0.012 });
+    }
     // Реалистичный космос: цветные туманности
     const nebulaColors = [0x6633aa, 0x2255aa, 0xaa3366, 0x33aa88];
     for (let i = 0; i < 5; i++) {
@@ -3132,6 +3436,12 @@ for (const h of houses) {
     }
   }
   function enterPlanetMode() {
+    setActiveStage("planet");
+    planetSceneObjects = [];
+    planetGround = null;
+    stageAmbientRef.current = 0.75;
+    stageHemiRef.current = 0.55;
+    applyLevelAtmosphere(level);
     planetMode = true;
     groundDecor.forEach((o) => { o.visible = false; });
     // прячем зимний фоновый декор — иначе он загораживает замок и монументы
@@ -3168,25 +3478,109 @@ for (const h of houses) {
       t.repeat.set(12, 12);
       return t;
     })();
-    const pground = new THREE.Mesh(pgroundGeo, new THREE.MeshStandardMaterial({ map: grassTex, color: 0xffffff, roughness: 0.95 }));
+    const pground = new THREE.Mesh(pgroundGeo, new THREE.MeshStandardMaterial({ map: grassTex, color: 0xffffff, roughness: 0.95, transparent: true, opacity: 1 }));
+    planetGround = pground;
     pground.rotation.x = -Math.PI/2;
     pground.position.y = ground.position.y;
     pground.receiveShadow = true;
     pground.userData.planetDecor = true;
+    pground.renderOrder = -1;
     scene.add(pground);
-    const road = new THREE.Mesh(new THREE.PlaneGeometry(6, 200), new THREE.MeshStandardMaterial({color:0x6b5844, roughness:0.95}));
-    road.rotation.x = -Math.PI/2;
-    road.position.y = ground.position.y + 0.1;
+    const ridgeMaterials = [0x718b9a, 0x526d82, 0x3b5369].map((color) => new THREE.MeshStandardMaterial({ color, roughness: 0.98, flatShading: true }));
+    const ridgeSnowMat = new THREE.MeshStandardMaterial({ color: 0xeaf4f7, roughness: 0.9, flatShading: true });
+    for (let layer = 0; layer < 3; layer++) {
+      for (let i = 0; i < 11; i++) {
+        const side = i % 2 ? 1 : -1;
+        const ridge = new THREE.Mesh(new THREE.ConeGeometry(10 + Math.random() * 7, 12 + Math.random() * 12, 6), ridgeMaterials[layer]);
+        ridge.position.set(side * (24 + Math.random() * 48), ground.position.y + 3 + Math.random() * 3, -110 - layer * 24 - Math.random() * 55);
+        ridge.rotation.y = Math.random() * Math.PI;
+        ridge.userData.planetDecor = true;
+        scene.add(ridge);
+        const snowCap = new THREE.Mesh(new THREE.ConeGeometry(4 + Math.random() * 3, 4.2, 6), ridgeSnowMat);
+        snowCap.position.set(ridge.position.x, ridge.position.y + 6.3, ridge.position.z + 1.2);
+        snowCap.userData.planetDecor = true;
+        scene.add(snowCap);
+      }
+    }
+    const roadsideRockMat = new THREE.MeshStandardMaterial({ color: 0x69745e, roughness: 0.96, flatShading: true });
+    const grassTuftMat = new THREE.MeshStandardMaterial({ color: 0x587b3a, roughness: 0.94, flatShading: true });
+    const flowerMat = new THREE.MeshStandardMaterial({ color: 0xe8c76f, emissive: 0x7f571c, emissiveIntensity: 0.15, roughness: 0.75 });
+    for (let i = 0; i < 64; i++) {
+      const side = Math.random() > 0.5 ? 1 : -1;
+      const x = side * (7.8 + Math.random() * 17);
+      const z = -145 + Math.random() * 235;
+      const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.35 + Math.random() * 0.85, 0), roadsideRockMat);
+      rock.position.set(x, ground.position.y + 0.25, z);
+      rock.scale.set(1.25, 0.75 + Math.random() * 0.6, 1);
+      rock.rotation.set(Math.random(), Math.random() * Math.PI, Math.random());
+      rock.userData.planetDecor = true;
+      scene.add(rock);
+      for (let blade = 0; blade < 3; blade++) {
+        const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.45 + Math.random() * 0.45, 5), blade === 2 && i % 5 === 0 ? flowerMat : grassTuftMat);
+        tuft.position.set(x + (Math.random() - 0.5) * 0.8, ground.position.y + 0.28, z + (Math.random() - 0.5) * 0.7);
+        tuft.rotation.z = (Math.random() - 0.5) * 0.35;
+        tuft.userData.planetDecor = true;
+        scene.add(tuft);
+      }
+    }
+    const planetRoadMat = new THREE.MeshStandardMaterial({ color: 0x4d555a, roughness: 0.93, metalness: 0.02 });
+    const road = new THREE.Mesh(new THREE.PlaneGeometry(11, 260, 12, 1), planetRoadMat);
     road.userData.planetDecor = true;
+    road.userData.planetRoadDetail = true;
+    road.rotation.x = -Math.PI / 2;
+    road.position.set(0, ground.position.y + 0.24, -18);
+    road.receiveShadow = true;
+    road.renderOrder = 1;
     scene.add(road);
+    const roadEdgeMat = new THREE.MeshStandardMaterial({ color: 0xddd6b7, roughness: 0.55, metalness: 0.12, emissive: 0x5b563a, emissiveIntensity: 0.18 });
+    const roadLineMat = new THREE.MeshStandardMaterial({ color: 0xffe49a, roughness: 0.45, emissive: 0xffbf55, emissiveIntensity: 0.34 });
+    for (const edgeX of [-5.25, 5.25]) {
+      const edge = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.055, 260), roadEdgeMat);
+      edge.userData.planetDecor = true; edge.userData.planetRoadDetail = true;
+      edge.position.set(edgeX, ground.position.y + 0.31, -18); scene.add(edge);
+    }
+    for (const lineX of [-0.19, 0.19]) {
+      const line = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.06, 260), roadLineMat);
+      line.userData.planetDecor = true; line.userData.planetRoadDetail = true;
+      line.position.set(lineX, ground.position.y + 0.32, -18); scene.add(line);
+    }
+    const dashMat = new THREE.MeshStandardMaterial({ color: 0xf7f0d5, roughness: 0.6, emissive: 0x514b32, emissiveIntensity: 0.18 });
+    for (let z = -136; z < 96; z += 8) {
+      const dash = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.065, 3.6), dashMat);
+      dash.position.set(0, ground.position.y + 0.33, z);
+      dash.userData.planetDecor = true; dash.userData.planetRoadDetail = true; scene.add(dash);
+    }
+    // Низкие каменные бордюры и встроенные световые ритмы делают дорогу частью ландшафта.
+    const curbMat = new THREE.MeshStandardMaterial({ color: 0x758078, roughness: 0.88, flatShading: true });
+    const insetGlowMat = new THREE.MeshStandardMaterial({ color: 0x92eaff, emissive: 0x24bfe8, emissiveIntensity: 0.7, roughness: 0.35 });
+    for (const side of [-1, 1]) {
+      const curb = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.24, 260), curbMat);
+      curb.position.set(side * 5.72, ground.position.y + 0.2, -18);
+      curb.userData.planetDecor = true; curb.userData.planetRoadDetail = true; scene.add(curb);
+      for (let z = -132; z < 92; z += 16) {
+        const inset = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.035, 3.2), insetGlowMat);
+        inset.position.set(side * 5.72, ground.position.y + 0.34, z);
+        inset.userData.planetDecor = true; inset.userData.planetRoadDetail = true; scene.add(inset);
+      }
+    }
+    const markerMat = new THREE.MeshStandardMaterial({ color: 0x77d9e8, emissive: 0x27c8ee, emissiveIntensity: 1.1, roughness: 0.28 });
+    const markerPostMat = new THREE.MeshStandardMaterial({ color: 0x606b76, roughness: 0.75, metalness: 0.28 });
+    for (let z = -128; z <= 72; z += 16) for (const side of [-1, 1]) {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.2, 1.25, 0.22), markerPostMat);
+      post.position.set(side * 6.3, ground.position.y + 0.62, z);
+      post.userData.planetDecor = true; post.userData.planetRoadDetail = true; scene.add(post);
+      const marker = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.18, 0.08), markerMat);
+      marker.position.set(side * 6.3, ground.position.y + 0.88, z + 0.08);
+      marker.userData.planetDecor = true; marker.userData.planetRoadDetail = true; scene.add(marker);
+    }
     // Дневное небо с облаками
     scene.fog.color.set(0xbcd8f0);
     scene.fog.near = 140;  // туман начинается ещё дальше — монументы и замок читаются чётко
     scene.fog.far = 450;
     sky.material.color.set(0x87b8e8);
-    ambient.intensity = 0.75;
+    ambient.intensity = stageAmbientRef.current = 0.75;
     ambient.color.set(0xffffff);
-    hemi.intensity = 0.55;
+    hemi.intensity = stageHemiRef.current = 0.55;
     dir.color.set(0xfff2cc);
     dir.intensity = 1.4;
     moon.material.color.set(0xfff7e0);
@@ -3206,6 +3600,7 @@ for (const h of houses) {
       cloud.position.set((Math.random() - 0.5) * 140, 18 + Math.random() * 16, -80 - Math.random() * 60);
       cloud.userData.planetDecor = true;
       scene.add(cloud);
+      registerStageAnimation(cloud, { bobAmount: 0.12, bobSpeed: 0.45, drift: 0.6, driftSpeed: 0.18, rotationSpeed: 0.008 });
     }
     // Дальний лес ПО КРАЯМ (центр открыт — там монументы и замок)
     const dTreeMat = new THREE.MeshStandardMaterial({ color: 0x1e4a1e, roughness: 0.9 });
@@ -3339,19 +3734,26 @@ for (const h of houses) {
     scene.add(fallenLintel);
 
     // КОРОЛЕВСКИЙ ЗАМОК НА ГОРИЗОНТЕ (виден издалека, по центру за кругом камней)
-    const castleWallMat = new THREE.MeshStandardMaterial({ color: 0x555a68, roughness: 0.88, metalness: 0.05, emissive: 0x15181f, emissiveIntensity: 0.4 });
-    const castleRoofMat = new THREE.MeshStandardMaterial({ color: 0x6a3050, roughness: 0.6, emissive: 0x3d1c33, emissiveIntensity: 0.7 });
-    const castleWoodMat = new THREE.MeshStandardMaterial({ color: 0x4a2f18, roughness: 0.9 });
-    const cz = -88; // достаточно близко, чтобы замок читался сквозь дымку
-    const castleScale = 3.2; // крупный, чтобы читался издалека
+    const castleGroup = new THREE.Group();
+    castleGroup.position.set(0, ground.position.y, 0);
+    castleGroup.userData.planetDecor = true;
+    castleGroup.userData.castleDetail = true;
+    scene.add(castleGroup);
+    const castleWallMat = new THREE.MeshStandardMaterial({ color: 0x686d7c, roughness: 0.84, metalness: 0.08, emissive: 0x1a2131, emissiveIntensity: 0.34 });
+    const castleRoofMat = new THREE.MeshStandardMaterial({ color: 0x9a4265, roughness: 0.58, emissive: 0x632243, emissiveIntensity: 0.65 });
+    const castleWoodMat = new THREE.MeshStandardMaterial({ color: 0x56391f, roughness: 0.88 });
+    const castleTrimMat = new THREE.MeshStandardMaterial({ color: 0xd7ba79, roughness: 0.34, metalness: 0.62, emissive: 0x64451c, emissiveIntensity: 0.24 });
+    const castleGlowMat = new THREE.MeshBasicMaterial({ color: 0x7be7ff, transparent: true, opacity: 0.85, side: THREE.DoubleSide });
+    const cz = -96;
+    const castleScale = 2.65;
     function addCastlePart(geo, mat, x, y, z, rotY) {
       const m = new THREE.Mesh(geo, mat);
       m.position.set(x * castleScale, ground.position.y + y * castleScale, z);
       if (rotY !== undefined) m.rotation.y = rotY;
       m.castShadow = true;
-      m.renderOrder = 10; // рисуем поверх леса/облаков, не «за фоном»
-      m.userData.planetDecor = true;
-      scene.add(m);
+      m.renderOrder = 10;
+      m.userData.castleDetail = true;
+      castleGroup.add(m);
       return m;
     }
     // внешняя стена с зубцами
@@ -3377,12 +3779,157 @@ for (const h of houses) {
     addCastlePart(new THREE.BoxGeometry(6, 9, 5), castleWallMat, 0, 4.5, cz + 4);
     const keepRoof = addCastlePart(new THREE.ConeGeometry(4.4, 3.2, 4), castleRoofMat, 0, 10.4, cz + 4, Math.PI / 4);
     keepRoof.castShadow = false;
+    addCastlePart(new THREE.BoxGeometry(25, 1.05, 9), castleWallMat, 0, -0.25, cz + 1.4);
+    for (const wingX of [-12.4, 12.4]) {
+      addCastlePart(new THREE.BoxGeometry(1.2, 4.2, 8.5), castleWallMat, wingX, 1.9, cz + 2.1);
+      addCastlePart(new THREE.BoxGeometry(1.8, 0.45, 9), castleTrimMat, wingX, 4.15, cz + 2.1);
+      for (let zOff = -1; zOff <= 1; zOff += 2) addCastlePart(new THREE.BoxGeometry(1.5, 0.75, 1.5), castleWallMat, wingX, 4.7, cz + 2.1 + zOff * 2.1);
+    }
+    for (const y of [0.3, 4.8]) addCastlePart(new THREE.BoxGeometry(19.5, 0.28, 0.16), castleTrimMat, 0, y, cz + 0.86);
+    for (const windowX of [-6.4, 6.4, -9, 9, -2.4, 2.4]) addCastlePart(new THREE.PlaneGeometry(0.76, 1.15), castleGlowMat, windowX, 2.0, cz + 0.88);
+    const gateArch = addCastlePart(new THREE.TorusGeometry(2.2, 0.28, 10, 32, Math.PI), castleTrimMat, 0, 2.7, cz + 1.04);
+    gateArch.rotation.z = Math.PI;
+    const crest = addCastlePart(new THREE.OctahedronGeometry(1.1, 1), castleTrimMat, 0, 7.7, cz + 0.2);
+    crest.rotation.y = Math.PI / 4;
+    for (const tx of [-9, 9]) {
+      const banner = addCastlePart(new THREE.PlaneGeometry(2.4, 1.4), castleRoofMat, tx + 1.05, 14.2, cz + 0.1);
+      banner.userData.castleDetail = true;
+    }
+    const approach = new THREE.Mesh(new THREE.PlaneGeometry(9, 34), new THREE.MeshStandardMaterial({ color: 0xaaa38e, roughness: 0.9, metalness: 0.03 }));
+    approach.rotation.x = -Math.PI / 2;
+    approach.position.set(0, ground.position.y + 0.4, cz + 12);
+    approach.userData.planetDecor = true;
+    approach.userData.planetRoadDetail = true;
+    scene.add(approach);
+    const approachEdgeMat = new THREE.MeshStandardMaterial({ color: 0xe1ca88, emissive: 0x805d26, emissiveIntensity: 0.28, metalness: 0.4, roughness: 0.45 });
+    for (const side of [-1, 1]) {
+      const edge = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.18, 34), approachEdgeMat);
+      edge.position.set(side * 4.3, ground.position.y + 0.3, cz + 12);
+      edge.userData.planetDecor = true;
+      edge.userData.planetRoadDetail = true;
+      scene.add(edge);
+    }
+    const halo = new THREE.Mesh(new THREE.TorusGeometry(17, 0.09, 8, 96), new THREE.MeshBasicMaterial({ color: 0x88dfff, transparent: true, opacity: 0.42 }));
+    halo.position.set(0, ground.position.y + 1.2, cz + 1);
+    halo.rotation.x = -Math.PI / 2;
+    halo.userData.planetDecor = true;
+    scene.add(halo);
+    // Подсвеченные рунические кольца и кристаллы обрамляют замок, не закрывая его силуэт.
+    const runeMat = new THREE.MeshStandardMaterial({ color: 0xb7f4ff, emissive: 0x36cfff, emissiveIntensity: 0.8, metalness: 0.35, roughness: 0.3 });
+    const runeGroup = new THREE.Group();
+    runeGroup.position.set(0, ground.position.y + 0.18, cz + 1);
+    runeGroup.userData.planetDecor = true;
+    runeGroup.userData.castleDetail = true;
+    scene.add(runeGroup);
+    for (let i = 0; i < 12; i++) {
+      const angle = (i / 12) * Math.PI * 2;
+      const rune = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.08, i % 3 === 0 ? 1.35 : 0.7), runeMat);
+      rune.position.set(Math.cos(angle) * 17, 0.02, Math.sin(angle) * 17);
+      rune.rotation.y = -angle;
+      runeGroup.add(rune);
+    }
+    const crystalMat = new THREE.MeshStandardMaterial({ color: 0x91efff, emissive: 0x3acbff, emissiveIntensity: 0.95, roughness: 0.24, metalness: 0.25 });
+    const crystalOrbit = new THREE.Group();
+    crystalOrbit.userData.planetDecor = true;
+    crystalOrbit.userData.castleDetail = true;
+    scene.add(crystalOrbit);
+    for (let i = 0; i < 5; i++) {
+      const angle = (i / 5) * Math.PI * 2;
+      const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.8 + (i % 2) * 0.22, 0), crystalMat);
+      crystal.position.set(Math.cos(angle) * 22, ground.position.y + 2.3 + (i % 2) * 0.7, cz + 1 + Math.sin(angle) * 22);
+      crystal.rotation.z = 0.28;
+      crystalOrbit.add(crystal);
+    }
+    registerStageAnimation(crystalOrbit, { bobAmount: 0.18, bobSpeed: 1.4, rotationSpeed: 0.12, pulseMaterials: [crystalMat], pulseSpeed: 2.4 });
+    const castleBeacon = new THREE.PointLight(0x76dcff, 2.2, 54);
+    castleBeacon.position.set(0, ground.position.y + 11, cz + 4);
+    castleBeacon.userData.planetDecor = true;
+    castleBeacon.userData.castleDetail = true;
+    scene.add(castleBeacon);
+    addFloatingStageMarker(-16, ground.position.y + 5.4, -45, 0x68ff9a, 0.78);
+    addFloatingStageMarker(16, ground.position.y + 6.2, -62, 0xc8ff75, 0.95);
+    addFloatingStageMarker(0, ground.position.y + 4.6, -82, 0x75ffd0, 0.64);
+    planetSceneObjects = [];
+    scene.traverse((object) => {
+      if (object !== scene && object.userData && (object.userData.planetDecor || object.userData.castleDetail || object.userData.stageDecoration)) {
+        if (!planetSceneObjects.includes(object)) planetSceneObjects.push(object);
+        object.visible = !!object.userData.planetRoadDetail;
+      }
+    });
+    planetSceneObjects.push(...scene.children.filter((object) => object.isLight && object.userData && object.userData.planetDecor));
+    for (const animation of stageAnimations) {
+      if (animation.object.userData.stageDecoration && animation.object.parent) {
+        animation.object.visible = false;
+        if (!planetSceneObjects.includes(animation.object)) planetSceneObjects.push(animation.object);
+      }
+    }
+    const cinematicCaption = loreEl;
+    if (cinematicCaption) cinematicCaption.textContent = "Пробиваем облака над Вейп-Прайм… впереди — дорога к древнему замку!";
+    const roadsideGlow = new THREE.PointLight(0xffd27a, 1.7, 34);
+    roadsideGlow.position.set(-5.5, ground.position.y + 3.2, -24);
+    roadsideGlow.userData.planetDecor = true;
+    scene.add(roadsideGlow);
+    const roadsideGlow2 = new THREE.PointLight(0x6edcff, 1.2, 30);
+    roadsideGlow2.position.set(5.5, ground.position.y + 2.8, -52);
+    roadsideGlow2.userData.planetDecor = true;
+    scene.add(roadsideGlow2);
+    // Кат-сцена скрывает декор до посадки; после неё включаем локальные источники света.
+    planetSceneObjects.push(castleBeacon, roadsideGlow, roadsideGlow2);
   }
   // Финализация переходной кат-сцены: чистим декор старого мира и входим в новый (видео или 3D)
   function finishCinematic(kind) {
+    if (!new Set(["space", "planet", "city"]).has(kind)) return;
+    const chainToPlanet = kind === "space" && level >= 20 && !planetCinematicDone;
+    if (kind === "planet") {
+      planetSceneObjects.filter((object) => !object.userData.planetRoadDetail).forEach((object) => {
+        scene.remove(object);
+        object.traverse((child) => {
+          if (child.geometry) child.geometry.dispose();
+          if (child.material) (Array.isArray(child.material) ? child.material : [child.material]).forEach((material) => material.dispose());
+        });
+      });
+      planetSceneObjects = planetSceneObjects.filter((object) => object.userData.planetRoadDetail);
+      planetGround = null;
+    }
+    if (chainToPlanet) {
+      scene.children.slice().forEach((object) => {
+        if (object.userData && (object.userData.planetDecor || object.userData.castleDetail || object.userData.stageDecoration)) {
+          scene.remove(object);
+          object.traverse((child) => {
+            if (child.geometry) child.geometry.dispose();
+            if (child.material) (Array.isArray(child.material) ? child.material : [child.material]).forEach((material) => material.dispose());
+          });
+        }
+      });
+      scene.children.slice().forEach((object) => { if (object.userData && object.userData.spaceDecor) scene.remove(object); });
+      clearStageAnimations();
+      planetSceneObjects = [];
+      planetGround = null;
+      scene.children.slice().forEach((object) => { if (object.userData && object.userData.isShip) scene.remove(object); });
+      spaceship = null;
+      spaceCinematicDone = true;
+      spaceMode = true;
+      planetMode = false;
+      cinematic = null;
+      cinematicKind = null;
+      cinematicStarted = true;
+      startCinematic("planet");
+      return;
+    }
     // чистим декор старого мира и ВСЕ корабли, ПОТОМ входим в новый
-    scene.children.slice().forEach((o) => { if (o.userData && o.userData.planetDecor) scene.remove(o); });
+    scene.children.slice().forEach((o) => {
+      if (o.userData && (o.userData.planetDecor || o.userData.castleDetail || o.userData.stageDecoration)) {
+        scene.remove(o);
+        o.traverse((child) => {
+          if (child.geometry) child.geometry.dispose();
+          if (child.material) (Array.isArray(child.material) ? child.material : [child.material]).forEach((material) => material.dispose());
+        });
+      }
+    });
     scene.children.slice().forEach((o) => { if (o.userData && o.userData.spaceDecor) scene.remove(o); });
+    clearStageAnimations();
+    planetSceneObjects = [];
+    planetGround = null;
     scene.children.slice().forEach((o) => { if (o.userData && o.userData.isShip) scene.remove(o); }); // фикс: убираем старый корабль
     spaceship = null; // старый корабль больше не «висит в фоне»
     if (kind === "planet") { planetCinematicDone = true; enterPlanetMode(); }
@@ -3397,16 +3944,23 @@ for (const h of houses) {
   }
 
   function startCinematic(kind) {
+    if (!new Set(["space", "planet", "city"]).has(kind)) return;
     if (kind === "space" && spaceCinematicDone) return;
     if (kind === "planet" && planetCinematicDone) return;
     if (kind === "city" && cityCinematicDone) return;
     if (cinematic) return;
     // —— ЗАТЕМНЕНИЕ ЭКРАНА (переход) ——
     startFadeTransition(() => {
-      startCinematicInner(kind);
+      const started = startCinematicInner(kind);
+      if (!started) {
+        cinematicKind = null;
+        cinematic = null;
+        cinematicStarted = false;
+      }
     });
   }
   function startCinematicInner(kind) {
+    if (!new Set(["space", "planet", "city"]).has(kind) || cinematic) return false;
     cinematicKind = kind;
     cinematic = { start: performance.now() };
     for (const e of enemies) removeEnemy(e);
@@ -3424,7 +3978,7 @@ for (const h of houses) {
       // конец видео — финализируем переход в новый мир
       finishCinematic(kind);
     });
-    if (videoOk) return; // видео играет чисто, без текста поверх
+    if (videoOk) return true; // видео играет чисто, без текста поверх
     // фолбэк — 3D-постановка (корабль и т.д.)
     spaceship = makeSpaceship();
     spaceship.position.set(0, kind === "planet" ? -4 : (-(H / 2) * SCALE - 0.6) + 1.5, kind === "planet" ? 0 : -18);
@@ -3442,6 +3996,7 @@ for (const h of houses) {
       : kind === "city"
         ? "Слизь прорвалась в Неон-Сити. Жители в панике — нужна твоя помощь!"
         : "Ты идёшь по заснеженной дороге к кораблю инопланетян. Пора посмотреть на мир свыше!"); // без ms — скрытие в конце кат-сцены
+    return true;
   }
 
   // ================= ЗАТЕМНЕНИЕ ЭКРАНА (переход между сценами) =================
@@ -3495,23 +4050,82 @@ for (const h of houses) {
     loreEl.style.opacity = "0";
   }
   let loreHideTO = null;
-  // отладочный хук для QA-скриптов (запускается только через window.__qa)
+  // Отладочные переходы сцен через window.__qa для ручного/автоматизированного QA.
   window.__qa = {
-    enterPlanet: () => { try { enterPlanetMode(); } catch (e) { console.error(e); } },
-    enterSpace: () => { try { enterSpaceMode(); } catch (e) { console.error(e); } },
-    enterCity: () => { try { enterCityMode(); } catch (e) { console.error(e); } },
-    startSpaceCinematic: () => { try { startCinematicInner("space"); } catch (e) { console.error(e); } },
+    enterPlanet: () => enterPlanetMode(),
+    enterSpace: () => enterSpaceMode(),
+    enterCity: () => enterCityMode(),
+    getScore: () => score,
+    getMaxScore: () => 6000,
+    setScoreForTest: (nextScore) => {
+      const numericScore = Number(nextScore);
+      if (!Number.isFinite(numericScore) || numericScore < 0 || numericScore > 6000) {
+        throw new Error("QA score must be from 0 to 6000");
+      }
+      score = numericScore;
+      level = 1 + Math.floor(score / 180);
+      levelEl.textContent = String(level);
+      applyLevelAtmosphere(level);
+      return { score, level };
+    },
+    setLevelForTest: (nextLevel) => {
+      const target = Math.max(1, Math.floor(Number(nextLevel) || 1));
+      if (target >= 20) enterPlanetMode();
+      else if (target >= 5) enterSpaceMode();
+      level = target;
+      levelEl.textContent = String(target);
+      state = "playing";
+      overlay.classList.add("hidden");
+      player.mesh.visible = true;
+      player.mesh.position.set(0, ground.position.y + 1.5, 0);
+      for (let i = 0; i < 3; i++) spawnEnemy();
+      return { stage: activeStage, level: target };
+    },
+    start: () => {
+      tgUser = tgUser || { id: "qa-player", first_name: "QA Player", username: "qa_player" };
+      finishIntroCutscene();
+      if (cutsceneVideoMode) endCutsceneVideo(true);
+      startGame();
+      finishIntroCutscene();
+      return true;
+    },
+    startCinematic: (kind) => startCinematic(kind),
+    getRuntimeState: () => ({
+      stage: activeStage,
+      state,
+      level,
+      score,
+      decorations: stageAnimations.length,
+      cityDecor: cityDecor.length,
+      cityCars: cityCars.length,
+      cityPedestrians: cityPedestrians.length,
+      cutsceneVideoStarted,
+      cutsceneVideoMode,
+      cityVisibleDecor: cityDecor.filter((object) => object.parent === scene && object.visible).length,
+    }),
+    startSpaceCinematic: () => startCinematicInner("space"),
+    getStageState: () => ({ stage: activeStage, decorations: stageAnimations.length }),
+    setStage: (stage) => {
+      if (stage === "winter") resetGame();
+      else if (stage === "space") enterSpaceMode();
+      else if (stage === "planet") enterPlanetMode();
+      else if (stage === "city") enterCityMode();
+      else throw new Error(`Unknown stage: ${stage}`);
+      return { stage: activeStage, decorations: stageAnimations.length };
+    },
+    finishCinematic: (stage) => finishCinematic(stage),
+    animateStageDecorations,
   };
 
   function startGame() {
-    if (!tgUser) return;
+    if (!tgUser || state === "playing" || state === "chest") return;
     ensureAudio();
     if (tgUser) {
       playerName = tgUser.first_name || tgUser.username || playerName || "Игрок";
     } else {
       playerName = playerName || "Игрок";
     }
-    localStorage.setItem("szh_name", playerName);
+    safeStorage.setItem("szh_name", playerName);
     if (player && player.mesh) scene.remove(player.mesh);
     resetGame();
     state = "playing";
@@ -3536,6 +4150,7 @@ for (const h of houses) {
   let cutsceneVideoEl = null;
   let cutsceneVideoMode = null; // "intro" | "space" | "planet" | "city" | null
   let cutsceneVideoDone = null; // callback после конца видео
+  let cutsceneVideoStarted = false;
 
   function ensureCutsceneVideoEl() {
     if (cutsceneVideoEl) return cutsceneVideoEl;
@@ -3550,6 +4165,7 @@ for (const h of houses) {
 
   // показать видео-кат-сцену; onEnd вызывается по окончании видео (или сразу, если видео не загрузилось)
   function playCutsceneVideo(kind, onEnd) {
+    if (kind === "space" || kind === "planet") return false;
     const src = CUTSCENE_VIDEOS[kind];
     if (!src) return false; // нет видео — использовать 3D-сцену
     try {
@@ -3559,28 +4175,50 @@ for (const h of houses) {
       el.src = src;
       el.style.display = "block";
       el.onended = () => endCutsceneVideo();
-      el.onerror = () => endCutsceneVideo(true); // видео не смогло — откат на 3D
-      const p = el.play();
-      if (p && p.catch) p.catch(() => { /* autoplay отклонён — показываем кадр, звук не критичен */ });
+      el.onerror = () => endCutsceneVideo(true); // недоступное видео переключает кат-сцену на 3D-фолбэк
+      let playAttempt;
+      try {
+        playAttempt = el.play();
+      } catch (error) {
+        console.warn("Cutscene video could not start; using 3D fallback.", error);
+        endCutsceneVideo(true);
+        return true;
+      }
+      if (playAttempt && typeof playAttempt.then === "function") {
+        playAttempt.then(() => {
+          if (cutsceneVideoMode === kind) cutsceneVideoStarted = true;
+        }).catch((error) => {
+          console.warn("Cutscene video was blocked; using 3D fallback.", error);
+          endCutsceneVideo(true);
+        });
+      } else {
+        cutsceneVideoStarted = true;
+      }
       return true;
     } catch (e) { return false; }
   }
 
   function endCutsceneVideo(silent) {
+    const wasPlaying = cutsceneVideoStarted;
     if (cutsceneVideoEl) {
+      cutsceneVideoEl.onended = null;
+      cutsceneVideoEl.onerror = null;
       try { cutsceneVideoEl.pause(); } catch (e) {}
       cutsceneVideoEl.style.display = "none";
-      try { cutsceneVideoEl.src = ""; } catch (e) {}
+      try { cutsceneVideoEl.removeAttribute("src"); cutsceneVideoEl.load(); } catch (e) {}
     }
-    const mode = cutsceneVideoMode;
     const done = cutsceneVideoDone;
     cutsceneVideoMode = null;
     cutsceneVideoDone = null;
-    if (done && !silent) done();
+    cutsceneVideoStarted = false;
+    if (done && (!silent || wasPlaying)) done();
   }
 
   function startIntroCutscene() {
     if (!player || !player.mesh) return;
+    introShop.forEach((object) => scene.remove(object));
+    introShop = [];
+    introCinematic = null;
     // —— Попытка показать видео-кат-сцену вместо 3D-сцены ——
     const videoOk = playCutsceneVideo("intro", () => {
       finishIntroCutscene(); // по окончании видео мгновенно возвращаем игрока на дорогу
@@ -3650,7 +4288,7 @@ for (const h of houses) {
 
   function updateIntroCutscene() {
     if (!introCinematic || !player || !player.mesh) return;
-    if (cutsceneVideoMode === "intro") return; // видео идёт — 3D-фолбэк не трогаем
+    if (cutsceneVideoMode === "intro" && cutsceneVideoStarted) return; // реально играющее видео приостанавливает 3D-фолбэк
     const t = (performance.now() - introCinematic.start) / 1000;
     const DUR = 8;
     const groundY = INTRO_GROUND_Y;
@@ -3887,7 +4525,7 @@ for (const h of houses) {
     overlayInner.appendChild(seasonalNote);
     // —— РЮКЗАК (3 слота, предметы НАВСЕГДА) ——
     let _menuPerks = [];
-    try { _menuPerks = JSON.parse(localStorage.getItem("szh_perm_perks") || "[]"); } catch (e) {}
+    try { _menuPerks = JSON.parse(safeStorage.getItem("szh_perm_perks") || "[]"); } catch (e) {}
     const bpWrap = document.createElement("div");
     bpWrap.style.cssText = "display:flex;align-items:center;gap:10px;margin:10px 0;padding:10px;background:rgba(255,122,24,0.08);border:1px solid rgba(255,122,24,0.4);border-radius:12px;";
     const bpIcon = document.createElement("div");
@@ -3952,18 +4590,19 @@ for (const h of houses) {
         e.stopPropagation();
         const v = minput.value.trim().replace(/^@+/, "");
         if (!v) return;
-        tgUser = { id: Date.now(), first_name: v, last_name: null, username: v, photo_url: null };
-        localStorage.setItem("szh_tg", JSON.stringify(tgUser));
         playerName = v;
-        localStorage.setItem("szh_name", playerName);
-        buildMenu();
-        fetchLeaderboard();
+        safeStorage.setItem("szh_name", playerName);
+        const msg = document.createElement("p");
+        msg.textContent = "Для отправки рекорда войдите через Telegram.";
+        msg.style.color = "#ff7a18";
+        minput.replaceWith(msg);
+        mbtn.remove();
       };
       manual.appendChild(minput);
       manual.appendChild(mbtn);
       overlayInner.appendChild(manual);
     }
-    if (tgUser) {
+    {
       const btn = document.createElement("button");
       btn.textContent = "Играть";
       btn.onclick = (e) => {
@@ -3971,11 +4610,6 @@ for (const h of houses) {
         startGame();
       };
       overlayInner.appendChild(btn);
-    } else {
-      const msg = document.createElement("p");
-      msg.textContent = "Войдите через Telegram, чтобы начать игру";
-      msg.style.color = "#ff7a18";
-      overlayInner.appendChild(msg);
     }
     const lbTitle = document.createElement("h3");
     lbTitle.textContent = "Таблица рекордов";
@@ -4022,10 +4656,10 @@ for (const h of houses) {
 
   function getSupabaseAccessToken() {
     try {
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
+      for (let i = 0; i < safeStorage.length; i++) {
+        const k = safeStorage.key(i);
         if (k && k.startsWith("sb-") && k.endsWith("-auth-token")) {
-          const v = JSON.parse(localStorage.getItem(k));
+          const v = JSON.parse(safeStorage.getItem(k));
           const token = v?.access_token || v?.currentSession?.access_token;
           if (token) return token;
         }
@@ -4037,7 +4671,16 @@ for (const h of houses) {
   async function loadTelegramWidget(container) {
     const box = container.querySelector("#tgWidgetContainer") || container;
     box.innerHTML = "";
-    const botUsername = "gameeventlove_bot";
+    let botUsername = "gameeventlove_bot";
+    try {
+      const response = await fetch("/game/telegram-config", { cache: "no-store" });
+      const config = await response.json();
+      if (response.ok && typeof config.botUsername === "string" && config.botUsername) {
+        botUsername = config.botUsername;
+      }
+    } catch (e) {
+      console.warn("Telegram login configuration unavailable", e);
+    }
     window.onTelegramAuth = function (user) {
       try {
         tgUser = {
@@ -4046,10 +4689,12 @@ for (const h of houses) {
           last_name: user.last_name || null,
           username: user.username || null,
           photo_url: user.photo_url || null,
+          auth_date: user.auth_date,
+          hash: user.hash,
         };
-        localStorage.setItem("szh_tg", JSON.stringify(tgUser));
+        safeStorage.setItem("szh_tg", JSON.stringify(tgUser));
         playerName = tgUser.first_name || tgUser.username || playerName || "Игрок";
-        localStorage.setItem("szh_name", playerName);
+        safeStorage.setItem("szh_name", playerName);
         location.reload();
       } catch (e) {
         console.warn("tg auth error", e);
@@ -4154,6 +4799,33 @@ for (const h of houses) {
       else if (state === "menu") startGame();
     });
   }
+  const timeChallenge = new URLSearchParams(window.location.search).get("qa") === "1";
+  if (timeChallenge) {
+    tgUser = { id: "qa-player", first_name: "QA Player", username: "qa_player" };
+    safeStorage.setItem("szh_tg", JSON.stringify(tgUser));
+    playerName = tgUser.first_name;
+    buildMenu();
+    window.__qa.start = () => {
+      if (state === "playing") return false;
+      finishIntroCutscene();
+      if (cutsceneVideoMode) endCutsceneVideo(true);
+      startGame();
+      return true;
+    };
+  }
+  window.__qa.getRuntimeState = () => ({
+    stage: activeStage,
+    state,
+    level,
+    score,
+    decorations: stageAnimations.length,
+    cityDecor: cityDecor.length,
+    cityCars: cityCars.length,
+    cityPedestrians: cityPedestrians.length,
+    cutsceneVideoStarted,
+    cutsceneVideoMode,
+    cityVisibleDecor: cityDecor.filter((object) => object.parent === scene && object.visible).length,
+  });
 
   // Lives display (HTML overlay small)
   // We'll draw lives via DOM? Keep simple: add to hud
@@ -4170,12 +4842,21 @@ for (const h of houses) {
   }
 
   let lastTime = performance.now();
+  document.addEventListener("visibilitychange", () => {
+    lastTime = performance.now();
+    if (document.hidden) {
+      keys.left = false;
+      keys.right = false;
+      mouseX = null;
+      if (audioCtx && audioCtx.state === "running") audioCtx.suspend().catch(() => {});
+    }
+  });
   function loop(now) {
     const dt = now - lastTime;
     lastTime = now;
     if (state === "playing" || state === "chest") {
-       // Во время видео-кат-сцены бой на паузе — враги/бонусы не спавнятся, урон не капает
-       if (cutsceneVideoMode) {
+       // Во время реально воспроизводимого видео бой на паузе; ошибка/блокировка запуска включает 3D-сцену.
+       if (cutsceneVideoMode && cutsceneVideoStarted) {
          try { updateLivesUI(); } catch (e) {}
          renderer.render(scene, camera);
          requestAnimationFrame(loop);

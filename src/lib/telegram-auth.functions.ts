@@ -191,14 +191,10 @@ export const telegramLogin = createServerFn({ method: "POST" })
       env.TELEGRAM_API_KEY ||
       getEnv("TELEGRAM_LOGIN_BOT_TOKEN") ||
       getEnv("TELEGRAM_API_KEY");
-    const seed =
-      env.ADMIN_PASSWORD_SEED || getEnv("ADMIN_PASSWORD_SEED") || "lovevape-secure-seed-12345";
+    const seed = env.ADMIN_PASSWORD_SEED || getEnv("ADMIN_PASSWORD_SEED");
 
     if (!botToken || !seed) {
-      const debugInfo = `botToken: ${botToken}, seed: ${seed}, env.TELEGRAM_API_KEY: ${env.TELEGRAM_API_KEY}, getEnv("TELEGRAM_API_KEY"): ${getEnv("TELEGRAM_API_KEY")}`;
-      throw new Error(
-        `Сервер не настроен: отсутствуют TELEGRAM_LOGIN_BOT_TOKEN или ADMIN_PASSWORD_SEED. Отладка: ${debugInfo}`,
-      );
+      throw new Error("Сервер не настроен: отсутствуют TELEGRAM_LOGIN_BOT_TOKEN или ADMIN_PASSWORD_SEED.");
     }
 
     // 1) Verify HMAC per https://core.telegram.org/widgets/login#checking-authorization
@@ -218,9 +214,9 @@ export const telegramLogin = createServerFn({ method: "POST" })
       );
     }
 
-    // 2) Freshness (24h)
+    // 2) Freshness (10-minute window, reject future timestamps too)
     const nowSec = Math.floor(Date.now() / 1000);
-    if (nowSec - data.auth_date > 60 * 60 * 24) {
+    if (data.auth_date > nowSec + 30 || nowSec - data.auth_date > 60 * 10) {
       throw new Error("Данные Telegram устарели, повторите вход");
     }
 

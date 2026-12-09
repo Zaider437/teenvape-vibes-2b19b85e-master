@@ -12,8 +12,9 @@ export const Route = createFileRoute("/game")({
       <iframe
         src="/game/index.html"
         title="Sweet Zombie Hunt"
+        allow="autoplay; fullscreen"
+        loading="eager"
         style={{ width: "100%", height: "100%", border: "none" }}
-        allow="autoplay"
       />
     </div>
   ),
