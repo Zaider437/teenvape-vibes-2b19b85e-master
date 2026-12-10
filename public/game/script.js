@@ -194,11 +194,10 @@
     H = window.innerHeight;
     renderer.setSize(W, H);
     camera.aspect = W / H;
-    const cameraZ = (H * SCALE) / (2 * Math.tan((60 * Math.PI) / 180 / 2));
+    const cameraZ = (W * SCALE) / (2 * Math.tan((60 * Math.PI) / 180 / 2));
     try { baseCameraZ = cameraZ; } catch (e) {}
-    // Наклон камеры вниз на ~25° — как в играх, чтобы вращение предметов было видно в перспективе
-    const camAngle = (25 * Math.PI) / 180;
-    try { if (!cinematic) { camera.position.set(0, Math.sin(camAngle) * cameraZ, Math.cos(camAngle) * cameraZ); camera.lookAt(0, 0, 0); } } catch (e) { camera.position.set(0, Math.sin(camAngle) * cameraZ, Math.cos(camAngle) * cameraZ); camera.lookAt(0, 0, 0); }
+    // Старый угол обзора: камера строго по центру, без наклона вниз (как было до коммита 11e506d)
+    try { if (!cinematic) { camera.position.set(0, 0, cameraZ); camera.lookAt(0, 0, 0); } } catch (e) { camera.position.set(0, 0, cameraZ); camera.lookAt(0, 0, 0); }
     camera.updateProjectionMatrix();
   }
   window.addEventListener("resize", resize);
@@ -1830,7 +1829,7 @@ return g;
      moon.material.emissiveIntensity = 1.2;
      moon.scale.setScalar(1);
      moon.position.set(40, 50, -80);
-     camera.position.set(0, Math.sin((25 * Math.PI) / 180) * baseCameraZ, Math.cos((25 * Math.PI) / 180) * baseCameraZ);
+     camera.position.set(0, 0, baseCameraZ);
      camera.lookAt(0, 0, 0);
      sky.material.color.set(0x0a0a2a);
      scene.fog.color.set(0x050510);
@@ -2203,15 +2202,17 @@ return g;
            }
          }
        }
+       // —— СтАРЫЙ УГОЛ КАМЕРЫ: широкий боковой пролёт, как было до коммита 11e506d ——
+       const zoomFactor = 1 + Math.min(1, t / (cinematicDur * 0.75)) * 0.8;
        if (cinematicKind === "space") {
-         const launchView = Math.min(1, Math.max(0, (t - 2.6) / 3.9));
-         const takeoffAngle = launchView * launchView;
-         camera.position.set(-10 + launchView * 4, 12 + takeoffAngle * 13, 28 - launchView * 8);
-         camera.lookAt(0, 3 + takeoffAngle * 28, -24 - launchView * 8);
+         camera.position.set(-18 * zoomFactor, 16 * zoomFactor, 38 - zoomFactor * 6);
+         camera.lookAt(0, 8 * zoomFactor, -30);
        } else if (cinematicKind === "planet") {
-         const launchView = Math.min(1, t / 3.4);
-         camera.position.set(-2.6, 4.4 + launchView * 13, 5 - launchView * 13);
-         camera.lookAt(0, 2 + launchView * 17, -28 - launchView * 22);
+         camera.position.set(-14 * zoomFactor, 10 + zoomFactor * 8, 26 - zoomFactor * 4);
+         camera.lookAt(0, 6 * zoomFactor, -40);
+       } else if (cinematicKind === "city") {
+         camera.position.set(-20 * zoomFactor, 14 * zoomFactor, 30 - zoomFactor * 5);
+         camera.lookAt(0, 9 * zoomFactor, -36);
        }
        if (cinematicKind !== "space" && t >= cinematicDur) finishCinematic(cinematicKind);
        return;
@@ -4165,7 +4166,6 @@ for (const h of houses) {
 
   // показать видео-кат-сцену; onEnd вызывается по окончании видео (или сразу, если видео не загрузилось)
   function playCutsceneVideo(kind, onEnd) {
-    if (kind === "space" || kind === "planet") return false;
     const src = CUTSCENE_VIDEOS[kind];
     if (!src) return false; // нет видео — использовать 3D-сцену
     try {
@@ -4342,7 +4342,7 @@ for (const h of houses) {
       player.mesh.rotation.set(0, 0, 0);
       player.mesh.position.z = 0;
     }
-    camera.position.set(0, Math.sin((25 * Math.PI) / 180) * baseCameraZ, Math.cos((25 * Math.PI) / 180) * baseCameraZ);
+    camera.position.set(0, 0, baseCameraZ);
     camera.lookAt(0, 0, 0);
     introCinematic = null;
     hideLoreCaption();
