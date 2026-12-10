@@ -1031,7 +1031,6 @@ for (let i = 0; i < 6; i++) {
   let keys = { left: false, right: false };
   let touchStartX = null;
   let touchMoved = false;
-  let touchHoldFire = false;
   let mouseX = null;
 
   const MAX_AMMO = 20;
@@ -3107,7 +3106,6 @@ for (const h of houses) {
     keys.left = false;
     keys.right = false;
     mouseX = null;
-    touchHoldFire = false;
     submitScore();
     overlay.classList.remove("hidden");
     overlayInner.innerHTML = "";
@@ -4752,7 +4750,6 @@ for (const h of houses) {
       const rect = renderer.domElement.getBoundingClientRect();
       touchStartX = t.clientX - rect.left;
       touchMoved = false;
-      touchHoldFire = true;
       mouseX = touchStartX;
       if (state === "menu") startGame();
     },
@@ -4774,7 +4771,8 @@ for (const h of houses) {
     "touchend",
     (e) => {
       e.preventDefault();
-      touchHoldFire = false;
+      // Выстрел — только по тапу (палец не двигался); движение пальцем не стреляет
+      if (state === "playing" && !touchMoved) fire();
       touchStartX = null;
     },
     { passive: false },
@@ -4844,15 +4842,12 @@ for (const h of houses) {
       keys.left = false;
       keys.right = false;
       mouseX = null;
-      touchHoldFire = false;
       if (audioCtx && audioCtx.state === "running") audioCtx.suspend().catch(() => {});
     }
   });
   function loop(now) {
     const dt = now - lastTime;
     lastTime = now;
-    // Автострельба при удержании пальца на экране (мобильные)
-    if (touchHoldFire && state === "playing") fire();
     if (state === "playing" || state === "chest") {
        // Во время реально воспроизводимого видео бой на паузе; ошибка/блокировка запуска включает 3D-сцену.
        if (cutsceneVideoMode && cutsceneVideoStarted) {

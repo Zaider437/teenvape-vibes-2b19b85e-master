@@ -1,0 +1,853 @@
+
+ ⛅️ wrangler 4.119.0 (update available 4.173.0)
+───────────────────────────────────────────────
+Using redirected Wrangler configuration.
+ - Configuration being used: ".output\server\wrangler.json"
+ - Original user's configuration: "wrangler.toml"
+ - Deploy configuration file: ".wrangler\deploy\config.json"
+[custom build] Running: npm run build
+[custom build] 
+[custom build] > build
+[custom build] > vite build
+[custom build] 
+[custom build] 
+[custom build] [33mThe plugin "vite-tsconfig-paths" is detected. Vite now supports tsconfig paths resolution natively via the [1mresolve.tsconfigPaths[22m option. You can remove the plugin and set [1mresolve.tsconfigPaths: true[22m in your Vite config instead.[39m
+[custom build] 
+[custom build] [36mvite v8.1.4 [32mbuilding client environment for production...[36m[39m
+[custom build] 
+[custom build] [2Ktransforming...
+[custom build] [33m[plugin tanstack-start-core::server-fn:client] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/products.ts:729:48 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] 
+[custom build] [33m[plugin tanstack-start-core::server-fn:client] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:255:40 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] 
+[custom build] [33m[plugin tanstack-start-core::server-fn:client] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:287:35 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:client] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:427:35 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:client] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:466:34 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:client] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:503:33 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:client] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:551:37 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] 
+[custom build] [33m[plugin tanstack-start-core::server-fn:client] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:659:37 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:client] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:687:37 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:client] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:715:43 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:client] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:783:39 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:client] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:902:37 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:client] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:927:40 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:client] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:996:41 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:client] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:1115:40 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] 
+[custom build] [33m[plugin tanstack-start-core::server-fn:client] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:1208:45 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:client] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:1268:48 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:client] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:1354:32 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:client] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:1387:32 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:client] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:1476:41 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:client] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:1722:39 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] 
+[custom build] [33m[plugin tanstack-start-core::server-fn:client] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/telegram-auth.functions.ts:136:30 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] 
+[custom build] ✓ 2054 modules transformed.
+[custom build] 
+[custom build] rendering chunks...
+[custom build] 
+[custom build] computing gzip size...
+[custom build] 
+[custom build] .output/public/assets/5363874353084309359-BbAavvd7.jpg    9.98 kB
+[custom build] .output/public/assets/styles-CZkebUW6.css               117.78 kB │ gzip:  19.77 kB
+[custom build] .output/public/assets/route-CeJ3QEt6.js                   0.14 kB │ gzip:   0.13 kB
+[custom build] .output/public/assets/plus-Bcj5Y0mQ.js                    0.15 kB │ gzip:   0.14 kB
+[custom build] .output/public/assets/x-ptpTTIks.js                       0.15 kB │ gzip:   0.14 kB
+[custom build] .output/public/assets/search-DD5Ai1Xn.js                  0.17 kB │ gzip:   0.16 kB
+[custom build] .output/public/assets/matchContext-ta9kpgDx.js            0.19 kB │ gzip:   0.16 kB
+[custom build] .output/public/assets/history-DOcQ_qri.js                 0.23 kB │ gzip:   0.19 kB
+[custom build] .output/public/assets/image-WG1Gb_mP.js                   0.26 kB │ gzip:   0.22 kB
+[custom build] .output/public/assets/LoveVapeLogo-Dz0T_ir3.js            0.27 kB │ gzip:   0.24 kB
+[custom build] .output/public/assets/arrow-up-DsDWkPby.js                0.27 kB │ gzip:   0.20 kB
+[custom build] .output/public/assets/save-CjyW74w7.js                    0.32 kB │ gzip:   0.22 kB
+[custom build] .output/public/assets/trash-2-Dd3YmaLu.js                 0.32 kB │ gzip:   0.21 kB
+[custom build] .output/public/assets/game-CBX0vMiD.js                    0.33 kB │ gzip:   0.26 kB
+[custom build] .output/public/assets/package-DB8qqVj3.js                 0.37 kB │ gzip:   0.25 kB
+[custom build] .output/public/assets/products-Brl1lhhF.js                0.46 kB │ gzip:   0.32 kB
+[custom build] .output/public/assets/event-CPpGFFZ4.js                   0.52 kB │ gzip:   0.34 kB
+[custom build] .output/public/assets/jsx-runtime-DGeXAQPT.js             0.93 kB │ gzip:   0.55 kB
+[custom build] .output/public/assets/tslib.es6-Tae09705.js               1.06 kB │ gzip:   0.52 kB
+[custom build] .output/public/assets/useRouter-BaRgSRP_.js               1.16 kB │ gzip:   0.64 kB
+[custom build] .output/public/assets/createLucideIcon-7tukM8io.js        1.22 kB │ gzip:   0.71 kB
+[custom build] .output/public/assets/preload-helper-yZYJOxjd.js          1.44 kB │ gzip:   0.81 kB
+[custom build] .output/public/assets/backup-DHf9gkPT.js                  2.42 kB │ gzip:   1.37 kB
+[custom build] .output/public/assets/admin.users-C6xAy_dE.js             3.56 kB │ gzip:   1.47 kB
+[custom build] .output/public/assets/react-dom-D7m2pT7X.js               3.57 kB │ gzip:   1.35 kB
+[custom build] .output/public/assets/link-BteeP5gH.js                    4.45 kB │ gzip:   2.18 kB
+[custom build] .output/public/assets/admin-CqpskW0H.js                   4.45 kB │ gzip:   1.55 kB
+[custom build] .output/public/assets/lazyRouteComponent-B_qYsqkG.js      4.58 kB │ gzip:   1.62 kB
+[custom build] .output/public/assets/admin.functions-CKUKw1Qa.js         5.00 kB │ gzip:   2.07 kB
+[custom build] .output/public/assets/admin.login-Q32kAqvf.js             5.20 kB │ gzip:   2.20 kB
+[custom build] .output/public/assets/FallingEffects-Cqip0wWZ.js          5.41 kB │ gzip:   2.38 kB
+[custom build] .output/public/assets/sheet-5xCOR_5M.js                   5.42 kB │ gzip:   2.41 kB
+[custom build] .output/public/assets/react-3W8R1pOO.js                   7.52 kB │ gzip:   2.88 kB
+[custom build] .output/public/assets/admin.recent-actions-DHeKjOa8.js    9.43 kB │ gzip:   3.33 kB
+[custom build] .output/public/assets/admin.news-DeXBf17d.js             10.03 kB │ gzip:   3.11 kB
+[custom build] .output/public/assets/admin.settings-CnRjf_vi.js         16.10 kB │ gzip:   5.02 kB
+[custom build] .output/public/assets/useStore-Bpc3RJc9.js               19.12 kB │ gzip:   6.88 kB
+[custom build] .output/public/assets/_slug-BSyydxqo.js                  20.94 kB │ gzip:   5.94 kB
+[custom build] .output/public/assets/user-collections-CFkAxjUT.js       34.11 kB │ gzip:  12.94 kB
+[custom build] .output/public/assets/routes-DpPhXQBk.js                 41.41 kB │ gzip:  11.17 kB
+[custom build] .output/public/assets/dialog-BlvHctgQ.js                 61.78 kB │ gzip:  20.36 kB
+[custom build] .output/public/assets/dist-BPlPvUY2.js                   68.54 kB │ gzip:  20.55 kB
+[custom build] .output/public/assets/admin.index-CW-MUUnb.js           108.29 kB │ gzip:  34.59 kB
+[custom build] .output/public/assets/index-CmTnmmZX.js                 591.19 kB │ gzip: 165.33 kB
+[custom build] 
+[custom build] 
+[custom build] [33m[plugin builtin:vite-reporter] 
+[custom build] (!) Some chunks are larger than 500 kB after minification. Consider:
+[custom build] - Using dynamic import() to code-split the application
+[custom build] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[custom build] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[custom build] 
+[custom build] [32m✓ built in 1.76s[39m
+[custom build] [36mvite v8.1.4 [32mbuilding ssr environment for production...[36m[39m
+[custom build] 
+[custom build] [2Ktransforming...
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/products.ts?tss-serverfn-split:729:48 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] 
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/telegram-auth.functions.ts?tss-serverfn-split:136:30 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] 
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts?tss-serverfn-split:255:40 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] 
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts?tss-serverfn-split:287:35 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] 
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts?tss-serverfn-split:427:35 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts?tss-serverfn-split:466:34 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] 
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts?tss-serverfn-split:503:33 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts?tss-serverfn-split:551:37 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] 
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts?tss-serverfn-split:659:37 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts?tss-serverfn-split:687:37 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts?tss-serverfn-split:715:43 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts?tss-serverfn-split:783:39 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] 
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts?tss-serverfn-split:902:37 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts?tss-serverfn-split:927:40 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts?tss-serverfn-split:996:41 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] 
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts?tss-serverfn-split:1115:40 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] 
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts?tss-serverfn-split:1208:45 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts?tss-serverfn-split:1268:48 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] 
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts?tss-serverfn-split:1354:32 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts?tss-serverfn-split:1387:32 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts?tss-serverfn-split:1476:41 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] 
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts?tss-serverfn-split:1722:39 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] 
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/products.ts:729:48 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] 
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:255:40 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:287:35 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:427:35 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:466:34 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] 
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:503:33 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:551:37 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:659:37 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:687:37 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:715:43 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:783:39 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:902:37 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:927:40 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:996:41 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:1115:40 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:1208:45 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:1268:48 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:1354:32 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] 
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:1387:32 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:1476:41 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:1722:39 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] 
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/telegram-auth.functions.ts:136:30 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] 
+[custom build] ✓ 124 modules transformed.
+[custom build] 
+[custom build] rendering chunks...
+[custom build] 
+[custom build] computing gzip size...
+[custom build] 
+[custom build] node_modules/.nitro/vite/services/ssr/assets/5363874353084309359-BbAavvd7.jpg                     9.98 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/styles-CZkebUW6.css                                117.78 kB │ gzip: 19.77 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/empty-plugin-adapters-D9UWiqvJ.js                    0.22 kB │ gzip:  0.16 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/route-Di7iQBCH.js                                    0.26 kB │ gzip:  0.19 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/rolldown-runtime-D7D4PA-g.js                         0.36 kB │ gzip:  0.25 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/createServerRpc-B90ckaqP.js                          0.40 kB │ gzip:  0.27 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/game-C0OrSamE.js                                     0.50 kB │ gzip:  0.34 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/_slug-BTsut2Ny.js                                    0.51 kB │ gzip:  0.35 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/LoveVapeLogo-DEuMqGZi.js                             0.52 kB │ gzip:  0.30 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/createSsrRpc-CzL2zNoT.js                             0.60 kB │ gzip:  0.36 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/useServerFn-CrZF2pjq.js                              0.63 kB │ gzip:  0.35 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/event-BmEzaU21.js                                    0.81 kB │ gzip:  0.43 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/createMiddleware-B_4t7rW1.js                         0.83 kB │ gzip:  0.32 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/client-FqQwY1YF.js                                   1.74 kB │ gzip:  0.95 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/discounts-D8MTwtVt.js                                1.75 kB │ gzip:  0.84 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/start-Ck9HFF8r.js                                    1.86 kB │ gzip:  0.83 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/request-response-BEPp1C2k.js                         2.38 kB │ gzip:  0.88 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/discounts-CsOIYfzm.js                                2.54 kB │ gzip:  1.21 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/client.server-BnIdyoXS.js                            2.65 kB │ gzip:  1.10 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/backup-BQarU39W.js                                   3.10 kB │ gzip:  1.56 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/auth-middleware-BCi6ATcN.js                          3.11 kB │ gzip:  1.21 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/dialog-cy-03yb3.js                                   3.16 kB │ gzip:  1.02 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/cloudinary.server-mfTrSwRt.js                        3.66 kB │ gzip:  1.48 kB
+[custom build] node_modules/.nitro/vite/services/ssr/index.js                                                    3.93 kB │ gzip:  1.57 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/admin-CTqlwnmZ.js                                    5.07 kB │ gzip:  1.41 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/product-helpers-B1yZv5pI.js                          5.10 kB │ gzip:  1.80 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/_tanstack-start-manifest_v-GBV-wDjw.js               5.12 kB │ gzip:  1.19 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/admin.users-BC7FL7D8.js                              5.29 kB │ gzip:  1.78 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/sheet-BY4Z08pz.js                                    7.47 kB │ gzip:  2.61 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/admin.login-C3vvwXQS.js                              8.50 kB │ gzip:  2.99 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/telegram-auth.functions-B1mKc5SV.js                  8.95 kB │ gzip:  3.01 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/createServerFn-CIHAFgYl.js                           9.82 kB │ gzip:  2.99 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/__23tanstack-start-server-fn-resolver-C6KaGw8q.js   10.17 kB │ gzip:  2.84 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/FallingEffects-XeDhxJE7.js                          10.96 kB │ gzip:  3.40 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/admin.functions-DJBEhdhd.js                         13.21 kB │ gzip:  3.93 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/admin.recent-actions-C8TxVAZZ.js                    13.24 kB │ gzip:  3.71 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/products-CrI0Du0u.js                                13.53 kB │ gzip:  3.17 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/admin.news-BuJcw1cJ.js                              15.25 kB │ gzip:  3.92 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/products-D3E37Orm.js                                16.29 kB │ gzip:  3.62 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/user-collections-1uEwTcO8.js                        21.14 kB │ gzip:  6.30 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/orders.functions-Dv0ODOjY.js                        24.98 kB │ gzip:  6.92 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/admin.settings-J1UY7T38.js                          25.63 kB │ gzip:  6.30 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/_slug-DpBISxGe.js                                   30.52 kB │ gzip:  7.26 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/router-pK4BKvl8.js                                  39.65 kB │ gzip: 10.20 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/server-BHRVJBo6.js                                  53.29 kB │ gzip: 13.73 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/admin.functions-BVHxNC6M.js                         58.40 kB │ gzip: 12.56 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/routes-CX4vd6gH.js                                  60.77 kB │ gzip: 14.27 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/routes-DwxGxOUF.js                                  60.78 kB │ gzip: 14.18 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/admin.index-C_MRoB59.js                             82.13 kB │ gzip: 16.43 kB
+[custom build] 
+[custom build] 
+[custom build] [32m✓ built in 1.45s[39m
+[custom build] 
+[custom build] 
+[custom build] [90m[[90mnitro[90m][39m [35mo[39m Building [[35mNitro[39m] [2m(preset: [36mcloudflare-module[39m, compatibility: [36m2026-12-10[39m)[22m
+[custom build] 
+[custom build] [90m[[90mnitro[90m][39m [32m√[39m Generated public [36m.output/public[39m
+[custom build] 
+[custom build] [36mvite v8.1.4 [32mbuilding nitro environment for production...[36m[39m
+[custom build] 
+[custom build] 
+[custom build] [43m[30m WARN [39m[49m [36minlineDynamicImports[39m option is ignored because the [36mcodeSplitting[39m option is specified.
+[custom build] 
+[custom build] 
+[custom build] [2Ktransforming...
+[custom build] ✓ 2081 modules transformed.
+[custom build] 
+[custom build] rendering chunks...
+[custom build] 
+[custom build] computing gzip size...
+[custom build] 
+[custom build] .output/server/_ssr/empty-plugin-adapters-D9UWiqvJ.mjs               0.23 kB │ gzip:   0.16 kB
+[custom build] .output/server/_ssr/createServerRpc-B90ckaqP.mjs                     0.40 kB │ gzip:   0.27 kB
+[custom build] .output/server/_ssr/rolldown-runtime-D7D4PA-g.mjs                    0.41 kB │ gzip:   0.29 kB
+[custom build] .output/server/_ssr/route-Di7iQBCH.mjs                               0.41 kB │ gzip:   0.27 kB
+[custom build] .output/server/_libs/radix-ui__primitive.mjs                         0.43 kB │ gzip:   0.24 kB
+[custom build] .output/server/_slug-BTsut2Ny.mjs                                    0.58 kB │ gzip:   0.41 kB
+[custom build] .output/server/_ssr/LoveVapeLogo-DEuMqGZi.mjs                        0.58 kB │ gzip:   0.34 kB
+[custom build] .output/server/_chunks/ssr-renderer.mjs                              0.60 kB │ gzip:   0.36 kB
+[custom build] .output/server/_ssr/createSsrRpc-CzL2zNoT.mjs                        0.61 kB │ gzip:   0.38 kB
+[custom build] .output/server/_ssr/game-C0OrSamE.mjs                                0.66 kB │ gzip:   0.42 kB
+[custom build] .output/server/_libs/tanstack__react-query.mjs                       0.73 kB │ gzip:   0.37 kB
+[custom build] .output/server/_ssr/createMiddleware-B_4t7rW1.mjs                    0.83 kB │ gzip:   0.33 kB
+[custom build] .output/server/_ssr/useServerFn-CrZF2pjq.mjs                         0.84 kB │ gzip:   0.45 kB
+[custom build] .output/server/_ssr/event-BmEzaU21.mjs                               1.15 kB │ gzip:   0.54 kB
+[custom build] .output/server/_libs/hookable.mjs                                    1.16 kB │ gzip:   0.51 kB
+[custom build] .output/server/_runtime.mjs                                          1.40 kB │ gzip:   0.66 kB
+[custom build] .output/server/_ssr/start-Ck9HFF8r.mjs                               1.76 kB │ gzip:   0.81 kB
+[custom build] .output/server/_ssr/discounts-D8MTwtVt.mjs                           1.78 kB │ gzip:   0.87 kB
+[custom build] .output/server/_ssr/client-FqQwY1YF.mjs                              1.79 kB │ gzip:   0.98 kB
+[custom build] .output/server/_ssr/request-response-BEPp1C2k.mjs                    2.41 kB │ gzip:   0.92 kB
+[custom build] .output/server/_ssr/discounts-CsOIYfzm.mjs                           2.59 kB │ gzip:   1.25 kB
+[custom build] .output/server/_ssr/client.server-BnIdyoXS.mjs                       2.77 kB │ gzip:   1.16 kB
+[custom build] .output/server/_libs/embla-carousel-react+[...].mjs                  3.12 kB │ gzip:   1.03 kB
+[custom build] .output/server/_libs/class-variance-authority+clsx.mjs               3.17 kB │ gzip:   1.24 kB
+[custom build] .output/server/_ssr/auth-middleware-BCi6ATcN.mjs                     3.22 kB │ gzip:   1.26 kB
+[custom build] .output/server/_ssr/backup-BQarU39W.mjs                              3.56 kB │ gzip:   1.67 kB
+[custom build] .output/server/_ssr/cloudinary.server-mfTrSwRt.mjs                   3.75 kB │ gzip:   1.53 kB
+[custom build] .output/server/_ssr/dialog-cy-03yb3.mjs                              3.76 kB │ gzip:   1.18 kB
+[custom build] .output/server/_ssr/ssr.mjs                                          3.86 kB │ gzip:   1.57 kB
+[custom build] .output/server/_tanstack-start-manifest_v-GBV-wDjw.mjs               5.18 kB │ gzip:   1.22 kB
+[custom build] .output/server/_ssr/product-helpers-B1yZv5pI.mjs                     5.38 kB │ gzip:   1.87 kB
+[custom build] .output/server/_ssr/admin-CTqlwnmZ.mjs                               5.92 kB │ gzip:   1.55 kB
+[custom build] .output/server/_ssr/admin.users-BC7FL7D8.mjs                         6.16 kB │ gzip:   1.92 kB
+[custom build] .output/server/_ssr/sheet-BY4Z08pz.mjs                               8.15 kB │ gzip:   2.74 kB
+[custom build] .output/server/_ssr/telegram-auth.functions-B1mKc5SV.mjs             9.16 kB │ gzip:   3.08 kB
+[custom build] .output/server/_ssr/createServerFn-CIHAFgYl.mjs                      9.39 kB │ gzip:   2.99 kB
+[custom build] .output/server/_ssr/admin.login-C3vvwXQS.mjs                         9.42 kB │ gzip:   3.11 kB
+[custom build] .output/server/_libs/h3-v2+rou3.mjs                                  9.81 kB │ gzip:   3.05 kB
+[custom build] .output/server/__23tanstack-start-server-fn-resolver-C6KaGw8q.mjs   10.52 kB │ gzip:   2.89 kB
+[custom build] .output/server/_ssr/FallingEffects-XeDhxJE7.mjs                     11.41 kB │ gzip:   3.50 kB
+[custom build] .output/server/_libs/tanstack__history.mjs                          12.09 kB │ gzip:   3.48 kB
+[custom build] .output/server/_libs/supabase__functions-js.mjs                     12.35 kB │ gzip:   3.42 kB
+[custom build] .output/server/_ssr/admin.functions-DJBEhdhd.mjs                    13.55 kB │ gzip:   4.01 kB
+[custom build] .output/server/_ssr/products-CrI0Du0u.mjs                           13.63 kB │ gzip:   3.24 kB
+[custom build] .output/server/_ssr/admin.recent-actions-C8TxVAZZ.mjs               14.56 kB │ gzip:   3.85 kB
+[custom build] .output/server/_libs/h3+rou3+srvx.mjs                               14.86 kB │ gzip:   4.41 kB
+[custom build] .output/server/_ssr/products-D3E37Orm.mjs                           16.37 kB │ gzip:   3.68 kB
+[custom build] .output/server/_ssr/admin.news-BuJcw1cJ.mjs                         17.05 kB │ gzip:   4.05 kB
+[custom build] .output/server/_libs/lucide-react.mjs                               21.65 kB │ gzip:   4.53 kB
+[custom build] .output/server/_ssr/user-collections-1uEwTcO8.mjs                   22.92 kB │ gzip:   6.40 kB
+[custom build] .output/server/_ssr/orders.functions-Dv0ODOjY.mjs                   25.22 kB │ gzip:   7.00 kB
+[custom build] .output/server/_ssr/admin.settings-J1UY7T38.mjs                     28.28 kB │ gzip:   6.45 kB
+[custom build] .output/server/_slug-DpBISxGe.mjs                                   34.65 kB │ gzip:   7.46 kB
+[custom build] .output/server/_libs/supabase__supabase-js.mjs                      36.27 kB │ gzip:  10.74 kB
+[custom build] .output/server/_ssr/router-pK4BKvl8.mjs                             41.62 kB │ gzip:  10.30 kB
+[custom build] .output/server/_libs/embla-carousel.mjs                             43.12 kB │ gzip:  10.75 kB
+[custom build] .output/server/_libs/tanstack__query-core.mjs                       47.96 kB │ gzip:  10.65 kB
+[custom build] .output/server/_libs/@radix-ui/react-checkbox+[...].mjs             48.11 kB │ gzip:  11.63 kB
+[custom build] .output/server/_libs/supabase__phoenix.mjs                          50.54 kB │ gzip:  12.76 kB
+[custom build] .output/server/_libs/sonner.mjs                                     51.91 kB │ gzip:  11.77 kB
+[custom build] .output/server/_ssr/server-BHRVJBo6.mjs                             52.03 kB │ gzip:  13.63 kB
+[custom build] .output/server/_ssr/admin.functions-BVHxNC6M.mjs                    58.80 kB │ gzip:  12.64 kB
+[custom build] .output/server/_libs/@radix-ui/react-dialog+[...].mjs               62.02 kB │ gzip:  14.96 kB
+[custom build] .output/server/_ssr/routes-CX4vd6gH.mjs                             68.24 kB │ gzip:  14.55 kB
+[custom build] .output/server/_ssr/routes-DwxGxOUF.mjs                             68.35 kB │ gzip:  14.47 kB
+[custom build] .output/server/index.mjs                                            74.24 kB │ gzip:  17.68 kB
+[custom build] .output/server/_libs/supabase__realtime-js+unenv.mjs                78.21 kB │ gzip:  20.00 kB
+[custom build] .output/server/_libs/@tanstack/router-core+[...].mjs                80.17 kB │ gzip:  20.16 kB
+[custom build] .output/server/_libs/browser-image-compression.mjs                  81.83 kB │ gzip:  24.13 kB
+[custom build] .output/server/_libs/tailwind-merge.mjs                             88.13 kB │ gzip:  15.66 kB
+[custom build] .output/server/_ssr/admin.index-C_MRoB59.mjs                        90.03 kB │ gzip:  16.79 kB
+[custom build] .output/server/_libs/zod.mjs                                        99.99 kB │ gzip:  17.29 kB
+[custom build] .output/server/_libs/supabase__postgrest-js.mjs                    105.41 kB │ gzip:  21.66 kB
+[custom build] .output/server/_libs/@supabase/storage-js+[...].mjs                118.94 kB │ gzip:  22.11 kB
+[custom build] .output/server/_libs/supabase__auth-js.mjs                         302.11 kB │ gzip:  60.25 kB
+[custom build] .output/server/_libs/@tanstack/react-router+[...].mjs              656.75 kB │ gzip: 138.14 kB
+[custom build] 
+[custom build] [32m✓ built in 572ms[39m
+[custom build] 
+[custom build] 
+[custom build] [90m[[90mnitro[90m][39m [43m[30m WARN [39m[49m [cloudflare] Wrangler config [36mmain[39m is overridden and will be ignored.
+[custom build] 
+[custom build] 
+[custom build] [90m[[90mnitro[90m][39m [43m[30m WARN [39m[49m [cloudflare] Wrangler config [36massets[39m is overridden and will be ignored.
+[custom build] 
+[custom build] 
+[custom build] [36mi[39m Generated [36m.output/server/wrangler.json[39m
+[custom build] [36mi[39m Generated [36m.wrangler/deploy/config.json[39m
+[custom build] [90m[[90mnitro[90m][39m [36mi[39m Adding Nitro fallback to [36m_headers[39m to handle all unmatched routes.
+[custom build] [36mi[39m Generated [36m.output/public/_headers[39m
+[custom build] 
+[custom build] [36mi[39m Generated [36m.output/nitro.json[39m
+[custom build] 
+[custom build] 
+[custom build] [90m[[90mnitro[90m][39m [32m√[39m You can preview this build using [36mnpx vite preview[39m
+[custom build] [90m[[90mnitro[90m][39m [32m√[39m You can deploy this build using [36mnpx nitro deploy --prebuilt[39m
+[custom build] 
+Your Worker has access to the following bindings:
+Binding                                                                           Resource                  Mode
+env.ASSETS                                                                        Assets                    local
+env.EMAIL_API_URL ("")                                                            Environment Variable      local
+env.TELEGRAM_LOGIN_BOT_TOKEN ("8649049438:AAHZG6y9nWArbCBfuxgHTv_Hvw...")         Environment Variable      local
+env.TELEGRAM_API_KEY ("8649049438:AAHZG6y9nWArbCBfuxgHTv_Hvw...")                 Environment Variable      local
+env.TELEGRAM_CHAT_ID ("-1004456309860")                                           Environment Variable      local
+env.TELEGRAM_LOGIN_BOT_USERNAME ("@lovevape_admin_bot")                           Environment Variable      local
+env.TELEGRAM_GAME_BOT_TOKEN ("8674681497:AAFjI345j8SqG65JLZ7KxniV9B...")          Environment Variable      local
+env.TELEGRAM_GAME_BOT_USERNAME ("@gameeventlove_bot")                             Environment Variable      local
+env.ADMIN_PASSWORD_SEED ("lovevape-secure-seed-12345")                            Environment Variable      local
+env.PUBLIC_IMAGE_CDN_BASE ("https://ueazjqvxjlppgtkhcmut.supabase...")            Environment Variable      local
+env.CLOUDINARY_CLOUD_NAME ("octbvc7x")                                            Environment Variable      local
+env.CLOUDINARY_API_KEY ("931575523576241")                                        Environment Variable      local
+env.CLOUDINARY_API_SECRET ("guDrUiku177s07vpwgf8cB6NefE")                         Environment Variable      local
+env.SUPABASE_URL ("https://ueazjqvxjlppgtkhcmut.supabase...")                     Environment Variable      local
+env.SUPABASE_PUBLISHABLE_KEY ("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9....")         Environment Variable      local
+env.SUPABASE_SECRET_KEY ("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9....")              Environment Variable      local
+env.SUPABASE_SERVICE_ROLE_KEY ("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9....")        Environment Variable      local
+
+The file .output\server\src changed, restarting build...
+[custom build] Running: npm run build
+[custom build] 
+[custom build] > build
+[custom build] > vite build
+[custom build] 
+[custom build] 
+[custom build] [33mThe plugin "vite-tsconfig-paths" is detected. Vite now supports tsconfig paths resolution natively via the [1mresolve.tsconfigPaths[22m option. You can remove the plugin and set [1mresolve.tsconfigPaths: true[22m in your Vite config instead.[39m
+[custom build] 
+[custom build] [36mvite v8.1.4 [32mbuilding client environment for production...[36m[39m
+[custom build] 
+[custom build] [2Ktransforming...
+[custom build] [33m[plugin tanstack-start-core::server-fn:client] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/products.ts:729:48 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] 
+[custom build] [33m[plugin tanstack-start-core::server-fn:client] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:255:40 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:client] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:287:35 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:client] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:427:35 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:client] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:466:34 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:client] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:503:33 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:client] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:551:37 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] 
+[custom build] [33m[plugin tanstack-start-core::server-fn:client] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:659:37 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:client] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:687:37 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:client] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:715:43 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:client] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:783:39 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:client] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:902:37 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:client] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:927:40 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:client] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:996:41 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:client] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:1115:40 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:client] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:1208:45 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:client] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:1268:48 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:client] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:1354:32 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:client] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:1387:32 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:client] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:1476:41 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] 
+[custom build] [33m[plugin tanstack-start-core::server-fn:client] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:1722:39 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] 
+[custom build] [33m[plugin tanstack-start-core::server-fn:client] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/telegram-auth.functions.ts:136:30 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] 
+[custom build] ✓ 2054 modules transformed.
+[custom build] 
+[custom build] rendering chunks...
+[custom build] 
+[custom build] computing gzip size...
+[custom build] .output/public/assets/5363874353084309359-BbAavvd7.jpg    9.98 kB
+[custom build] .output/public/assets/styles-CZkebUW6.css               117.78 kB │ gzip:  19.77 kB
+[custom build] .output/public/assets/route-CeJ3QEt6.js                   0.14 kB │ gzip:   0.13 kB
+[custom build] .output/public/assets/plus-Bcj5Y0mQ.js                    0.15 kB │ gzip:   0.14 kB
+[custom build] .output/public/assets/x-ptpTTIks.js                       0.15 kB │ gzip:   0.14 kB
+[custom build] .output/public/assets/search-DD5Ai1Xn.js                  0.17 kB │ gzip:   0.16 kB
+[custom build] .output/public/assets/matchContext-ta9kpgDx.js            0.19 kB │ gzip:   0.16 kB
+[custom build] .output/public/assets/history-DOcQ_qri.js                 0.23 kB │ gzip:   0.19 kB
+[custom build] .output/public/assets/image-WG1Gb_mP.js                   0.26 kB │ gzip:   0.22 kB
+[custom build] .output/public/assets/LoveVapeLogo-Dz0T_ir3.js            0.27 kB │ gzip:   0.24 kB
+[custom build] .output/public/assets/arrow-up-DsDWkPby.js                0.27 kB │ gzip:   0.20 kB
+[custom build] .output/public/assets/save-CjyW74w7.js                    0.32 kB │ gzip:   0.22 kB
+[custom build] .output/public/assets/trash-2-Dd3YmaLu.js                 0.32 kB │ gzip:   0.21 kB
+[custom build] .output/public/assets/game-CBX0vMiD.js                    0.33 kB │ gzip:   0.26 kB
+[custom build] .output/public/assets/package-DB8qqVj3.js                 0.37 kB │ gzip:   0.25 kB
+[custom build] .output/public/assets/products-Brl1lhhF.js                0.46 kB │ gzip:   0.32 kB
+[custom build] .output/public/assets/event-CPpGFFZ4.js                   0.52 kB │ gzip:   0.34 kB
+[custom build] .output/public/assets/jsx-runtime-DGeXAQPT.js             0.93 kB │ gzip:   0.55 kB
+[custom build] .output/public/assets/tslib.es6-Tae09705.js               1.06 kB │ gzip:   0.52 kB
+[custom build] .output/public/assets/useRouter-BaRgSRP_.js               1.16 kB │ gzip:   0.64 kB
+[custom build] .output/public/assets/createLucideIcon-7tukM8io.js        1.22 kB │ gzip:   0.71 kB
+[custom build] .output/public/assets/preload-helper-yZYJOxjd.js          1.44 kB │ gzip:   0.81 kB
+[custom build] .output/public/assets/backup-DHf9gkPT.js                  2.42 kB │ gzip:   1.37 kB
+[custom build] .output/public/assets/admin.users-C6xAy_dE.js             3.56 kB │ gzip:   1.47 kB
+[custom build] .output/public/assets/react-dom-D7m2pT7X.js               3.57 kB │ gzip:   1.35 kB
+[custom build] .output/public/assets/link-BteeP5gH.js                    4.45 kB │ gzip:   2.18 kB
+[custom build] .output/public/assets/admin-CqpskW0H.js                   4.45 kB │ gzip:   1.55 kB
+[custom build] .output/public/assets/lazyRouteComponent-B_qYsqkG.js      4.58 kB │ gzip:   1.62 kB
+[custom build] .output/public/assets/admin.functions-CKUKw1Qa.js         5.00 kB │ gzip:   2.07 kB
+[custom build] .output/public/assets/admin.login-Q32kAqvf.js             5.20 kB │ gzip:   2.20 kB
+[custom build] .output/public/assets/FallingEffects-Cqip0wWZ.js          5.41 kB │ gzip:   2.38 kB
+[custom build] .output/public/assets/sheet-5xCOR_5M.js                   5.42 kB │ gzip:   2.41 kB
+[custom build] .output/public/assets/react-3W8R1pOO.js                   7.52 kB │ gzip:   2.88 kB
+[custom build] .output/public/assets/admin.recent-actions-DHeKjOa8.js    9.43 kB │ gzip:   3.33 kB
+[custom build] .output/public/assets/admin.news-DeXBf17d.js             10.03 kB │ gzip:   3.11 kB
+[custom build] .output/public/assets/admin.settings-CnRjf_vi.js         16.10 kB │ gzip:   5.02 kB
+[custom build] .output/public/assets/useStore-Bpc3RJc9.js               19.12 kB │ gzip:   6.88 kB
+[custom build] .output/public/assets/_slug-BSyydxqo.js                  20.94 kB │ gzip:   5.94 kB
+[custom build] .output/public/assets/user-collections-CFkAxjUT.js       34.11 kB │ gzip:  12.94 kB
+[custom build] .output/public/assets/routes-DpPhXQBk.js                 41.41 kB │ gzip:  11.17 kB
+[custom build] .output/public/assets/dialog-BlvHctgQ.js                 61.78 kB │ gzip:  20.36 kB
+[custom build] .output/public/assets/dist-BPlPvUY2.js                   68.54 kB │ gzip:  20.55 kB
+[custom build] .output/public/assets/admin.index-CW-MUUnb.js           108.29 kB │ gzip:  34.59 kB
+[custom build] .output/public/assets/index-CmTnmmZX.js                 591.19 kB │ gzip: 165.33 kB
+[custom build] 
+[custom build] [32m✓ built in 1.82s[39m
+[custom build] [36mvite v8.1.4 [32mbuilding ssr environment for production...[36m[39m
+[custom build] [2Ktransforming...
+[custom build] [33m[plugin builtin:vite-reporter] 
+[custom build] (!) Some chunks are larger than 500 kB after minification. Consider:
+[custom build] - Using dynamic import() to code-split the application
+[custom build] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[custom build] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[custom build] 
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/products.ts?tss-serverfn-split:729:48 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] 
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts?tss-serverfn-split:255:40 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts?tss-serverfn-split:287:35 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] 
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts?tss-serverfn-split:427:35 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts?tss-serverfn-split:466:34 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts?tss-serverfn-split:503:33 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts?tss-serverfn-split:551:37 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] 
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts?tss-serverfn-split:659:37 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts?tss-serverfn-split:687:37 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts?tss-serverfn-split:715:43 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts?tss-serverfn-split:783:39 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts?tss-serverfn-split:902:37 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts?tss-serverfn-split:927:40 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] 
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts?tss-serverfn-split:996:41 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts?tss-serverfn-split:1115:40 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts?tss-serverfn-split:1208:45 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts?tss-serverfn-split:1268:48 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts?tss-serverfn-split:1354:32 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] 
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts?tss-serverfn-split:1387:32 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts?tss-serverfn-split:1476:41 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts?tss-serverfn-split:1722:39 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] 
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/telegram-auth.functions.ts?tss-serverfn-split:136:30 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] 
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/products.ts:729:48 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] 
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:255:40 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:287:35 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:427:35 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:466:34 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] 
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:503:33 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:551:37 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:659:37 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:687:37 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:715:43 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:783:39 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:902:37 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:927:40 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:996:41 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:1115:40 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:1208:45 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:1268:48 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:1354:32 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:1387:32 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:1476:41 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] 
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/admin.functions.ts:1722:39 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] 
+[custom build] [33m[plugin tanstack-start-core::server-fn:ssr] C:/Users/User/Downloads/teenvape-vibes-2b19b85e-master-main/teenvape-vibes-2b19b85e-master-main/src/lib/telegram-auth.functions.ts:136:30 createServerFn().inputValidator() is deprecated. Use createServerFn().validator() instead.[39m
+[custom build] 
+[custom build] ✓ 124 modules transformed.
+[custom build] 
+[custom build] rendering chunks...
+[custom build] 
+[custom build] computing gzip size...
+[custom build] 
+[custom build] node_modules/.nitro/vite/services/ssr/assets/5363874353084309359-BbAavvd7.jpg                     9.98 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/styles-CZkebUW6.css                                117.78 kB │ gzip: 19.77 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/empty-plugin-adapters-D9UWiqvJ.js                    0.22 kB │ gzip:  0.16 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/route-Di7iQBCH.js                                    0.26 kB │ gzip:  0.19 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/rolldown-runtime-D7D4PA-g.js                         0.36 kB │ gzip:  0.25 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/createServerRpc-B90ckaqP.js                          0.40 kB │ gzip:  0.27 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/game-C0OrSamE.js                                     0.50 kB │ gzip:  0.34 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/_slug-BTsut2Ny.js                                    0.51 kB │ gzip:  0.35 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/LoveVapeLogo-DEuMqGZi.js                             0.52 kB │ gzip:  0.30 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/createSsrRpc-CzL2zNoT.js                             0.60 kB │ gzip:  0.36 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/useServerFn-CrZF2pjq.js                              0.63 kB │ gzip:  0.35 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/event-BmEzaU21.js                                    0.81 kB │ gzip:  0.43 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/createMiddleware-B_4t7rW1.js                         0.83 kB │ gzip:  0.32 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/client-FqQwY1YF.js                                   1.74 kB │ gzip:  0.95 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/discounts-D8MTwtVt.js                                1.75 kB │ gzip:  0.84 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/start-Ck9HFF8r.js                                    1.86 kB │ gzip:  0.83 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/request-response-BEPp1C2k.js                         2.38 kB │ gzip:  0.88 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/discounts-CsOIYfzm.js                                2.54 kB │ gzip:  1.21 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/client.server-BnIdyoXS.js                            2.65 kB │ gzip:  1.10 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/backup-BQarU39W.js                                   3.10 kB │ gzip:  1.56 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/auth-middleware-BCi6ATcN.js                          3.11 kB │ gzip:  1.21 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/dialog-cy-03yb3.js                                   3.16 kB │ gzip:  1.02 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/cloudinary.server-mfTrSwRt.js                        3.66 kB │ gzip:  1.48 kB
+[custom build] node_modules/.nitro/vite/services/ssr/index.js                                                    3.93 kB │ gzip:  1.57 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/admin-CTqlwnmZ.js                                    5.07 kB │ gzip:  1.41 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/product-helpers-B1yZv5pI.js                          5.10 kB │ gzip:  1.80 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/_tanstack-start-manifest_v-GBV-wDjw.js               5.12 kB │ gzip:  1.19 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/admin.users-BC7FL7D8.js                              5.29 kB │ gzip:  1.78 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/sheet-BY4Z08pz.js                                    7.47 kB │ gzip:  2.61 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/admin.login-C3vvwXQS.js                              8.50 kB │ gzip:  2.99 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/telegram-auth.functions-B1mKc5SV.js                  8.95 kB │ gzip:  3.01 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/createServerFn-CIHAFgYl.js                           9.82 kB │ gzip:  2.99 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/__23tanstack-start-server-fn-resolver-C6KaGw8q.js   10.17 kB │ gzip:  2.84 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/FallingEffects-XeDhxJE7.js                          10.96 kB │ gzip:  3.40 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/admin.functions-DJBEhdhd.js                         13.21 kB │ gzip:  3.93 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/admin.recent-actions-C8TxVAZZ.js                    13.24 kB │ gzip:  3.71 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/products-CrI0Du0u.js                                13.53 kB │ gzip:  3.17 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/admin.news-BuJcw1cJ.js                              15.25 kB │ gzip:  3.92 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/products-D3E37Orm.js                                16.29 kB │ gzip:  3.62 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/user-collections-1uEwTcO8.js                        21.14 kB │ gzip:  6.30 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/orders.functions-Dv0ODOjY.js                        24.98 kB │ gzip:  6.92 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/admin.settings-J1UY7T38.js                          25.63 kB │ gzip:  6.30 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/_slug-DpBISxGe.js                                   30.52 kB │ gzip:  7.26 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/router-pK4BKvl8.js                                  39.65 kB │ gzip: 10.20 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/server-BHRVJBo6.js                                  53.29 kB │ gzip: 13.73 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/admin.functions-BVHxNC6M.js                         58.40 kB │ gzip: 12.56 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/routes-CX4vd6gH.js                                  60.77 kB │ gzip: 14.27 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/routes-DwxGxOUF.js                                  60.78 kB │ gzip: 14.18 kB
+[custom build] node_modules/.nitro/vite/services/ssr/assets/admin.index-C_MRoB59.js                             82.13 kB │ gzip: 16.43 kB
+[custom build] 
+[custom build] 
+[custom build] [32m✓ built in 1.47s[39m
+[custom build] 
+[custom build] 
+[custom build] [90m[[90mnitro[90m][39m [35mo[39m Building [[35mNitro[39m] [2m(preset: [36mcloudflare-module[39m, compatibility: [36m2026-12-10[39m)[22m
+[custom build] 
+[custom build] [90m[[90mnitro[90m][39m [32m√[39m Generated public [36m.output/public[39m
+[custom build] [36mvite v8.1.4 [32mbuilding nitro environment for production...[36m[39m
+[custom build] [2Ktransforming...
+[custom build] 
+[custom build] [43m[30m WARN [39m[49m [36minlineDynamicImports[39m option is ignored because the [36mcodeSplitting[39m option is specified.
+[custom build] 
+[custom build] 
+[custom build] ✓ 2081 modules transformed.
+[custom build] 
+[custom build] rendering chunks...
+[custom build] 
+[custom build] computing gzip size...
+[custom build] 
+[custom build] .output/server/_ssr/empty-plugin-adapters-D9UWiqvJ.mjs               0.23 kB │ gzip:   0.16 kB
+[custom build] .output/server/_ssr/createServerRpc-B90ckaqP.mjs                     0.40 kB │ gzip:   0.27 kB
+[custom build] .output/server/_ssr/rolldown-runtime-D7D4PA-g.mjs                    0.41 kB │ gzip:   0.29 kB
+[custom build] .output/server/_ssr/route-Di7iQBCH.mjs                               0.41 kB │ gzip:   0.27 kB
+[custom build] .output/server/_libs/radix-ui__primitive.mjs                         0.43 kB │ gzip:   0.24 kB
+[custom build] .output/server/_slug-BTsut2Ny.mjs                                    0.58 kB │ gzip:   0.41 kB
+[custom build] .output/server/_ssr/LoveVapeLogo-DEuMqGZi.mjs                        0.58 kB │ gzip:   0.34 kB
+[custom build] .output/server/_chunks/ssr-renderer.mjs                              0.60 kB │ gzip:   0.36 kB
+[custom build] .output/server/_ssr/createSsrRpc-CzL2zNoT.mjs                        0.61 kB │ gzip:   0.38 kB
+[custom build] .output/server/_ssr/game-C0OrSamE.mjs                                0.66 kB │ gzip:   0.42 kB
+[custom build] .output/server/_libs/tanstack__react-query.mjs                       0.73 kB │ gzip:   0.37 kB
+[custom build] .output/server/_ssr/createMiddleware-B_4t7rW1.mjs                    0.83 kB │ gzip:   0.33 kB
+[custom build] .output/server/_ssr/useServerFn-CrZF2pjq.mjs                         0.84 kB │ gzip:   0.45 kB
+[custom build] .output/server/_ssr/event-BmEzaU21.mjs                               1.15 kB │ gzip:   0.54 kB
+[custom build] .output/server/_libs/hookable.mjs                                    1.16 kB │ gzip:   0.51 kB
+[custom build] .output/server/_runtime.mjs                                          1.40 kB │ gzip:   0.66 kB
+[custom build] .output/server/_ssr/start-Ck9HFF8r.mjs                               1.76 kB │ gzip:   0.81 kB
+[custom build] .output/server/_ssr/discounts-D8MTwtVt.mjs                           1.78 kB │ gzip:   0.87 kB
+[custom build] .output/server/_ssr/client-FqQwY1YF.mjs                              1.79 kB │ gzip:   0.98 kB
+[custom build] .output/server/_ssr/request-response-BEPp1C2k.mjs                    2.41 kB │ gzip:   0.92 kB
+[custom build] .output/server/_ssr/discounts-CsOIYfzm.mjs                           2.59 kB │ gzip:   1.25 kB
+[custom build] .output/server/_ssr/client.server-BnIdyoXS.mjs                       2.77 kB │ gzip:   1.16 kB
+[custom build] .output/server/_libs/embla-carousel-react+[...].mjs                  3.12 kB │ gzip:   1.03 kB
+[custom build] .output/server/_libs/class-variance-authority+clsx.mjs               3.17 kB │ gzip:   1.24 kB
+[custom build] .output/server/_ssr/auth-middleware-BCi6ATcN.mjs                     3.22 kB │ gzip:   1.26 kB
+[custom build] .output/server/_ssr/backup-BQarU39W.mjs                              3.56 kB │ gzip:   1.67 kB
+[custom build] .output/server/_ssr/cloudinary.server-mfTrSwRt.mjs                   3.75 kB │ gzip:   1.53 kB
+[custom build] .output/server/_ssr/dialog-cy-03yb3.mjs                              3.76 kB │ gzip:   1.18 kB
+[custom build] .output/server/_ssr/ssr.mjs                                          3.86 kB │ gzip:   1.57 kB
+[custom build] .output/server/_tanstack-start-manifest_v-GBV-wDjw.mjs               5.18 kB │ gzip:   1.22 kB
+[custom build] .output/server/_ssr/product-helpers-B1yZv5pI.mjs                     5.38 kB │ gzip:   1.87 kB
+[custom build] .output/server/_ssr/admin-CTqlwnmZ.mjs                               5.92 kB │ gzip:   1.55 kB
+[custom build] .output/server/_ssr/admin.users-BC7FL7D8.mjs                         6.16 kB │ gzip:   1.92 kB
+[custom build] .output/server/_ssr/sheet-BY4Z08pz.mjs                               8.15 kB │ gzip:   2.74 kB
+[custom build] .output/server/_ssr/telegram-auth.functions-B1mKc5SV.mjs             9.16 kB │ gzip:   3.08 kB
+[custom build] .output/server/_ssr/createServerFn-CIHAFgYl.mjs                      9.39 kB │ gzip:   2.99 kB
+[custom build] .output/server/_ssr/admin.login-C3vvwXQS.mjs                         9.42 kB │ gzip:   3.11 kB
+[custom build] .output/server/_libs/h3-v2+rou3.mjs                                  9.81 kB │ gzip:   3.05 kB
+[custom build] .output/server/__23tanstack-start-server-fn-resolver-C6KaGw8q.mjs   10.52 kB │ gzip:   2.89 kB
+[custom build] .output/server/_ssr/FallingEffects-XeDhxJE7.mjs                     11.41 kB │ gzip:   3.50 kB
+[custom build] .output/server/_libs/tanstack__history.mjs                          12.09 kB │ gzip:   3.48 kB
+[custom build] .output/server/_libs/supabase__functions-js.mjs                     12.35 kB │ gzip:   3.42 kB
+[custom build] .output/server/_ssr/admin.functions-DJBEhdhd.mjs                    13.55 kB │ gzip:   4.01 kB
+[custom build] .output/server/_ssr/products-CrI0Du0u.mjs                           13.63 kB │ gzip:   3.24 kB
+[custom build] .output/server/_ssr/admin.recent-actions-C8TxVAZZ.mjs               14.56 kB │ gzip:   3.85 kB
+[custom build] .output/server/_libs/h3+rou3+srvx.mjs                               14.86 kB │ gzip:   4.41 kB
+[custom build] .output/server/_ssr/products-D3E37Orm.mjs                           16.37 kB │ gzip:   3.68 kB
+[custom build] .output/server/_ssr/admin.news-BuJcw1cJ.mjs                         17.05 kB │ gzip:   4.05 kB
+[custom build] .output/server/_libs/lucide-react.mjs                               21.65 kB │ gzip:   4.53 kB
+[custom build] .output/server/_ssr/user-collections-1uEwTcO8.mjs                   22.92 kB │ gzip:   6.40 kB
+[custom build] .output/server/_ssr/orders.functions-Dv0ODOjY.mjs                   25.22 kB │ gzip:   7.00 kB
+[custom build] .output/server/_ssr/admin.settings-J1UY7T38.mjs                     28.28 kB │ gzip:   6.45 kB
+[custom build] .output/server/_slug-DpBISxGe.mjs                                   34.65 kB │ gzip:   7.46 kB
+[custom build] .output/server/_libs/supabase__supabase-js.mjs                      36.27 kB │ gzip:  10.74 kB
+[custom build] .output/server/_ssr/router-pK4BKvl8.mjs                             41.62 kB │ gzip:  10.30 kB
+[custom build] .output/server/_libs/embla-carousel.mjs                             43.12 kB │ gzip:  10.75 kB
+[custom build] .output/server/_libs/tanstack__query-core.mjs                       47.96 kB │ gzip:  10.65 kB
+[custom build] .output/server/_libs/@radix-ui/react-checkbox+[...].mjs             48.11 kB │ gzip:  11.63 kB
+[custom build] .output/server/_libs/supabase__phoenix.mjs                          50.54 kB │ gzip:  12.76 kB
+[custom build] .output/server/_libs/sonner.mjs                                     51.91 kB │ gzip:  11.77 kB
+[custom build] .output/server/_ssr/server-BHRVJBo6.mjs                             52.03 kB │ gzip:  13.63 kB
+[custom build] .output/server/_ssr/admin.functions-BVHxNC6M.mjs                    58.80 kB │ gzip:  12.64 kB
+[custom build] .output/server/_libs/@radix-ui/react-dialog+[...].mjs               62.02 kB │ gzip:  14.96 kB
+[custom build] .output/server/_ssr/routes-CX4vd6gH.mjs                             68.24 kB │ gzip:  14.55 kB
+[custom build] .output/server/_ssr/routes-DwxGxOUF.mjs                             68.35 kB │ gzip:  14.47 kB
+[custom build] .output/server/index.mjs                                            74.24 kB │ gzip:  17.67 kB
+[custom build] .output/server/_libs/supabase__realtime-js+unenv.mjs                78.21 kB │ gzip:  20.00 kB
+[custom build] .output/server/_libs/@tanstack/router-core+[...].mjs                80.17 kB │ gzip:  20.16 kB
+[custom build] .output/server/_libs/browser-image-compression.mjs                  81.83 kB │ gzip:  24.13 kB
+[custom build] .output/server/_libs/tailwind-merge.mjs                             88.13 kB │ gzip:  15.66 kB
+[custom build] .output/server/_ssr/admin.index-C_MRoB59.mjs                        90.03 kB │ gzip:  16.79 kB
+[custom build] .output/server/_libs/zod.mjs                                        99.99 kB │ gzip:  17.29 kB
+[custom build] .output/server/_libs/supabase__postgrest-js.mjs                    105.41 kB │ gzip:  21.66 kB
+[custom build] .output/server/_libs/@supabase/storage-js+[...].mjs                118.94 kB │ gzip:  22.11 kB
+[custom build] .output/server/_libs/supabase__auth-js.mjs                         302.11 kB │ gzip:  60.25 kB
+[custom build] .output/server/_libs/@tanstack/react-router+[...].mjs              656.75 kB │ gzip: 138.14 kB
+[custom build] 
+[custom build] [32m✓ built in 593ms[39m
+[custom build] 
+[custom build] 
+[custom build] [90m[[90mnitro[90m][39m [43m[30m WARN [39m[49m [cloudflare] Wrangler config [36mmain[39m is overridden and will be ignored.
+[custom build] 
+[custom build] 
+[custom build] [90m[[90mnitro[90m][39m [43m[30m WARN [39m[49m [cloudflare] Wrangler config [36massets[39m is overridden and will be ignored.
+[custom build] 
+[custom build] 
+[custom build] [36mi[39m Generated [36m.output/server/wrangler.json[39m
+[custom build] [36mi[39m Generated [36m.wrangler/deploy/config.json[39m
+[custom build] [90m[[90mnitro[90m][39m [36mi[39m Adding Nitro fallback to [36m_headers[39m to handle all unmatched routes.
+[custom build] [36mi[39m Generated [36m.output/public/_headers[39m
+[custom build] 
+[custom build] [36mi[39m Generated [36m.output/nitro.json[39m
+[custom build] 
+[custom build] [90m[[90mnitro[90m][39m [32m√[39m You can preview this build using [36mnpx vite preview[39m
+[custom build] [90m[[90mnitro[90m][39m [32m√[39m You can deploy this build using [36mnpx nitro deploy --prebuilt[39m
+[custom build] 
+Attaching additional modules:
+┌────────────────────────────────────────────────────┬──────┬─────────────┐
+│ Name                                               │ Type │ Size        │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _chunks/ssr-renderer.mjs                           │ esm  │ 0.59 KiB    │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _libs/@radix-ui/react-checkbox+[...].mjs           │ esm  │ 46.99 KiB   │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _libs/@radix-ui/react-dialog+[...].mjs             │ esm  │ 60.57 KiB   │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _libs/@supabase/storage-js+[...].mjs               │ esm  │ 116.16 KiB  │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _libs/@tanstack/react-router+[...].mjs             │ esm  │ 641.37 KiB  │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _libs/@tanstack/router-core+[...].mjs              │ esm  │ 78.30 KiB   │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _libs/browser-image-compression.mjs                │ esm  │ 79.92 KiB   │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _libs/class-variance-authority+clsx.mjs            │ esm  │ 3.10 KiB    │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _libs/embla-carousel-react+[...].mjs               │ esm  │ 3.05 KiB    │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _libs/embla-carousel.mjs                           │ esm  │ 42.12 KiB   │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _libs/h3+rou3+srvx.mjs                             │ esm  │ 14.51 KiB   │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _libs/h3-v2+rou3.mjs                               │ esm  │ 9.58 KiB    │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _libs/hookable.mjs                                 │ esm  │ 1.14 KiB    │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _libs/lucide-react.mjs                             │ esm  │ 21.15 KiB   │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _libs/radix-ui__primitive.mjs                      │ esm  │ 0.43 KiB    │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _libs/sonner.mjs                                   │ esm  │ 50.70 KiB   │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _libs/supabase__auth-js.mjs                        │ esm  │ 295.03 KiB  │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _libs/supabase__functions-js.mjs                   │ esm  │ 12.07 KiB   │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _libs/supabase__phoenix.mjs                        │ esm  │ 49.36 KiB   │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _libs/supabase__postgrest-js.mjs                   │ esm  │ 102.95 KiB  │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _libs/supabase__realtime-js+unenv.mjs              │ esm  │ 76.38 KiB   │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _libs/supabase__supabase-js.mjs                    │ esm  │ 35.42 KiB   │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _libs/tailwind-merge.mjs                           │ esm  │ 86.07 KiB   │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _libs/tanstack__history.mjs                        │ esm  │ 11.81 KiB   │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _libs/tanstack__query-core.mjs                     │ esm  │ 46.84 KiB   │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _libs/tanstack__react-query.mjs                    │ esm  │ 0.72 KiB    │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _libs/zod.mjs                                      │ esm  │ 97.65 KiB   │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _runtime.mjs                                       │ esm  │ 1.37 KiB    │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _slug-BTsut2Ny.mjs                                 │ esm  │ 0.57 KiB    │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _slug-DpBISxGe.mjs                                 │ esm  │ 33.84 KiB   │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _ssr/admin-CTqlwnmZ.mjs                            │ esm  │ 5.79 KiB    │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _ssr/admin.functions-BVHxNC6M.mjs                  │ esm  │ 57.43 KiB   │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _ssr/admin.functions-DJBEhdhd.mjs                  │ esm  │ 13.24 KiB   │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _ssr/admin.index-C_MRoB59.mjs                      │ esm  │ 87.93 KiB   │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _ssr/admin.login-C3vvwXQS.mjs                      │ esm  │ 9.20 KiB    │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _ssr/admin.news-BuJcw1cJ.mjs                       │ esm  │ 16.65 KiB   │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _ssr/admin.recent-actions-C8TxVAZZ.mjs             │ esm  │ 14.23 KiB   │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _ssr/admin.settings-J1UY7T38.mjs                   │ esm  │ 27.62 KiB   │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _ssr/admin.users-BC7FL7D8.mjs                      │ esm  │ 6.02 KiB    │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _ssr/auth-middleware-BCi6ATcN.mjs                  │ esm  │ 3.14 KiB    │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _ssr/backup-BQarU39W.mjs                           │ esm  │ 3.48 KiB    │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _ssr/client-FqQwY1YF.mjs                           │ esm  │ 1.75 KiB    │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _ssr/client.server-BnIdyoXS.mjs                    │ esm  │ 2.71 KiB    │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _ssr/cloudinary.server-mfTrSwRt.mjs                │ esm  │ 3.67 KiB    │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _ssr/createMiddleware-B_4t7rW1.mjs                 │ esm  │ 0.82 KiB    │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _ssr/createServerFn-CIHAFgYl.mjs                   │ esm  │ 9.18 KiB    │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _ssr/createServerRpc-B90ckaqP.mjs                  │ esm  │ 0.40 KiB    │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _ssr/createSsrRpc-CzL2zNoT.mjs                     │ esm  │ 0.60 KiB    │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _ssr/dialog-cy-03yb3.mjs                           │ esm  │ 3.67 KiB    │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _ssr/discounts-CsOIYfzm.mjs                        │ esm  │ 2.53 KiB    │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _ssr/discounts-D8MTwtVt.mjs                        │ esm  │ 1.74 KiB    │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _ssr/empty-plugin-adapters-D9UWiqvJ.mjs            │ esm  │ 0.22 KiB    │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _ssr/event-BmEzaU21.mjs                            │ esm  │ 1.13 KiB    │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _ssr/FallingEffects-XeDhxJE7.mjs                   │ esm  │ 11.15 KiB   │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _ssr/game-C0OrSamE.mjs                             │ esm  │ 0.65 KiB    │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _ssr/LoveVapeLogo-DEuMqGZi.mjs                     │ esm  │ 0.57 KiB    │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _ssr/orders.functions-Dv0ODOjY.mjs                 │ esm  │ 24.64 KiB   │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _ssr/product-helpers-B1yZv5pI.mjs                  │ esm  │ 5.25 KiB    │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _ssr/products-CrI0Du0u.mjs                         │ esm  │ 13.32 KiB   │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _ssr/products-D3E37Orm.mjs                         │ esm  │ 15.99 KiB   │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _ssr/request-response-BEPp1C2k.mjs                 │ esm  │ 2.36 KiB    │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _ssr/rolldown-runtime-D7D4PA-g.mjs                 │ esm  │ 0.40 KiB    │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _ssr/route-Di7iQBCH.mjs                            │ esm  │ 0.41 KiB    │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _ssr/router-pK4BKvl8.mjs                           │ esm  │ 40.65 KiB   │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _ssr/routes-CX4vd6gH.mjs                           │ esm  │ 66.65 KiB   │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _ssr/routes-DwxGxOUF.mjs                           │ esm  │ 66.75 KiB   │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _ssr/server-BHRVJBo6.mjs                           │ esm  │ 50.81 KiB   │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _ssr/sheet-BY4Z08pz.mjs                            │ esm  │ 7.96 KiB    │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _ssr/ssr.mjs                                       │ esm  │ 3.78 KiB    │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _ssr/start-Ck9HFF8r.mjs                            │ esm  │ 1.72 KiB    │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _ssr/telegram-auth.functions-B1mKc5SV.mjs          │ esm  │ 8.95 KiB    │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _ssr/user-collections-1uEwTcO8.mjs                 │ esm  │ 22.39 KiB   │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _ssr/useServerFn-CrZF2pjq.mjs                      │ esm  │ 0.82 KiB    │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ _tanstack-start-manifest_v-GBV-wDjw.mjs            │ esm  │ 5.06 KiB    │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ __23tanstack-start-server-fn-resolver-C6KaGw8q.mjs │ esm  │ 10.28 KiB   │
+├────────────────────────────────────────────────────┼──────┼─────────────┤
+│ Total (75 modules)                                 │      │ 2653.47 KiB │
+└────────────────────────────────────────────────────┴──────┴─────────────┘
+⎔ Starting local server...
+[wrangler:info] ✨ Parsed 3 valid header rules.
+[wrangler:info] Ready on http://0.0.0.0:8799
+[wrangler:info] - http://26.202.225.197:8799
+[wrangler:info] - http://192.168.1.123:8799
+[wrangler:info] - http://127.0.0.1:8799
+[wrangler:info] GET / 200 OK (108ms)
+[wrangler:info] GET / 200 OK (9ms)
+[wrangler:info] GET /assets/index-CmTnmmZX.js 200 OK (5ms)
