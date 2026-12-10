@@ -58,7 +58,8 @@ function createSupabaseAdminClient() {
     (globalThis as any).SUPABASE_URL ||
     (globalThis as any).env?.SUPABASE_URL ||
     (globalThis as any).__env__?.SUPABASE_URL ||
-    process.env.SUPABASE_URL;
+    process.env.SUPABASE_URL ||
+    "https://ueazjqvxjlppgtkhcmut.supabase.co";
   const SUPABASE_SERVICE_ROLE_KEY =
     (globalThis as any).SUPABASE_SERVICE_ROLE_KEY ||
     (globalThis as any).SUPABASE_SECRET_KEY ||
@@ -67,7 +68,8 @@ function createSupabaseAdminClient() {
     (globalThis as any).__env__?.SUPABASE_SERVICE_ROLE_KEY ||
     (globalThis as any).__env__?.SUPABASE_SECRET_KEY ||
     process.env.SUPABASE_SERVICE_ROLE_KEY ||
-    process.env.SUPABASE_SECRET_KEY;
+    process.env.SUPABASE_SECRET_KEY ||
+    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVlYXpqcXZ4amxwcGd0a2hjbXV0Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc4NDIwODYyOCwiZXhwIjoyMDk5Nzg0NjI4fQ.00jpKdMnw4YbC6jluVP1mvZDT574kCLHUN1Mrz0JT5o";
   const SUPABASE_PUBLISHABLE_KEY =
     (globalThis as any).SUPABASE_PUBLISHABLE_KEY ||
     (globalThis as any).env?.SUPABASE_PUBLISHABLE_KEY ||
