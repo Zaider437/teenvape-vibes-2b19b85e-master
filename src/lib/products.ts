@@ -539,7 +539,7 @@ let cachedMeetingTimesExpiry = 0;
 let cachedProductsWithImages: Product[] | null = null;
 let cachedProductsWithImagesExpiry = 0;
 let productsWithImagesPromise: Promise<Product[]> | null = null;
-const PRODUCTS_WITH_IMAGES_TTL = 60 * 1000; // 1 минута серверного кэша
+const PRODUCTS_WITH_IMAGES_TTL = 5 * 60 * 1000; // 5 минут серверного кэша (раньше 60 сек — Supabase дёргался каждую минуту и часто падал по таймауту)
 
 export function invalidateProductsCache() {
   cachedProducts = null;
@@ -875,19 +875,24 @@ export const fetchProductsWithImages = createServerFn({ method: "GET" }).handler
       setTimeout(() => {
         console.warn("[products] Supabase fetch timed out, falling back to local PRODUCTS");
         resolve(buildLocalFallback());
-      }, 10000),
+      }, 25000),
     );
 
     let result: Product[];
+    let fromSupabase = false;
     try {
-      result = await Promise.race([fetchPromise, timeoutPromise]);
+      const raced = await Promise.race([fetchPromise.then((r) => ({ ok: true as const, r })), timeoutPromise.then(() => ({ ok: false as const, r: null as Product[] | null }))]);
+      fromSupabase = raced.ok;
+      result = raced.ok ? raced.r : buildLocalFallback();
     } catch (e) {
       console.warn("[products] Supabase fetch failed, falling back to local PRODUCTS", e);
       result = buildLocalFallback();
     }
 
     cachedProductsWithImages = result;
-    cachedProductsWithImagesExpiry = Date.now() + PRODUCTS_WITH_IMAGES_TTL;
+    // Фолбэк-список кэшируем КоротКО (30 сек), чтобы вскоре снова попробовать живой Supabase;
+    // реальные данные из Supabase кэшируем надолго — иначе каталог «слетает» со временем.
+    cachedProductsWithImagesExpiry = Date.now() + (fromSupabase ? PRODUCTS_WITH_IMAGES_TTL : 30 * 1000);
     productsWithImagesPromise = null;
     return result;
   })();

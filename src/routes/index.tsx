@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { getEventSettings } from "@/lib/admin.functions";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import {
   ShoppingBag,
@@ -90,6 +90,8 @@ export function Shop({
   const [query, setQuery] = useState("");
   const [products, setProducts] = useState<Product[]>([]);
   const [loadingProducts, setLoadingProducts] = useState(true);
+  const productsLoadedRef = useRef(false);
+  const productsRetryRef = useRef(0);
   const [meetingTimes, setMeetingTimes] = useState<string[]>([]);
   const [loadingMeetingTimes, setLoadingMeetingTimes] = useState(true);
   const [categoryOrder, setCategoryOrder] = useState<string[]>([]);
@@ -115,17 +117,37 @@ export function Shop({
 
   useEffect(() => {
     let cancelled = false;
-    fetchProductsServer()
-      .then((data) => {
-        if (!cancelled) setProducts(data);
-      })
-      .catch((err) => {
-        console.error("[shop] load products failed", err);
-        if (!cancelled) toast.error("Не удалось загрузить каталог");
-      })
-      .finally(() => {
-        if (!cancelled) setLoadingProducts(false);
-      });
+    const load = (showError: boolean) =>
+      fetchProductsServer()
+        .then((data) => {
+          if (!cancelled) {
+            setProducts(data);
+            productsLoadedRef.current = true;
+          }
+        })
+        .catch((err) => {
+          console.error("[shop] load products failed", err);
+          if (!cancelled) {
+            // Уже загруженный каталог не сбрасываем — только сообщаем об обновлении
+            if (!productsLoadedRef.current) {
+              toast.error("Не удалось загрузить каталог");
+            }
+            // Ретраи с паузой: часто помогает, когда Supabase/Coldflare-worker временно тормозит
+            if (productsRetryRef.current < 3) {
+              productsRetryRef.current += 1;
+              setTimeout(() => {
+                if (!cancelled) load(false);
+              }, 5000 * productsRetryRef.current);
+            } else if (showError) {
+              toast.error("Не удалось обновить каталог — показаны сохранённые товары");
+            }
+          }
+        })
+        .finally(() => {
+          if (!cancelled) setLoadingProducts(false);
+        });
+    load(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     getMeetingTimes()
       .then((data) => {
         if (!cancelled) setMeetingTimes(data);
