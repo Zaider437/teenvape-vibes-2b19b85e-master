@@ -211,7 +211,7 @@ function OrdersPage() {
                     </span>
                   </div>
                   {order.user_agent && (
-                    <div className="mt-1 text-[10px] text-muted-foreground truncate max-w-xs">
+                    <div className="mt-1 text-[10px] text-muted-foreground break-all max-w-xs">
                       UA: {order.user_agent}
                     </div>
                   )}
