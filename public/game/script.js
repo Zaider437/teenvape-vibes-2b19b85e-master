@@ -4178,7 +4178,7 @@ for (const h of houses) {
       } catch (error) {
         console.warn("Cutscene video could not start; using 3D fallback.", error);
         endCutsceneVideo(true);
-        return true;
+        return false; // видео не удалось — использовать 3D-фолбэк
       }
       if (playAttempt && typeof playAttempt.then === "function") {
         playAttempt.then(() => {
@@ -4187,6 +4187,7 @@ for (const h of houses) {
           console.warn("Cutscene video was blocked; using 3D fallback.", error);
           endCutsceneVideo(true);
         });
+        return false; // асинхронное воспроизведение — пусть 3D-фолбэк покажет сцену, видео может появиться поверх
       } else {
         cutsceneVideoStarted = true;
       }
