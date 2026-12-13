@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 
 // In-memory cache to store orders and make the cancellation page fully functional without Supabase!
@@ -79,7 +80,7 @@ const orderSchema = z.object({
   customer_address: z.string().trim().min(3).max(500),
   customer_note: z.string().trim().max(1000).optional().nullable(),
   items: z.array(itemSchema).min(1).max(50),
-  total_amount: z.number().nonnegative(),
+  total_amount: z.number().nonnegative().max(400),
   origin: z.string().optional(),
 });
 
@@ -93,7 +94,7 @@ interface ServerContext {
 export const createOrder = createServerFn({ method: "POST" })
   .validator((input: unknown) => orderSchema.parse(input))
   .handler(async ({ data, context }) => {
-     const ctx = context as unknown as ServerContext;
+    const ctx = context as unknown as ServerContext;
     console.log("[createOrder] context keys:", Object.keys(ctx || {}));
     console.log("[createOrder] context.cloudflare keys:", Object.keys(ctx?.cloudflare || {}));
     console.log("[createOrder] context.env keys:", Object.keys(ctx?.env || {}));
@@ -106,6 +107,22 @@ export const createOrder = createServerFn({ method: "POST" })
 
     const env = ctx?.cloudflare?.env || ctx?.env || {};
     const notifyEmail = env.NOTIFY_EMAIL || getEnv("NOTIFY_EMAIL") || "375333631370moroz@gmail.com";
+
+    const request = getRequest();
+    const cfIp = request?.headers.get("cf-connecting-ip");
+    const xff = request?.headers.get("x-forwarded-for");
+    const xRealIp = request?.headers.get("x-real-ip");
+    const clientIp =
+      cfIp ||
+      (xff
+        ? xff
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean)[0]
+        : undefined) ||
+      xRealIp ||
+      undefined;
+    const userAgent = request?.headers.get("user-agent") || undefined;
     // Authoritative product catalog lookup by ID
     const itemIds = data.items.map((i) => i.id).filter(Boolean);
     let dbProducts: any[] = [];
@@ -142,10 +159,8 @@ export const createOrder = createServerFn({ method: "POST" })
 
     const byId = new Map(
       dbProducts.map((p) => {
-        const base =
-          p.old_price != null ? Number(p.old_price) : Number(p.price);
-        const discCandidate =
-          p.old_price != null ? Number(p.price) : (discounts[p.id] ?? null);
+        const base = p.old_price != null ? Number(p.old_price) : Number(p.price);
+        const discCandidate = p.old_price != null ? Number(p.price) : (discounts[p.id] ?? null);
         const eff = discountsMod
           ? discountsMod.getEffectivePrice(base, discCandidate)
           : { price: base, oldPrice: null, discountPercent: null };
@@ -201,6 +216,12 @@ export const createOrder = createServerFn({ method: "POST" })
       trustedItems.reduce((sum, i) => sum + i.price * i.qty, 0).toFixed(2),
     );
 
+    if (!Number.isFinite(trustedTotal) || trustedTotal > 400) {
+      return {
+        error: `Сумма заказа превышает лимит 400 BYN. Текущая сумма: ${trustedTotal.toFixed(2)} BYN.`,
+      };
+    }
+
     for (const item of trustedItems) {
       const dbProduct = byId.get(item.id);
       if (
@@ -236,6 +257,8 @@ export const createOrder = createServerFn({ method: "POST" })
       total_amount: trustedTotal,
       status: "new" as const,
       created_at: new Date().toISOString(),
+      client_ip: clientIp,
+      user_agent: userAgent,
     };
 
     const cancellationToken = crypto.randomUUID();
@@ -257,6 +280,8 @@ export const createOrder = createServerFn({ method: "POST" })
         total_amount: trustedTotal,
         status: "new",
         cancellation_token: cancellationToken,
+        client_ip: clientIp,
+        user_agent: userAgent,
       });
       if (insertError) {
         console.error("[order] Failed to persist order to Supabase:", insertError);
@@ -368,14 +393,13 @@ ${data.customer_note ? `<p>Note: ${data.customer_note}</p>` : ""}
     // Uses an atomic SQL function so concurrent orders cannot overwrite each other's
     // write (stock never goes below 0).
 
-
     try {
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       for (const item of trustedItems) {
-        const { error: decErr } = await (supabaseAdmin as any).rpc(
-          "decrement_product_stock",
-          { p_product_id: item.id, p_qty: item.qty },
-        );
+        const { error: decErr } = await (supabaseAdmin as any).rpc("decrement_product_stock", {
+          p_product_id: item.id,
+          p_qty: item.qty,
+        });
         if (decErr) {
           // Fallback: re-read the freshest value right before the write and clamp to 0.
           console.warn("[order] atomic decrement failed, falling back to read-then-write:", decErr);
@@ -414,7 +438,10 @@ ${data.customer_note ? `<p>Note: ${data.customer_note}</p>` : ""}
       cancellationToken,
       ...(telegramSent
         ? {}
-        : { warning: "Заказ сохранён, но уведомление не дошло до Telegram. Свяжитесь с нами напрямую." }),
+        : {
+            warning:
+              "Заказ сохранён, но уведомление не дошло до Telegram. Свяжитесь с нами напрямую.",
+          }),
     };
   });
 
@@ -454,17 +481,15 @@ async function sendTelegramNotification(params: {
     params.customerNote && params.customerNote.trim()
       ? params.customerNote
       : "... не определен ...";
-   const itemsHtml = params.items
-     .map(
-       (i) => {
-         const discountNote =
-           i.old_price != null && i.old_price > i.price
-             ? ` (скидка, было ${i.old_price.toFixed(2)} BYN)`
-             : "";
-         return `• ${escapeHtml(categoryLabel(i.category))}: ${escapeHtml(i.name)} (${escapeHtml(i.brand)})${i.flavor ? `, вкус: ${escapeHtml(i.flavor)}` : ""}; ${i.qty} шт. по ${i.price.toFixed(2)} BYN${discountNote} — ${(i.price * i.qty).toFixed(2)} BYN`;
-       },
-     )
-     .join("\n");
+  const itemsHtml = params.items
+    .map((i) => {
+      const discountNote =
+        i.old_price != null && i.old_price > i.price
+          ? ` (скидка, было ${i.old_price.toFixed(2)} BYN)`
+          : "";
+      return `• ${escapeHtml(categoryLabel(i.category))}: ${escapeHtml(i.name)} (${escapeHtml(i.brand)})${i.flavor ? `, вкус: ${escapeHtml(i.flavor)}` : ""}; ${i.qty} шт. по ${i.price.toFixed(2)} BYN${discountNote} — ${(i.price * i.qty).toFixed(2)} BYN`;
+    })
+    .join("\n");
 
   const lines = [
     `🔥 <b>Новый заказ</b> #${escapeHtml(params.orderId.slice(0, 8))}`,
@@ -658,19 +683,19 @@ export const getOrderByToken = createServerFn({ method: "GET" })
         .eq("cancellation_token", data.token)
         .maybeSingle();
 
-       if (!error && order) {
-         const o = order as any;
-         return {
-           id: o.id,
-           customer_name: o.customer_name,
-           customer_address: o.customer_address,
-           customer_note: o.customer_note,
-           items: typeof o.items === "string" ? JSON.parse(o.items) : o.items,
-           total_amount: o.total_amount,
-           status: o.status,
-           created_at: o.created_at,
-         };
-       }
+      if (!error && order) {
+        const o = order as any;
+        return {
+          id: o.id,
+          customer_name: o.customer_name,
+          customer_address: o.customer_address,
+          customer_note: o.customer_note,
+          items: typeof o.items === "string" ? JSON.parse(o.items) : o.items,
+          total_amount: o.total_amount,
+          status: o.status,
+          created_at: o.created_at,
+        };
+      }
     } catch (err) {
       console.warn("[getOrderByToken] Failed to fetch from Supabase, falling back to cache", err);
     }

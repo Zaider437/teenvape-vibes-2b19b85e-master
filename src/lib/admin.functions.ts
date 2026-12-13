@@ -597,7 +597,12 @@ export const adminBulkUpdatePrice = createServerFn({ method: "POST" })
         mode: data.mode,
         value: data.value,
         count: updates.length,
-        changes: updates.map((u) => ({ id: u.id, name: u.name, oldPrice: u.oldPrice, newPrice: u.newPrice })),
+        changes: updates.map((u) => ({
+          id: u.id,
+          name: u.name,
+          oldPrice: u.oldPrice,
+          newPrice: u.newPrice,
+        })),
       },
       product_snapshot: null,
     });
@@ -654,6 +659,108 @@ export const adminExportOrdersCsv = createServerFn({ method: "POST" })
     }
 
     return { csv: "\ufeff" + lines.join("\n"), count: (data ?? []).length };
+  });
+
+export const adminListOrders = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) =>
+    z
+      .object({
+        onlyFailedTelegram: z.boolean().optional(),
+      })
+      .parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    let query = supabaseAdmin
+      .from("orders" as any)
+      .select(
+        "id, created_at, customer_name, customer_phone, customer_address, customer_note, items, total_amount, status, cancellation_token, client_ip, user_agent, email_sent",
+      )
+      .order("created_at", { ascending: false });
+
+    if (data.onlyFailedTelegram) {
+      query = query.eq("status", "notification_failed");
+    }
+
+    const { data: rows, error } = await query;
+    if (error) throw error;
+    return (rows ?? []).map((o: any) => ({
+      id: o.id,
+      created_at: o.created_at,
+      customer_name: o.customer_name,
+      customer_phone: o.customer_phone,
+      customer_address: o.customer_address,
+      customer_note: o.customer_note,
+      items: typeof o.items === "string" ? JSON.parse(o.items) : o.items,
+      total_amount: o.total_amount,
+      status: o.status,
+      cancellation_token: o.cancellation_token,
+      client_ip: o.client_ip,
+      user_agent: o.user_agent,
+      email_sent: o.email_sent,
+      telegram_failed: o.status === "notification_failed",
+    }));
+  });
+
+export const adminCancelOrderById = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ id: z.string().trim().min(1) }).parse(input))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    const { data: order, error: fetchError } = await supabaseAdmin
+      .from("orders" as any)
+      .select("id, items, status, cancellation_token, customer_name, total_amount")
+      .eq("id", data.id)
+      .maybeSingle();
+
+    if (fetchError) throw fetchError;
+    if (!order) throw new Error("Заказ не найден");
+
+    const o = order as any;
+    if (o.status === "cancelled") {
+      return {
+        id: o.id,
+        alreadyCancelled: true,
+        cancelUrl: `/order-cancel?token=${o.cancellation_token}`,
+      };
+    }
+
+    // Restore stock for every ordered item.
+    const items = typeof o.items === "string" ? JSON.parse(o.items) : (o.items ?? []);
+    for (const item of items) {
+      if (!item.id) continue;
+      const qty = Math.max(0, Number(item.qty) || 0);
+      if (qty > 0) {
+        await (supabaseAdmin as any).rpc("restore_product_stock", {
+          p_product_id: item.id,
+          p_qty: qty,
+        });
+      }
+    }
+
+    const { error: statusError } = await supabaseAdmin
+      .from("orders" as any)
+      .update({ status: "cancelled" })
+      .eq("id", data.id)
+      .neq("status", "cancelled");
+
+    if (statusError) throw statusError;
+
+    try {
+      const { invalidateProductsCache } = await import("./products");
+      invalidateProductsCache();
+    } catch {}
+
+    return {
+      id: o.id,
+      alreadyCancelled: false,
+      cancelUrl: `/order-cancel?token=${o.cancellation_token}`,
+    };
   });
 
 export const adminBulkUpdateImage = createServerFn({ method: "POST" })
@@ -1513,7 +1620,15 @@ export const adminExportRevenueCsv = createServerFn({ method: "POST" })
       return /[",;\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
     };
 
-    type Agg = { date: string; name: string; brand: string; qty: number; revenue: number; cost: number; profit: number };
+    type Agg = {
+      date: string;
+      name: string;
+      brand: string;
+      qty: number;
+      revenue: number;
+      cost: number;
+      profit: number;
+    };
     const map = new Map<string, Agg>();
     const dayTotals = new Map<string, number>();
     const dayProfits = new Map<string, number>();
@@ -1553,15 +1668,26 @@ export const adminExportRevenueCsv = createServerFn({ method: "POST" })
       }
     }
 
-    const header = ["Дата", "Товар", "Бренд", "Количество", "Закуп (BYN)", "Розница (BYN)", "Выручка (BYN)", "Прибыль (BYN)", "Итого за день (BYN)", "Прибыль за день (BYN)"];
+    const header = [
+      "Дата",
+      "Товар",
+      "Бренд",
+      "Количество",
+      "Закуп (BYN)",
+      "Розница (BYN)",
+      "Выручка (BYN)",
+      "Прибыль (BYN)",
+      "Итого за день (BYN)",
+      "Прибыль за день (BYN)",
+    ];
     const lines = [header.join(";")];
     const sorted = Array.from(map.values()).sort((a, b) =>
       a.date === b.date ? a.name.localeCompare(b.name) : a.date.localeCompare(b.date),
     );
     let lastDate = "";
     for (const a of sorted) {
-      const dayTotal = a.date !== lastDate ? dayTotals.get(a.date) ?? 0 : "";
-      const dayProfit = a.date !== lastDate ? dayProfits.get(a.date) ?? 0 : "";
+      const dayTotal = a.date !== lastDate ? (dayTotals.get(a.date) ?? 0) : "";
+      const dayProfit = a.date !== lastDate ? (dayProfits.get(a.date) ?? 0) : "";
       lines.push(
         [
           a.date,
@@ -1632,7 +1758,7 @@ export const adminRestoreImagesFromLogs = createServerFn({ method: "POST" })
       let absolute = url;
       if (url.startsWith("/")) {
         if (url.startsWith("/assets/") || url.startsWith("/__l5e/")) return true; // локальные ассеты всегда «живы»
-        absolute = `${((globalThis as any).env?.SUPABASE_URL) || ""}${url}`;
+        absolute = `${(globalThis as any).env?.SUPABASE_URL || ""}${url}`;
         if (!absolute.startsWith("http")) return false;
       }
       try {

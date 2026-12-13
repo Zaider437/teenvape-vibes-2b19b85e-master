@@ -53,6 +53,7 @@ export type Database = {
       orders: {
         Row: {
           cancellation_token: string | null;
+          client_ip: string | null;
           created_at: string;
           customer_address: string;
           customer_name: string;
@@ -63,9 +64,11 @@ export type Database = {
           items: Json;
           status: string;
           total_amount: number;
+          user_agent: string | null;
         };
         Insert: {
           cancellation_token?: string | null;
+          client_ip?: string | null;
           created_at?: string;
           customer_address: string;
           customer_name: string;
@@ -76,9 +79,11 @@ export type Database = {
           items: Json;
           status?: string;
           total_amount: number;
+          user_agent?: string | null;
         };
         Update: {
           cancellation_token?: string | null;
+          client_ip?: string | null;
           created_at?: string;
           customer_address?: string;
           customer_name?: string;
@@ -89,6 +94,7 @@ export type Database = {
           items?: Json;
           status?: string;
           total_amount?: number;
+          user_agent?: string | null;
         };
         Relationships: [];
       };
