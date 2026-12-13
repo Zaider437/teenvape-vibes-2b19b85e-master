@@ -858,6 +858,48 @@ for (let i = 0; i < 6; i++) {
     return santa;
   }
 
+  function makeDarkSantaRider() {
+    const santa = new THREE.Group();
+    const coat = new THREE.MeshStandardMaterial({ color: 0x1a1212, roughness: 0.9 });
+    const trim = new THREE.MeshStandardMaterial({ color: 0x4a2f2f, roughness: 0.86 });
+    const skin = new THREE.MeshStandardMaterial({ color: 0xccbbbb, roughness: 0.7 });
+    const dark = new THREE.MeshStandardMaterial({ color: 0x0d0808, roughness: 0.8 });
+    const gold = new THREE.MeshStandardMaterial({ color: 0x664422, metalness: 0.55, roughness: 0.3 });
+    const eyeGlow = new THREE.MeshStandardMaterial({ color: 0x66ccff, emissive: 0x3399ff, emissiveIntensity: 2.0 });
+
+    const torso = new THREE.Mesh(new THREE.SphereGeometry(0.34, 16, 12), coat);
+    torso.scale.set(1.05, 1.25, 0.9); torso.position.y = 0.48; torso.castShadow = true; santa.add(torso);
+    const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.34, 0.09, 16), dark);
+    belt.position.y = 0.35; santa.add(belt);
+    const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.04), gold);
+    buckle.position.set(0, 0.35, 0.3); santa.add(buckle);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 12), skin);
+    head.position.y = 0.98; head.castShadow = true; santa.add(head);
+    const eyeMat = eyeGlow;
+    for (const ex of [-0.08, 0.08]) {
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 6), eyeMat);
+      eye.position.set(ex, 1.02, 0.215); santa.add(eye);
+    }
+    const hat = new THREE.Mesh(new THREE.ConeGeometry(0.19, 0.38, 12), coat);
+    hat.position.set(0, 1.27, 0); hat.rotation.z = -0.12; santa.add(hat);
+    const brim = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.045, 8, 16), trim);
+    brim.rotation.x = Math.PI / 2; brim.position.y = 1.12; santa.add(brim);
+    const pom = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), trim);
+    pom.position.set(-0.08, 1.47, 0); santa.add(pom);
+    const wavingArm = new THREE.Group();
+    wavingArm.position.set(0.32, 0.7, 0);
+    const sleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.22, 4, 8), coat);
+    sleeve.position.y = 0.08; wavingArm.add(sleeve);
+    const cuff = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), trim);
+    cuff.position.y = 0.24; wavingArm.add(cuff);
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 6), skin);
+    hand.position.y = 0.34; wavingArm.add(hand);
+    santa.add(wavingArm);
+    const otherArm = wavingArm.clone(); otherArm.position.x = -0.32; otherArm.rotation.z = 0.5; santa.add(otherArm);
+    santa.userData.wavingArm = wavingArm;
+    return santa;
+  }
+
   // Сани Санты с оленями (вместо летучих мышей — новогодняя тема)
   const bats = [];
   function makeBat(isEvilSanta) {
@@ -923,9 +965,9 @@ for (let i = 0; i < 6; i++) {
     }
     // Размещаем пассажира выше борта и поворачиваем лицом к камере:
     // камера в 3D-мире находится перед сценой, по оси +Z.
-    const rider = isEvilSanta ? makeZombie() : makeSantaRider();
+    const rider = isEvilSanta ? makeDarkSantaRider() : makeSantaRider();
     rider.scale.setScalar(isEvilSanta ? 0.82 : 1.08);
-    rider.position.set(-0.12, isEvilSanta ? 1.02 : 0.58, 0.72);
+    rider.position.set(-0.12, isEvilSanta ? 0.95 : 0.45, 0);
     rider.rotation.y = 0;
     rider.traverse((part) => {
       if (part.isMesh) {
@@ -941,23 +983,11 @@ for (let i = 0; i < 6; i++) {
       new THREE.SphereGeometry(0.035, 8, 8),
       new THREE.MeshBasicMaterial({ color: isEvilSanta ? 0xaa55ff : 0xffdf7a, transparent: true, opacity: 0.9 }),
     );
-    seatGlow.position.set(-0.12, isEvilSanta ? 1.05 : 0.92, 0.78);
+    seatGlow.position.set(-0.12, isEvilSanta ? 1.15 : 0.7, 0);
     seatGlow.scale.set(1, 0.8, 0.45);
     g.add(seatGlow);
     g.userData.seatGlow = seatGlow;
     g.userData.isEvilSanta = isEvilSanta;
-    // Искорки за санями добавляют ощущение волшебного полёта.
-    const trailMat = new THREE.MeshBasicMaterial({ color: isEvilSanta ? 0x9b63ff : 0xffd166, transparent: true, opacity: 0.8 });
-    const trail = [];
-    for (let i = 0; i < 5; i++) {
-      const sparkle = new THREE.Mesh(new THREE.OctahedronGeometry(0.055 + (i % 2) * 0.025, 0), trailMat);
-      sparkle.position.set(-0.95 - i * 0.22, 0.18 + Math.sin(i * 2) * 0.12, (i % 2 ? 0.18 : -0.18));
-      sparkle.userData.phase = i * 1.3;
-      g.add(sparkle);
-      trail.push(sparkle);
-    }
-    g.userData.trail = trail;
-
     scene.add(g);
     return {
       g,
