@@ -194,10 +194,10 @@
     H = window.innerHeight;
     renderer.setSize(W, H);
     camera.aspect = W / H;
-    const cameraZ = (W * SCALE) / (2 * Math.tan((60 * Math.PI) / 180 / 2));
+    const cameraZ = (H * SCALE) / (2 * Math.tan((60 * Math.PI) / 180 / 2));
     try { baseCameraZ = cameraZ; } catch (e) {}
-    // Старый угол обзора: камера строго по центру, без наклона вниз (как было до коммита 11e506d)
-    try { if (!cinematic) { camera.position.set(0, 0, cameraZ); camera.lookAt(0, 0, 0); } } catch (e) { camera.position.set(0, 0, cameraZ); camera.lookAt(0, 0, 0); }
+    const camAngle = (25 * Math.PI) / 180;
+    try { if (!cinematic) { camera.position.set(0, Math.sin(camAngle) * cameraZ, Math.cos(camAngle) * cameraZ); camera.lookAt(0, 0, 0); } } catch (e) { camera.position.set(0, Math.sin(camAngle) * cameraZ, Math.cos(camAngle) * cameraZ); camera.lookAt(0, 0, 0); }
     camera.updateProjectionMatrix();
   }
   window.addEventListener("resize", resize);
@@ -1829,8 +1829,8 @@ return g;
      moon.material.emissiveIntensity = 1.2;
      moon.scale.setScalar(1);
      moon.position.set(40, 50, -80);
-     camera.position.set(0, 0, baseCameraZ);
-     camera.lookAt(0, 0, 0);
+      camera.position.set(0, Math.sin((25 * Math.PI) / 180) * baseCameraZ, Math.cos((25 * Math.PI) / 180) * baseCameraZ);
+      camera.lookAt(0, 0, 0);
      sky.material.color.set(0x0a0a2a);
      scene.fog.color.set(0x050510);
      scene.fog.near = 30;
@@ -3936,7 +3936,7 @@ for (const h of houses) {
     cinematic = null;
     cinematicStarted = false;
     hideLoreCaption(); // текст исчезает вместе с кат-сценой
-    camera.position.set(0, 0, baseCameraZ);
+    camera.position.set(0, Math.sin((25 * Math.PI) / 180) * baseCameraZ, Math.cos((25 * Math.PI) / 180) * baseCameraZ);
     camera.lookAt(0, 0, 0);
   }
 
@@ -4338,7 +4338,7 @@ for (const h of houses) {
       player.mesh.rotation.set(0, 0, 0);
       player.mesh.position.z = 0;
     }
-    camera.position.set(0, 0, baseCameraZ);
+    camera.position.set(0, Math.sin((25 * Math.PI) / 180) * baseCameraZ, Math.cos((25 * Math.PI) / 180) * baseCameraZ);
     camera.lookAt(0, 0, 0);
     introCinematic = null;
     hideLoreCaption();
