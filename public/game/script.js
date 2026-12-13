@@ -121,9 +121,9 @@
 
   function applyLevelAtmosphere(currentLevel) {
     if (currentLevel < 1 || !playerLight || !rimLight || !ambient || !hemi) return;
-    const levelColor = activeStage === "space" ? 0x85baff : activeStage === "planet" ? 0xddeeff : activeStage === "city" ? 0xe8d88a : 0x91edff;
+    const levelColor = activeStage === "space" ? 0x85baff : activeStage === "planet" ? 0xddeeff : activeStage === "field" ? 0xe8d88a : activeStage === "city" ? 0xff44cc : 0x91edff;
     playerLight.color.setHex(levelColor);
-    rimLight.color.setHex(activeStage === "city" ? 0xe8d88a : activeStage === "planet" ? 0x88ccff : activeStage === "space" ? 0x9d80ff : 0x79dfff);
+    rimLight.color.setHex(activeStage === "city" ? 0xff44cc : activeStage === "field" ? 0xe8d88a : activeStage === "planet" ? 0x88ccff : activeStage === "space" ? 0x9d80ff : 0x79dfff);
     rimLight.intensity = 0.55 + Math.min(0.45, currentLevel * 0.006);
     if (stageAmbientRef.current !== null) ambient.intensity = stageAmbientRef.current * (1 + Math.min(0.24, currentLevel * 0.003));
     if (stageHemiRef.current !== null) hemi.intensity = stageHemiRef.current * (1 + Math.min(0.12, currentLevel * 0.0015));
@@ -140,7 +140,7 @@
       document.body.appendChild(pulse);
       levelPulseRef.current = pulse;
     }
-    const chapter = activeStage === "space" ? "КОСМИЧЕСКИЙ СЕКТОР" : activeStage === "planet" ? "ЗИМНЯЯ ДЕРЕВНЯ" : activeStage === "city" ? "ЗОЛОТОЕ ПОЛЕ" : "СВИТ-ХОЛЛОУ";
+    const chapter = activeStage === "space" ? "КОСМИЧЕСКИЙ СЕКТОР" : activeStage === "planet" ? "ЗИМНЯЯ ДЕРЕВНЯ" : activeStage === "field" ? "ЗОЛОТОЕ ПОЛЕ" : activeStage === "city" ? "НЕОН-СИТИ" : "СВИТ-ХОЛЛОУ";
     pulse.innerHTML = `<span>${chapter}</span><strong>УРОВЕНЬ ${currentLevel}</strong><i>✦ ━━━ ✦</i>`;
     pulse.classList.remove("level-pulse-show");
     void pulse.offsetWidth;
@@ -1800,7 +1800,7 @@ return g;
     levelEl.textContent = 1;
     upgradeLine.textContent = "Улучшения: нет";
      // reset world
-     setActiveStage("winter");
+     setActiveStage("planet");
      applyLevelAtmosphere(1);
      cityMode = false;
      spaceMode = false;
@@ -2341,8 +2341,8 @@ return g;
             showLevelPulse(level);
             beep(920, 0.18, "triangle", 0.09);
             if (!cinematicStarted) {
-                const cinematicTypes = ["space", "planet", "city"];
-                startCinematic(cinematicTypes[(level - 1) % 3]);
+                const cinematicTypes = ["space", "planet", "field", "city"];
+                startCinematic(cinematicTypes[(level - 1) % 4]);
             }
              if (level >= 35 && !chest && !chestTakenThisRun) spawnChest();
           }
@@ -2420,10 +2420,11 @@ return g;
              applyLevelAtmosphere(level);
              showLevelPulse(level);
              beep(920, 0.18, "triangle", 0.09);
-             if (level >= 5 && !spaceMode && !cinematicStarted) startCinematic("space");
-             if (level >= 20 && !planetCinematicDone && !cinematic) startCinematic("planet");
+             if (!cinematicStarted) {
+                const cinematicTypes = ["space", "planet", "field", "city"];
+                startCinematic(cinematicTypes[(level - 1) % 4]);
+            }
              if (level >= 35 && !chest && !chestTakenThisRun) spawnChest();
-             if (level >= 50 && !cityCinematicDone && !cinematic) startCinematic("city");
            }
            addParticles(b.x, b.y, 0xff6600, 45);
            beep(120, 0.4, "sawtooth", 0.15);
@@ -2832,9 +2833,9 @@ for (const h of houses) {
     beep(880, 0.2, "triangle", 0.1);
   }
 
-  // ================= УРОВЕНЬ 50: ГОРОД =================
-function enterCityMode() {
-    setActiveStage("city");
+  // ================= УРОВЕНЬ: ЗОЛОТОЕ ПОЛЕ =================
+  function enterFieldMode() {
+    setActiveStage("field");
     stageAmbientRef.current = 0.6;
     stageHemiRef.current = 0.5;
     applyLevelAtmosphere(level);
@@ -3577,10 +3578,96 @@ function enterPlanetMode() {
     addFloatingStageMarker(0, 5, -200, 0xff69b4, 1.1);
 
   }
+function enterCityMode() {
+    setActiveStage("city");
+    stageAmbientRef.current = 0.45;
+    stageHemiRef.current = 0.3;
+    applyLevelAtmosphere(level);
+    cityMode = true;
+    groundDecor.forEach((o) => { o.visible = false; });
+    scene.children.forEach((o) => { if (o.userData && o.userData.backgroundDecor) o.visible = false; });
+    scene.children.forEach((o) => { if (o.userData && (o.userData.planetDecor || o.userData.spaceDecor)) o.visible = false; });
+    if (player && player.mesh) scene.remove(player.mesh);
+    player.mesh = makePlayer();
+    player.mesh.visible = true;
+    player.mesh.scale.setScalar(1);
+    spaceMode = false;
+    scene.fog.color.set(0x2a0a3a);
+    scene.fog.near = 50;
+    scene.fog.far = 340;
+    sky.material.color.set(0x2a0a3a);
+    ambient.intensity = stageAmbientRef.current = 0.45;
+    ambient.color.set(0x663399);
+    hemi.intensity = stageHemiRef.current = 0.3;
+    dir.color.set(0xff44cc);
+    dir.intensity = 0.6;
+    upgradeLine.textContent = "Неон-сити: башни и рекламные огни! 🏙️";
+
+    const cityGround = new THREE.Mesh(new THREE.PlaneGeometry(400, 400, 24, 24), new THREE.MeshStandardMaterial({ color: 0x110a1a, roughness: 0.9 }));
+    cityGround.rotation.x = -Math.PI / 2;
+    cityGround.position.y = ground.position.y;
+    cityGround.receiveShadow = true;
+    cityGround.userData.cityDecor = true;
+    scene.add(cityGround);
+
+    const towerGeo = new THREE.BoxGeometry(5, 1, 5);
+    const towerMat = new THREE.MeshStandardMaterial({ color: 0x1a0d1a, roughness: 0.85 });
+    const towers = new THREE.InstancedMesh(towerGeo, towerMat, 24);
+    const tDummy = new THREE.Object3D();
+    const towerHeights = [];
+    for (let i = 0; i < 24; i++) {
+      const h = 8 + Math.random() * 20;
+      towerHeights.push(h);
+      const sx = (Math.random() - 0.5) * 90;
+      const sz = -30 - Math.random() * 260;
+      tDummy.position.set(sx, ground.position.y + h / 2, sz);
+      tDummy.scale.set(1, h, 1);
+      tDummy.updateMatrix();
+      towers.setMatrixAt(i, tDummy.matrix);
+    }
+    towers.userData.cityDecor = true;
+    scene.add(towers);
+
+    const neonColors = [0x00ffff, 0xff44cc, 0xffff00, 0x00ffff, 0xff44cc];
+    for (let i = 0; i < 24; i += 2) {
+      const h = towerHeights[i];
+      const edgeGeo = new THREE.BoxGeometry(5.2, h + 0.2, 5.2);
+      const edgeMat = new THREE.MeshBasicMaterial({ color: neonColors[i % neonColors.length], transparent: true, opacity: 0.6 });
+      const edge = new THREE.Mesh(edgeGeo, edgeMat);
+      edge.position.set(((i % 4) - 1.5) * 30, ground.position.y + h / 2, -40 - i * 11);
+      edge.userData.cityDecor = true;
+      scene.add(edge);
+      registerStageAnimation(edge, { pulseMaterials: [edgeMat], pulseSpeed: 1.5 });
+    }
+
+    const winColors = [0x00ffff, 0xff44cc, 0xffff00];
+    for (let i = 0; i < 48; i++) {
+      const sx = (Math.random() - 0.5) * 70;
+      const sz = -50 - Math.random() * 220;
+      const wy = 2 + Math.floor(Math.random() * 8) * 2.4;
+      const win = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.9), new THREE.MeshBasicMaterial({ color: winColors[i % 3], transparent: true, opacity: 0.7 }));
+      win.position.set(sx, ground.position.y + wy, sz + (i % 2 === 0 ? 0.4 : -0.4));
+      win.userData.cityDecor = true;
+      scene.add(win);
+      registerStageAnimation(win, { pulseMaterials: [win.material], pulseSpeed: 1.2 + Math.random() * 0.8 });
+    }
+
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(100, 20, 12, 0, Math.PI * 2, Math.PI * 0.6, Math.PI * 0.4), new THREE.MeshBasicMaterial({ color: 0x8a1aa8, side: THREE.BackSide }));
+    dome.position.set(0, ground.position.y - 50, 0);
+    dome.userData.cityDecor = true;
+    scene.add(dome);
+    registerStageAnimation(dome, { rotationSpeed: 0.003 });
+
+    addFloatingStageMarker(-15, 5, -70, 0x00ffff, 1.0);
+    addFloatingStageMarker(15, 5, -120, 0xff44cc, 0.9);
+    addFloatingStageMarker(0, 6, -180, 0xffff00, 1.1);
+
+  }
+
 
   // Финализация переходной кат-сцены: чистим декор старого мира и входим в новый (видео или 3D)
   function finishCinematic(kind) {
-    if (!new Set(["space", "planet", "city"]).has(kind)) return;
+    if (!new Set(["space", "planet", "field", "city"]).has(kind)) return;
     const chainToPlanet = kind === "space" && level >= 20 && !planetCinematicDone;
     if (kind === "planet") {
       planetSceneObjects.filter((object) => !object.userData.planetRoadDetail).forEach((object) => {
@@ -3635,6 +3722,7 @@ function enterPlanetMode() {
     scene.children.slice().forEach((o) => { if (o.userData && o.userData.isShip) scene.remove(o); }); // фикс: убираем старый корабль
     spaceship = null; // старый корабль больше не «висит в фоне»
     if (kind === "planet") { planetCinematicDone = true; enterPlanetMode(); }
+     else if (kind === "field") { enterFieldMode(); }
      else if (kind === "city") { cityCinematicDone = true; enterCityMode(); }
      else { spaceCinematicDone = true; enterSpaceMode(); }
     cinematicKind = null;
@@ -3646,7 +3734,7 @@ function enterPlanetMode() {
   }
 
   function startCinematic(kind) {
-    if (!new Set(["space", "planet", "city"]).has(kind)) return;
+    if (!new Set(["space", "planet", "field", "city"]).has(kind)) return;
     if (cinematic) return;
     // —— ЗАТЕМНЕНИЕ ЭКРАНА (переход) ——
     startFadeTransition(() => {
@@ -3659,7 +3747,7 @@ function enterPlanetMode() {
     });
   }
   function startCinematicInner(kind) {
-    if (!new Set(["space", "planet", "city"]).has(kind) || cinematic) return false;
+    if (!new Set(["space", "planet", "field", "city"]).has(kind) || cinematic) return false;
     cinematicKind = kind;
     cinematic = { start: performance.now() };
     for (const e of enemies) removeEnemy(e);
