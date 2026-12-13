@@ -109,19 +109,7 @@ export const createOrder = createServerFn({ method: "POST" })
     const notifyEmail = env.NOTIFY_EMAIL || getEnv("NOTIFY_EMAIL") || "375333631370moroz@gmail.com";
 
     const request = getRequest();
-    const cfIp = request?.headers.get("cf-connecting-ip");
-    const xff = request?.headers.get("x-forwarded-for");
-    const xRealIp = request?.headers.get("x-real-ip");
-    const clientIp =
-      cfIp ||
-      (xff
-        ? xff
-            .split(",")
-            .map((s) => s.trim())
-            .filter(Boolean)[0]
-        : undefined) ||
-      xRealIp ||
-      undefined;
+    const clientIp = request?.headers.get("cf-connecting-ip") || undefined;
     const userAgent = request?.headers.get("user-agent") || undefined;
     // Authoritative product catalog lookup by ID
     const itemIds = data.items.map((i) => i.id).filter(Boolean);
