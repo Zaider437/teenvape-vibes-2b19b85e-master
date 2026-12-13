@@ -3936,7 +3936,7 @@ for (const h of houses) {
     cinematic = null;
     cinematicStarted = false;
     hideLoreCaption(); // текст исчезает вместе с кат-сценой
-    camera.position.z = baseCameraZ;
+    camera.position.set(0, 0, baseCameraZ);
     camera.lookAt(0, 0, 0);
   }
 
