@@ -3969,7 +3969,6 @@ for (const h of houses) {
     spawnTimer = 1200;
     bonusTimer = 5000;
     cinematicStarted = true;
-    upgradeLine.textContent = kind === "planet" ? "Уровень 20: новый мир! 🪐" : kind === "city" ? "Уровень 50: въезжаем в город! 🏙️" : "Уровень 5: запуск! 🚀";
     // —— Видео-кат-сцена вместо 3D-постановки; если видео нет — откат на старую 3D-сцену ——
     const videoOk = playCutsceneVideo(kind, () => {
       // конец видео — финализируем переход в новый мир
@@ -3986,13 +3985,6 @@ for (const h of houses) {
     spawnTimer = 1200;
     bonusTimer = 5000;
     cinematicStarted = true;
-    upgradeLine.textContent = kind === "planet" ? "Уровень 20: новый мир! 🪐" : kind === "city" ? "Уровень 50: въезжаем в город! 🏙️" : "Уровень 5: запуск! 🚀";
-    // лорная подводка (только в 3D-фолбэке): текст живёт РОВНО столько, сколько идёт кат-сцена
-    showLoreCaption(kind === "planet"
-      ? "Корабль уносит тебя к планете Вейп-Прайм — источнику всего пара..."
-      : kind === "city"
-        ? "Слизь прорвалась в Неон-Сити. Жители в панике — нужна твоя помощь!"
-        : "Ты идёшь по заснеженной дороге к кораблю инопланетян. Пора посмотреть на мир свыше!"); // без ms — скрытие в конце кат-сцены
     return true;
   }
 
@@ -4223,9 +4215,6 @@ for (const h of houses) {
     if (videoOk) return; // видео играет чисто, без текста поверх
     // фолбэк — старая 3D-сцена
     introCinematic = { start: performance.now(), x: player.x, y: player.y };
-    // лорная подводка (только в 3D-фолбэке): текст живёт и исчезает вместе с 3D-сценой
-    showLoreCaption("Выходишь из вейп-шопа «Sweet Santa Hunt».\nПолки уставлены вейпами разных цветов,\nно ваш вейп — единственный живой.\nСанты разбили сани у Свит-Холлоу.\nЗащищай магазин!");
-
     const vapeColors = [0x2255aa, 0xaa2222, 0x22aa55, 0xaa22aa, 0xaa6622, 0xff66aa, 0x22aaaa, 0xaaaa22];
     const groundY = INTRO_GROUND_Y; // уровень земли магазина
 
