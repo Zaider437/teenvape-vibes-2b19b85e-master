@@ -3178,29 +3178,25 @@ for (const h of houses) {
     // Реалистичная слизь: полупрозрачное желеобразное тело с внутренним ядром,
     // капли по краю, влажный блеск, глаза внутри тела
     const g = new THREE.Group();
-    const bodyMat = new THREE.MeshPhysicalMaterial({
+    const bodyMat = new THREE.MeshStandardMaterial({
       color: 0x2fbf62, emissive: 0x0d5c2a, emissiveIntensity: 0.45,
       roughness: 0.08, metalness: 0.0, transparent: true, opacity: 0.72,
-      clearcoat: 1.0, clearcoatRoughness: 0.06,
-      // ВАЖНО: без transmission! Преломление рендерится отдельным проходом на КАЖДЫЙ кадр
-      // для каждого меша — толпа слизней на высоких уровнях перегружала GPU
-      // (падение FPS до нуля и потеря WebGL-контекста => белый экран).
     });
-    const blob = new THREE.Mesh(new THREE.SphereGeometry(0.92, 24, 16), bodyMat);
+    const blob = new THREE.Mesh(new THREE.SphereGeometry(0.92, 16, 12), bodyMat);
     blob.scale.set(1, 0.68, 1); blob.castShadow = true; g.add(blob);
     // «пузико» — упрощённая нижняя часть, чтобы сидело на земле
-    const baseBlob = new THREE.Mesh(new THREE.SphereGeometry(0.85, 18, 12), bodyMat);
+    const baseBlob = new THREE.Mesh(new THREE.SphereGeometry(0.85, 14, 10), bodyMat);
     baseBlob.scale.set(1.05, 0.35, 1.05); baseBlob.position.y = -0.35; g.add(baseBlob);
     // внутреннее ядро (как у реальной слизи с «сердцем»)
-    const core = new THREE.Mesh(new THREE.SphereGeometry(0.35, 16, 12), new THREE.MeshStandardMaterial({ color: 0x8affaa, emissive: 0x44cc66, emissiveIntensity: 1.4, transparent: true, opacity: 0.5, roughness: 0.2 }));
+    const core = new THREE.Mesh(new THREE.SphereGeometry(0.35, 12, 10), new THREE.MeshStandardMaterial({ color: 0x8affaa, emissive: 0x44cc66, emissiveIntensity: 1.4, transparent: true, opacity: 0.5, roughness: 0.2 }));
     core.position.y = 0.05; core.scale.set(1, 0.75, 1); g.add(core);
     // глаза: белки + зрачки, чуть утоплены
     const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf5fff5, roughness: 0.25 });
     const pupilMat = new THREE.MeshStandardMaterial({ color: 0x0a2412, roughness: 0.2 });
     for (const ex of [-0.26, 0.26]) {
-      const white = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 12), whiteMat);
+      const white = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 8), whiteMat);
       white.position.set(ex, 0.14, 0.68); g.add(white);
-      const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), pupilMat);
+      const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), pupilMat);
       pupil.position.set(ex, 0.14, 0.79); g.add(pupil);
       const shine = new THREE.Mesh(new THREE.SphereGeometry(0.02, 6, 6), new THREE.MeshBasicMaterial({ color: 0xffffff }));
       shine.position.set(ex + 0.03, 0.2, 0.83); g.add(shine);
@@ -3209,7 +3205,7 @@ for (const h of houses) {
     const dripMat = bodyMat;
     for (let i = 0; i < 3; i++) {
       const a = i * 2.2;
-      const drip = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), dripMat);
+      const drip = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), dripMat);
       drip.position.set(Math.cos(a) * 0.8, -0.45, Math.sin(a) * 0.8);
       drip.scale.set(1, 0.6, 1); g.add(drip);
     }
@@ -4366,7 +4362,6 @@ for (const h of houses) {
     { key: "slime", title: "Слизь", color: "#51cf66", make: () => makeSlime() },
     { key: "pedestrian", title: "Прохожий", color: "#ff8787", make: () => makePedestrian(0xdd4444) },
     { key: "ship", title: "Корабль", color: "#99e9f2", make: () => makeSpaceship() },
-    { key: "chest", title: "Сундук", color: "#ffd43b", make: () => makeChest() },
   ];
   const BESTIARY_LORE = {
     vape: "Последний живой вейп в городке Свит-Холлоу. Когда-то он был обычным клубничным подом с полки магазина, но однажды ночью призрак основателя завода вдохнул в него жизнь. Теперь он пара-дышащий герой, который стреляет ароматным паром и защищает свой магазин от нежити.",
@@ -4376,7 +4371,6 @@ for (const h of houses) {
     slime: "Живая слизь с планеты Вейп-Прайм. Съедает всё, что пахнет фруктами. Появляется на планете (с 20 уровня) из древних раскопок рядом со Стоунхенджем.",
     pedestrian: "Обычные жители города Неон-Сити (с 50 уровня). Они ни в чём не виноваты! Если задеть их паром — теряешь очки, а они кричат всякое. Машины ездят сами по себе — у них автопилот от Sweethollow Motors.",
     ship: "Корабль инопланетян, который забрал тебя на космический уровень (5+), а на 20-м улетел в сторону планеты Вейп-Прайм. Гражданский транспорт Sweethollow Motors, модель «Пион-7».",
-    chest: "Появляется на 35-м уровне. Даёт ОДИН предмет навсегда: 4 жизни, 4 пули или 20 очков за монстра (но тогда монстры бьют вдвое больнее). В рюкзак влезает до 3 предметов.",
   };
 
   function ensureBestiaryViewer() {
@@ -4485,7 +4479,7 @@ for (const h of houses) {
     // табы-персонажи
     const tabs = document.createElement("div");
     tabs.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0;";
-    const icons = { vape: "🥎", zombie: "🎅", nun: "🧙", meteor: "☄️", slime: "🟢", pedestrian: "🏙️", ship: "🚀", chest: "🧰" };
+    const icons = { vape: "🥎", zombie: "🎅", nun: "🧙", meteor: "☄️", slime: "🟢", pedestrian: "🏙️", ship: "🚀" };
     BESTIARY_ENTRIES.forEach((e, i) => {
       const b = document.createElement("button");
       b.className = "bestiary-tab";
@@ -4577,31 +4571,6 @@ for (const h of houses) {
       ? `Вы вошли как ${tgUser.first_name || tgUser.username}`
       : "Если кнопка Telegram не появилась, проверьте домен у @BotFather";
     overlayInner.appendChild(tgHint);
-    if (!tgUser) {
-      const manual = document.createElement("div");
-      manual.style.cssText = "margin:8px 0;";
-      const minput = document.createElement("input");
-      minput.placeholder = "@username в Telegram";
-      minput.style.cssText = "width:100%;padding:8px;border-radius:8px;border:1px solid #444;background:#111;color:#fff;";
-      const mbtn = document.createElement("button");
-      mbtn.textContent = "Войти вручную";
-      mbtn.style.cssText = "width:100%;margin-top:6px;padding:8px;border-radius:8px;border:none;background:#ff7a18;color:#000;font-weight:700;cursor:pointer;";
-      mbtn.onclick = (e) => {
-        e.stopPropagation();
-        const v = minput.value.trim().replace(/^@+/, "");
-        if (!v) return;
-        playerName = v;
-        safeStorage.setItem("szh_name", playerName);
-        const msg = document.createElement("p");
-        msg.textContent = "Для отправки рекорда войдите через Telegram.";
-        msg.style.color = "#ff7a18";
-        minput.replaceWith(msg);
-        mbtn.remove();
-      };
-      manual.appendChild(minput);
-      manual.appendChild(mbtn);
-      overlayInner.appendChild(manual);
-    }
     {
       const btn = document.createElement("button");
       btn.textContent = "Играть";
