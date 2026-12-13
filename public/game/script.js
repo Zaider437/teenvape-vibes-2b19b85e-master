@@ -998,7 +998,6 @@ for (let i = 0; i < 6; i++) {
       flapSpeed: 0.4,
     };
   }
-  for (let i = 0; i < 4; i++) bats.push(makeBat(i % 2 === 1));
   const alienShips = [];
   function makeAlienShip() {
     const g = new THREE.Group();
@@ -2341,10 +2340,11 @@ return g;
             applyLevelAtmosphere(level);
             showLevelPulse(level);
             beep(920, 0.18, "triangle", 0.09);
-            if (level >= 5 && !spaceMode && !cinematicStarted) startCinematic("space");
-            if (level >= 20 && !planetCinematicDone && !cinematic) startCinematic("planet");
+            if (!cinematicStarted) {
+                const cinematicTypes = ["space", "planet", "city"];
+                startCinematic(cinematicTypes[(level - 1) % 3]);
+            }
              if (level >= 35 && !chest && !chestTakenThisRun) spawnChest();
-             if (level >= 50 && !cityCinematicDone && !cinematic) startCinematic("city");
           }
           hit = true;
           break;
@@ -3972,9 +3972,6 @@ for (const h of houses) {
 
   function startCinematic(kind) {
     if (!new Set(["space", "planet", "city"]).has(kind)) return;
-    if (kind === "space" && spaceCinematicDone) return;
-    if (kind === "planet" && planetCinematicDone) return;
-    if (kind === "city" && cityCinematicDone) return;
     if (cinematic) return;
     // —— ЗАТЕМНЕНИЕ ЭКРАНА (переход) ——
     startFadeTransition(() => {
