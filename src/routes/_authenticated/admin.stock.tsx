@@ -18,6 +18,9 @@ type MovementRow = {
   id: string;
   product_id: string;
   product_name: string | null;
+  brand: string | null;
+  category: string | null;
+  subcategory: string | null;
   delta: number;
   stock_after: number | null;
   reason: string;
@@ -52,6 +55,14 @@ const REASON_META: Record<string, { label: string; icon: any; color: string }> =
     icon: Pencil,
     color: "bg-muted text-muted-foreground border-border",
   },
+};
+
+const CATEGORY_LABELS: Record<string, string> = {
+  liquid: "Жидкость",
+  disposable: "Одноразка",
+  device: "Вейп",
+  snus: "Снюс",
+  consumable: "Расходники",
 };
 
 function formatDate(iso: string) {
@@ -145,6 +156,7 @@ function StockPage() {
               const meta = REASON_META[m.reason] ?? REASON_META.adjust;
               const Icon = meta.icon;
               const positive = m.delta > 0;
+              const categoryLabel = m.category ? (CATEGORY_LABELS[m.category] ?? m.category) : null;
               return (
                 <div
                   key={m.id}
@@ -158,6 +170,9 @@ function StockPage() {
                   <div className="min-w-0 flex-1">
                     <div className="font-semibold truncate">{m.product_name ?? "—"}</div>
                     <div className="text-[11px] text-muted-foreground">
+                      {[categoryLabel, m.brand, m.subcategory].filter(Boolean).join(" · ") ||
+                        "Товар"}
+                      {" · "}
                       {formatDate(m.created_at)}
                       {m.note ? ` · ${m.note}` : ""}
                       {m.order_id && (

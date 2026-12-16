@@ -1587,32 +1587,29 @@ export const adminListStockMovements = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data, error } = await (supabaseAdmin as any).rpc("list_stock_movements", {
-      p_limit: 300,
-    });
-    if (error) {
-      // Фолбэк, если RPC ещё не применён: читаем таблицу напрямую.
-      const fb = await supabaseAdmin
-        .from("stock_movements" as any)
-        .select("*, products(name)")
-        .order("created_at", { ascending: false })
-        .limit(300);
-      if (fb.error) throw fb.error;
-      return (
-        (fb.data ?? []).map((m: any) => ({
-          id: m.id,
-          product_id: m.product_id,
-          product_name: m.products?.name ?? null,
-          delta: m.delta,
-          stock_after: m.stock_after,
-          reason: m.reason,
-          order_id: m.order_id,
-          note: m.note,
-          created_at: m.created_at,
-        })) ?? []
-      );
-    }
-    return data ?? [];
+    const { data, error } = await supabaseAdmin
+      .from("stock_movements" as any)
+      .select(
+        "id, product_id, delta, stock_after, reason, order_id, note, created_at, products(name, brand, category, subcategory)",
+      )
+      .order("created_at", { ascending: false })
+      .limit(300);
+    if (error) throw error;
+
+    return (data ?? []).map((m: any) => ({
+      id: m.id,
+      product_id: m.product_id,
+      product_name: m.products?.name ?? null,
+      brand: m.products?.brand ?? null,
+      category: m.products?.category ?? null,
+      subcategory: m.products?.subcategory ?? null,
+      delta: m.delta,
+      stock_after: m.stock_after,
+      reason: m.reason,
+      order_id: m.order_id,
+      note: m.note,
+      created_at: m.created_at,
+    }));
   });
 
 /** Алерты низкого склада: товары с остатком ≤ порога. */
