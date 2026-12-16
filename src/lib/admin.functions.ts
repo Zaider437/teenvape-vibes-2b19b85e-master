@@ -544,18 +544,7 @@ export const adminUpdateStock = createServerFn({ method: "POST" })
       .eq("id", data.id);
     if (error) throw error;
 
-    // Журнал движения склада: ручная правка через админку.
-    try {
-      await supabaseAdmin.from("stock_movements" as any).insert({
-        product_id: data.id,
-        delta: oldStock == null ? null : data.stock_quantity - (oldStock as number),
-        stock_after: data.stock_quantity,
-        reason: "manual",
-        note: `ручная правка: ${oldStock ?? "?"} → ${data.stock_quantity}`,
-      });
-    } catch (logErr) {
-      console.warn("[adminUpdateStock] movement log failed:", logErr);
-    }
+    // Триггер на products.stock_quantity сам пишет одну запись reason='manual'.
 
     if (!fetchError && existing) {
       await logProductActivity(context, {
@@ -901,22 +890,15 @@ export const adminCancelOrderById = createServerFn({ method: "POST" })
       if (!item.id) continue;
       const qty = Math.max(0, Number(item.qty) || 0);
       if (qty > 0) {
-        await (supabaseAdmin as any).rpc("restore_product_stock", {
+        const { error: restoreErr } = await (supabaseAdmin as any).rpc("restore_product_stock", {
           p_product_id: item.id,
           p_qty: qty,
+          p_reason: "order_cancel",
+          p_order_id: o.id,
+          p_note: `возврат по отмене заказа №${String(o.id).slice(0, 8)}`,
         });
-        // Журнал движения склада: возврат по отмене заказа.
-        try {
-          await supabaseAdmin.from("stock_movements" as any).insert({
-            product_id: item.id,
-            delta: qty,
-            stock_after: null as any,
-            reason: "order_cancel",
-            order_id: o.id,
-            note: `возврат по отмене заказа №${String(o.id).slice(0, 8)}`,
-          });
-        } catch (logErr) {
-          console.warn("[adminCancelOrderById] movement log failed:", logErr);
+        if (restoreErr) {
+          console.warn("[adminCancelOrderById] restore stock failed:", restoreErr);
         }
       }
     }

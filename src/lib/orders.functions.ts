@@ -448,6 +448,9 @@ ${data.customer_note ? `<p>Note: ${data.customer_note}</p>` : ""}
           const { error: decErr } = await (supabaseAdmin as any).rpc("decrement_product_stock", {
             p_product_id: item.id,
             p_qty: item.qty,
+            p_reason: "order",
+            p_order_id: orderData.id,
+            p_note: `списание по заказу №${String(orderData.id).slice(0, 8)}`,
           });
           if (decErr) {
             console.warn(
@@ -910,7 +913,13 @@ export const cancelOrder = createServerFn({ method: "POST" })
           if (returnQty > 0) {
             const { error: restoreErr } = await (supabaseAdmin as any).rpc(
               "restore_product_stock",
-              { p_product_id: productId, p_qty: returnQty },
+              {
+                p_product_id: productId,
+                p_qty: returnQty,
+                p_reason: "order_cancel",
+                p_order_id: orderToCancel.id,
+                p_note: `возврат при отмене заказа №${String(orderToCancel.id).slice(0, 8)}`,
+              },
             );
             if (restoreErr) {
               console.warn("[cancelOrder] atomic restore failed:", restoreErr);
