@@ -5,7 +5,6 @@ import { useEffect, useMemo, useState } from "react";
 import { toast, Toaster } from "sonner";
 import {
   Warehouse,
-  AlertTriangle,
   Package,
   ShoppingCart,
   Undo2,
@@ -13,11 +12,7 @@ import {
   ArrowDownRight,
   ArrowUpRight,
 } from "lucide-react";
-import {
-  adminListStockMovements,
-  adminListLowStock,
-  adminUpdateStock,
-} from "@/lib/admin.functions";
+import { adminListStockMovements } from "@/lib/admin.functions";
 
 type MovementRow = {
   id: string;
@@ -29,15 +24,6 @@ type MovementRow = {
   order_id: string | null;
   note: string | null;
   created_at: string;
-};
-
-type LowStockRow = {
-  id: string;
-  name: string;
-  brand: string;
-  category: string;
-  stock_quantity: number;
-  is_active: boolean;
 };
 
 const REASON_META: Record<string, { label: string; icon: any; color: string }> = {
@@ -84,26 +70,16 @@ export const Route = createFileRoute("/_authenticated/admin/stock")({
 
 function StockPage() {
   const listMovements = useServerFn(adminListStockMovements);
-  const listLowStock = useServerFn(adminListLowStock);
-  const updateStock = useServerFn(adminUpdateStock);
 
   const [movements, setMovements] = useState<MovementRow[]>([]);
-  const [lowStock, setLowStock] = useState<LowStockRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [filterReason, setFilterReason] = useState<string>("all");
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [editValue, setEditValue] = useState("");
-  const [savingId, setSavingId] = useState<string | null>(null);
 
   async function reload() {
     setLoading(true);
     try {
-      const [moves, low] = await Promise.all([
-        listMovements() as unknown as MovementRow[],
-        listLowStock({ data: { threshold: 5 } }) as unknown as LowStockRow[],
-      ]);
+      const moves = (await listMovements()) as unknown as MovementRow[];
       setMovements(moves);
-      setLowStock(low);
     } catch (e) {
       toast.error((e as Error)?.message ?? "Ошибка загрузки");
     } finally {
@@ -121,25 +97,6 @@ function StockPage() {
     [movements, filterReason],
   );
 
-  async function saveStock(row: LowStockRow) {
-    const val = parseInt(editValue, 10);
-    if (isNaN(val) || val < 0) {
-      toast.error("Введите корректное число");
-      return;
-    }
-    setSavingId(row.id);
-    try {
-      await updateStock({ data: { id: row.id, stock_quantity: val } });
-      toast.success(`Остаток «${row.name}» обновлён`);
-      setEditingId(null);
-      await reload();
-    } catch (e) {
-      toast.error((e as Error)?.message ?? "Не удалось обновить остаток");
-    } finally {
-      setSavingId(null);
-    }
-  }
-
   return (
     <div className="space-y-4">
       <Toaster position="top-center" theme="dark" richColors />
@@ -154,82 +111,6 @@ function StockPage() {
           <Package className="w-4 h-4" /> ← Товары
         </Link>
       </div>
-
-      {/* Алерты низкого склада */}
-      <section>
-        <h2 className="font-display text-lg flex items-center gap-2 mb-2">
-          <AlertTriangle className="w-4 h-4 text-amber-500" /> Низкий склад (≤ 5)
-        </h2>
-        {loading ? (
-          <p className="text-sm text-muted-foreground">Загрузка…</p>
-        ) : lowStock.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Все товары в достатке 🎉</p>
-        ) : (
-          <div className="grid gap-2">
-            {lowStock.map((row) => (
-              <div
-                key={row.id}
-                className={`bg-card border rounded-xl p-3 flex items-center gap-3 ${
-                  row.stock_quantity === 0
-                    ? "border-red-500/50 bg-red-500/5"
-                    : "border-amber-500/40 bg-amber-500/5"
-                }`}
-              >
-                <div className="min-w-0 flex-1">
-                  <div className="text-[10px] uppercase tracking-widest text-muted-foreground">
-                    {row.brand} · {row.category}
-                  </div>
-                  <div className="font-bold text-sm truncate">{row.name}</div>
-                </div>
-                <span
-                  className={`text-lg font-display ${row.stock_quantity === 0 ? "text-red-500" : "text-amber-500"}`}
-                >
-                  {row.stock_quantity}
-                </span>
-                {editingId === row.id ? (
-                  <>
-                    <input
-                      type="number"
-                      min="0"
-                      value={editValue}
-                      onChange={(e) => setEditValue(e.target.value)}
-                      className="w-20 h-9 rounded-lg bg-background border-2 border-border px-2 text-sm"
-                      autoFocus
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") saveStock(row);
-                        if (e.key === "Escape") setEditingId(null);
-                      }}
-                    />
-                    <button
-                      onClick={() => saveStock(row)}
-                      disabled={savingId === row.id}
-                      className="px-3 py-1.5 rounded-lg bg-primary text-primary-foreground font-bold text-xs disabled:opacity-50"
-                    >
-                      {savingId === row.id ? "…" : "Ок"}
-                    </button>
-                    <button
-                      onClick={() => setEditingId(null)}
-                      className="px-3 py-1.5 rounded-lg bg-muted font-semibold text-xs"
-                    >
-                      Отмена
-                    </button>
-                  </>
-                ) : (
-                  <button
-                    onClick={() => {
-                      setEditingId(row.id);
-                      setEditValue(String(row.stock_quantity));
-                    }}
-                    className="px-3 py-1.5 rounded-lg bg-muted font-semibold text-xs hover:bg-muted/80"
-                  >
-                    Править
-                  </button>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
 
       {/* Журнал движений */}
       <section>

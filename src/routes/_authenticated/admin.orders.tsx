@@ -80,8 +80,8 @@ function OrdersPage() {
     try {
       const data = (await listOrders({
         data: { onlyFailedTelegram: onlyFailed },
-      })) as unknown as OrderRow[];
-      setRows(data);
+      })) as unknown as { rows: OrderRow[] };
+      setRows(data.rows);
     } catch (e) {
       toast.error((e as Error)?.message ?? "Ошибка загрузки заказов");
     } finally {
@@ -297,15 +297,6 @@ function OrdersPage() {
                       {retryingId === order.id ? "Отправляем…" : "Повторить Telegram"}
                     </button>
                   )}
-                  <button
-                    onClick={() => handleRetry(order, "email")}
-                    disabled={retryingId === order.id}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-500/10 text-blue-500 font-bold text-xs border border-blue-500/40 hover:bg-blue-500/20 transition-colors disabled:opacity-50"
-                  >
-                    {retryingId === order.id && retryingRef.current === order.id
-                      ? "Отправляем…"
-                      : "Повторить email"}
-                  </button>
                   {order.status === "cancelled" && (
                     <span className="text-[10px] text-muted-foreground">Отменён</span>
                   )}

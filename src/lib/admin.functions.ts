@@ -688,6 +688,13 @@ export const adminExportOrdersCsv = createServerFn({ method: "POST" })
     return { csv: "\ufeff" + lines.join("\n"), count: (data ?? []).length };
   });
 
+function getEmailNotificationConfig() {
+  const env = (globalThis as any).env || {};
+  const emailApiUrl = env.EMAIL_API_URL || process.env.EMAIL_API_URL;
+  const notifyEmail = env.NOTIFY_EMAIL || process.env.NOTIFY_EMAIL || "375333631370moroz@gmail.com";
+  return { emailApiUrl, notifyEmail, configured: Boolean(emailApiUrl) };
+}
+
 export const adminListOrders = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) =>
@@ -731,23 +738,28 @@ export const adminListOrders = createServerFn({ method: "GET" })
       }
     }
 
-    return (rows ?? []).map((o: any) => ({
-      id: o.id,
-      created_at: o.created_at,
-      customer_name: o.customer_name,
-      customer_phone: o.customer_phone,
-      customer_address: o.customer_address,
-      customer_note: o.customer_note,
-      items: typeof o.items === "string" ? JSON.parse(o.items) : o.items,
-      total_amount: o.total_amount,
-      status: o.status,
-      cancellation_token: o.cancellation_token,
-      client_ip: o.client_ip,
-      user_agent: o.user_agent,
-      email_sent: o.email_sent,
-      telegram_failed: o.status === "notification_failed",
-      notification_log: logsByOrder.get(o.id) ?? [],
-    }));
+    const emailConfig = getEmailNotificationConfig();
+
+    return {
+      rows: (rows ?? []).map((o: any) => ({
+        id: o.id,
+        created_at: o.created_at,
+        customer_name: o.customer_name,
+        customer_phone: o.customer_phone,
+        customer_address: o.customer_address,
+        customer_note: o.customer_note,
+        items: typeof o.items === "string" ? JSON.parse(o.items) : o.items,
+        total_amount: o.total_amount,
+        status: o.status,
+        cancellation_token: o.cancellation_token,
+        client_ip: o.client_ip,
+        user_agent: o.user_agent,
+        email_sent: o.email_sent,
+        telegram_failed: o.status === "notification_failed",
+        notification_log: logsByOrder.get(o.id) ?? [],
+      })),
+      email_configured: emailConfig.configured,
+    };
   });
 
 /** Повторная отправка уведомления по заказу (Telegram/email) с записью в журнал. */
@@ -812,9 +824,9 @@ export const adminRetryOrderNotification = createServerFn({ method: "POST" })
     } else {
       // email-ретрай через тот же внешний API, что использует createOrder.
       try {
-        const env = (globalThis as any).env || {};
-        const emailApiUrl = env.EMAIL_API_URL || process.env.EMAIL_API_URL;
-        const notifyEmail = env.NOTIFY_EMAIL || process.env.NOTIFY_EMAIL;
+        const emailConfig = getEmailNotificationConfig();
+        const emailApiUrl = emailConfig.emailApiUrl;
+        const notifyEmail = emailConfig.notifyEmail;
         if (!emailApiUrl) {
           detail = "EMAIL_API_URL не настроен";
         } else {
