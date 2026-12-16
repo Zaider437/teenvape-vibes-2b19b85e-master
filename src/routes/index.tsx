@@ -51,7 +51,7 @@ export const Route = createFileRoute("/")({
       },
     ],
   }),
-  validateSearch: ({ search }: { search: Record<string, unknown> }) => ({
+  validateSearch: (search: Record<string, unknown>) => ({
     category: typeof search.category === "string" ? search.category : "all",
     brand: typeof search.brand === "string" ? search.brand : "all",
     flavor: typeof search.flavor === "string" ? search.flavor : "all",
