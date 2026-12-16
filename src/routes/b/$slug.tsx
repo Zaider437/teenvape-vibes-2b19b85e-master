@@ -1,9 +1,22 @@
 import { createFileRoute, Link, useParams } from "@tanstack/react-router";
 import { useMemo, useState, useEffect } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowLeft, Search, X, ShoppingBag, Plus, Minus, Trash2, ClipboardList } from "lucide-react";
+import {
+  ArrowLeft,
+  Search,
+  X,
+  ShoppingBag,
+  Plus,
+  Minus,
+  Trash2,
+  ClipboardList,
+} from "lucide-react";
 import { CartProvider, useCart, type CartItem } from "@/lib/cart";
-import { fetchProductsByManufacturerSlug, invalidateProductsCache, type Product } from "@/lib/products";
+import {
+  fetchProductsByManufacturerSlug,
+  invalidateProductsCache,
+  type Product,
+} from "@/lib/products";
 import { createOrder, getMeetingTimes } from "@/lib/orders.functions";
 import { toast, Toaster } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -44,7 +57,7 @@ function ManufacturerPage() {
   const cartQtyByProduct = useMemo(() => {
     const map = new Map<string, number>();
     for (const item of items) {
-      map.set(item.product.id, (item.product.id === item.product.id ? item.qty : 0));
+      map.set(item.product.id, item.product.id === item.product.id ? item.qty : 0);
     }
     return map;
   }, [items]);
@@ -84,7 +97,10 @@ function ManufacturerPage() {
     const q = query.trim().toLowerCase();
     if (!q) return products;
     return products.filter((p) => {
-      const hay = [p.name, p.brand, p.flavor, p.puffs, p.volume].filter(Boolean).join(" ").toLowerCase();
+      const hay = [p.name, p.brand, p.flavor, p.puffs, p.volume]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
       return hay.includes(q);
     });
   }, [products, query]);
@@ -95,6 +111,7 @@ function ManufacturerPage() {
         <div className="max-w-5xl mx-auto px-3 sm:px-4 py-3 flex items-center gap-3">
           <Link
             to="/"
+            search={{ category: "all", brand: "all", flavor: "all", q: "", sort: "default" }}
             className="inline-flex items-center gap-1.5 text-xs font-bold text-muted-foreground hover:text-foreground"
           >
             <ArrowLeft className="w-4 h-4" /> Назад в каталог
@@ -117,7 +134,10 @@ function ManufacturerPage() {
 
       <div className="px-3 sm:px-4 mt-3 sm:mt-4">
         <div className="relative">
-          <Search className="absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" strokeWidth={2.5} />
+          <Search
+            className="absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none"
+            strokeWidth={2.5}
+          />
           <input
             type="search"
             inputMode="search"
@@ -147,6 +167,7 @@ function ManufacturerPage() {
           <p className="text-sm text-muted-foreground">Ничего не найдено</p>
           <Link
             to="/"
+            search={{ category: "all", brand: "all", flavor: "all", q: "", sort: "default" }}
             className="mt-4 inline-flex items-center gap-2 bg-primary text-primary-foreground font-black uppercase tracking-widest text-xs px-5 py-2.5 rounded-full glow-soft"
           >
             В каталог
@@ -169,7 +190,9 @@ function ManufacturerPage() {
         >
           <DialogContent className="max-w-sm sm:max-w-md max-h-[85vh] overflow-y-auto p-4 sm:p-5 gap-3">
             <DialogHeader>
-              <DialogTitle className="font-display text-lg pr-8">{selectedProduct.name}</DialogTitle>
+              <DialogTitle className="font-display text-lg pr-8">
+                {selectedProduct.name}
+              </DialogTitle>
             </DialogHeader>
             <ProductDetail product={selectedProduct} />
           </DialogContent>
@@ -348,7 +371,9 @@ function ProductDetail({ product }: { product: Product }) {
     <div className="space-y-2 sm:space-y-3">
       <div className="aspect-[4/3] sm:aspect-[3/4] grid place-items-center text-4xl sm:text-5xl bg-primary/5 rounded-lg overflow-hidden">
         {product.image && !broken ? (
-          <img loading="lazy" decoding="async"
+          <img
+            loading="lazy"
+            decoding="async"
             src={product.image}
             alt={product.name}
             className="w-full h-full object-contain p-1.5 sm:p-2"
@@ -456,7 +481,9 @@ function CartSheet({
             >
               <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-md sm:rounded-lg bg-muted grid place-items-center text-xl sm:text-2xl shrink-0 overflow-hidden">
                 {i.product.image && !brokenMap[i.product.id] ? (
-                   <img loading="lazy" decoding="async"
+                  <img
+                    loading="lazy"
+                    decoding="async"
                     src={i.product.image}
                     alt={i.product.name}
                     className="w-full h-full object-contain"
@@ -604,7 +631,9 @@ function CheckoutSheet({
     <div className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm flex flex-col">
       <div className="mt-auto bg-card rounded-t-3xl border-t-2 border-secondary max-h-[92vh] flex flex-col">
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 p-4 border-b border-border">
-          <h3 className="font-display text-2xl truncate">{done ? (done.warning ? "Заказ сохранён" : "Заказ принят") : "Оформление"}</h3>
+          <h3 className="font-display text-2xl truncate">
+            {done ? (done.warning ? "Заказ сохранён" : "Заказ принят") : "Оформление"}
+          </h3>
           <button
             onClick={onClose}
             className="w-9 h-9 rounded-lg bg-muted grid place-items-center shrink-0"
@@ -616,14 +645,22 @@ function CheckoutSheet({
         {done ? (
           <div className="p-6 text-center flex-1 overflow-y-auto">
             <div className="w-16 h-16 text-primary mx-auto flex items-center justify-center">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-16 h-16">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2.5}
+                className="w-16 h-16"
+              >
                 <path d="M20 6L9 17l-5-5" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </div>
             <h4 className="font-display text-3xl mt-3 text-glow-pink text-primary">Готово!</h4>
             <p className="mt-2 text-sm text-muted-foreground">
               Номер заказа <span className="font-mono text-foreground">#{done.id.slice(0, 8)}</span>
-              {done.warning ? ` — ${done.warning}` : ". Скоро мы напишем вам в Telegram. Если ответа не будет в течение часа, свяжитесь с нами — контакты указаны в шапке сайта."}
+              {done.warning
+                ? ` — ${done.warning}`
+                : ". Скоро мы напишем вам в Telegram. Если ответа не будет в течение часа, свяжитесь с нами — контакты указаны в шапке сайта."}
             </p>
             <button
               onClick={onClose}

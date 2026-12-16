@@ -100,6 +100,7 @@ export function OrderCancelPage() {
       <div className="max-w-md mx-auto">
         <Link
           to="/"
+          search={{ category: "all", brand: "all", flavor: "all", q: "", sort: "default" }}
           className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-primary hover:text-primary/80 transition-colors"
         >
           <ShoppingBag className="w-4 h-4" /> ← В каталог

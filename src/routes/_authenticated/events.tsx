@@ -14,7 +14,10 @@ export const Route = createFileRoute("/_authenticated/events")({
     try {
       await requireAdminAccess();
     } catch {
-      throw redirect({ to: "/" });
+      throw redirect({
+        to: "/",
+        search: { category: "all", brand: "all", flavor: "all", q: "", sort: "default" },
+      });
     }
   },
   component: EventsPage,

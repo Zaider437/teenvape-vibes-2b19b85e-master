@@ -47,106 +47,115 @@ function AnimationPreview({
   snowFrom: number;
   snowTo: number;
 }) {
-const canvasRef = useRef<HTMLCanvasElement | null>(null);
-const cfgRef = useRef({ leaves, leavesCount, leavesFrom, leavesTo, snow, snowCount, snowFrom, snowTo });
-cfgRef.current = { leaves, leavesCount, leavesFrom, leavesTo, snow, snowCount, snowFrom, snowTo };
-
-const [leafImg, setLeafImg] = useState<HTMLImageElement | null>(null);
-useEffect(() => {
-  const img = new Image();
-  img.crossOrigin = "anonymous";
-  img.onload = () => setLeafImg(img);
-  img.src = "/assets/images/Osenniy-list-klena.png";
-}, []);
-
-useEffect(() => {
-  const canvas = canvasRef.current;
-  if (!canvas) return;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
-
-  let raf = 0;
-  const W = 320;
-  const H = 120;
-  const dpr = window.devicePixelRatio || 1;
-  canvas.width = W * dpr;
-  canvas.height = H * dpr;
-  ctx.scale(dpr, dpr);
-
-  interface P {
-    x: number;
-    y: number;
-    r: number;
-    vy: number;
-    vx: number;
-    rot: number;
-    vr: number;
-  }
-  const mk = (initY: boolean): P => ({
-    x: Math.random() * W,
-    y: initY ? Math.random() * H : -8,
-    r: 2 + Math.random() * 3,
-    vy: 0.4 + Math.random() * 0.8,
-    vx: (Math.random() - 0.5) * 0.5,
-    rot: Math.random() * Math.PI * 2,
-    vr: (Math.random() - 0.5) * 0.03,
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const cfgRef = useRef({
+    leaves,
+    leavesCount,
+    leavesFrom,
+    leavesTo,
+    snow,
+    snowCount,
+    snowFrom,
+    snowTo,
   });
-  const snowP: P[] = [];
-  const leafP: P[] = [];
+  cfgRef.current = { leaves, leavesCount, leavesFrom, leavesTo, snow, snowCount, snowFrom, snowTo };
 
-  const isMonthInRange = (curr: number, from: number, to: number) => {
-    if (from <= to) return curr >= from && curr <= to;
-    return curr >= from || curr <= to;
-  };
+  const [leafImg, setLeafImg] = useState<HTMLImageElement | null>(null);
+  useEffect(() => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => setLeafImg(img);
+    img.src = "/assets/images/Osenniy-list-klena.png";
+  }, []);
 
-  const animate = () => {
-    const cfg = cfgRef.current;
-    const now = new Date();
-    const month = now.getMonth() + 1;
-    const snowActive = cfg.snow && isMonthInRange(month, cfg.snowFrom, cfg.snowTo);
-    const leavesActive = cfg.leaves && isMonthInRange(month, cfg.leavesFrom, cfg.leavesTo);
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
 
-    ctx.clearRect(0, 0, W, H);
-    const targetSnow = snowActive ? Math.max(1, Math.round((cfg.snowCount / 40) * 12)) : 0;
-    const targetLeaves = leavesActive ? Math.max(1, Math.round((cfg.leavesCount / 30) * 8)) : 0;
-    while (snowP.length < targetSnow) snowP.push(mk(false));
-    if (snowP.length > targetSnow) snowP.length = targetSnow;
-    while (leafP.length < targetLeaves) leafP.push(mk(false));
-    if (leafP.length > targetLeaves) leafP.length = targetLeaves;
+    let raf = 0;
+    const W = 320;
+    const H = 120;
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.scale(dpr, dpr);
 
-    for (const p of snowP) {
-      p.y += p.vy;
-      p.x += p.vx;
-      if (p.y > H + 4) Object.assign(p, mk(false));
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(255,255,255,0.85)";
-      ctx.fill();
+    interface P {
+      x: number;
+      y: number;
+      r: number;
+      vy: number;
+      vx: number;
+      rot: number;
+      vr: number;
     }
-    for (const p of leafP) {
-      p.y += p.vy;
-      p.x += p.vx + Math.sin(p.y / 18) * 0.4;
-      p.rot += p.vr;
-      if (p.y > H + 6) Object.assign(p, mk(false));
-      ctx.save();
-      ctx.translate(p.x, p.y);
-      ctx.rotate(p.rot);
-      if (leafImg) {
-        const size = p.r * 4;
-        ctx.drawImage(leafImg, -size / 2, -size / 2, size, size);
-      } else {
-        ctx.fillStyle = "rgba(230,140,30,0.85)";
+    const mk = (initY: boolean): P => ({
+      x: Math.random() * W,
+      y: initY ? Math.random() * H : -8,
+      r: 2 + Math.random() * 3,
+      vy: 0.4 + Math.random() * 0.8,
+      vx: (Math.random() - 0.5) * 0.5,
+      rot: Math.random() * Math.PI * 2,
+      vr: (Math.random() - 0.5) * 0.03,
+    });
+    const snowP: P[] = [];
+    const leafP: P[] = [];
+
+    const isMonthInRange = (curr: number, from: number, to: number) => {
+      if (from <= to) return curr >= from && curr <= to;
+      return curr >= from || curr <= to;
+    };
+
+    const animate = () => {
+      const cfg = cfgRef.current;
+      const now = new Date();
+      const month = now.getMonth() + 1;
+      const snowActive = cfg.snow && isMonthInRange(month, cfg.snowFrom, cfg.snowTo);
+      const leavesActive = cfg.leaves && isMonthInRange(month, cfg.leavesFrom, cfg.leavesTo);
+
+      ctx.clearRect(0, 0, W, H);
+      const targetSnow = snowActive ? Math.max(1, Math.round((cfg.snowCount / 40) * 12)) : 0;
+      const targetLeaves = leavesActive ? Math.max(1, Math.round((cfg.leavesCount / 30) * 8)) : 0;
+      while (snowP.length < targetSnow) snowP.push(mk(false));
+      if (snowP.length > targetSnow) snowP.length = targetSnow;
+      while (leafP.length < targetLeaves) leafP.push(mk(false));
+      if (leafP.length > targetLeaves) leafP.length = targetLeaves;
+
+      for (const p of snowP) {
+        p.y += p.vy;
+        p.x += p.vx;
+        if (p.y > H + 4) Object.assign(p, mk(false));
         ctx.beginPath();
-        ctx.ellipse(0, 0, p.r * 2, p.r, 0, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255,255,255,0.85)";
         ctx.fill();
       }
-      ctx.restore();
-    }
-    raf = requestAnimationFrame(animate);
-  };
-  animate();
-  return () => cancelAnimationFrame(raf);
-}, [leafImg]);
+      for (const p of leafP) {
+        p.y += p.vy;
+        p.x += p.vx + Math.sin(p.y / 18) * 0.4;
+        p.rot += p.vr;
+        if (p.y > H + 6) Object.assign(p, mk(false));
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        if (leafImg) {
+          const size = p.r * 4;
+          ctx.drawImage(leafImg, -size / 2, -size / 2, size, size);
+        } else {
+          ctx.fillStyle = "rgba(230,140,30,0.85)";
+          ctx.beginPath();
+          ctx.ellipse(0, 0, p.r * 2, p.r, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+      raf = requestAnimationFrame(animate);
+    };
+    animate();
+    return () => cancelAnimationFrame(raf);
+  }, [leafImg]);
 
   const active = leaves || snow;
   return (
@@ -544,7 +553,8 @@ function AdminSettings() {
             <div>
               <div className="text-sm font-bold text-foreground">Порядок каталогов на сайте</div>
               <div className="text-xs text-muted-foreground mt-0.5">
-                Определяет порядок кнопок в меню каталога и очерёдность товаров при просмотре «Всё». Используйте стрелки ↑ и ↓, затем нажмите «Сохранить».
+                Определяет порядок кнопок в меню каталога и очерёдность товаров при просмотре «Всё».
+                Используйте стрелки ↑ и ↓, затем нажмите «Сохранить».
               </div>
             </div>
 
@@ -569,7 +579,9 @@ function AdminSettings() {
                           {idx + 1}.
                         </span>
                         {meta.image ? (
-                          <img loading="lazy" decoding="async"
+                          <img
+                            loading="lazy"
+                            decoding="async"
                             src={meta.image}
                             alt=""
                             className="h-9 w-9 inline-block object-contain align-middle drop-shadow-sm bg-white/10 rounded-md p-0.5"

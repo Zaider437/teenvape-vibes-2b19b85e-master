@@ -34,6 +34,30 @@ export const Route = createFileRoute("/sitemap.xml")({
           // ignore
         }
 
+        // Категории каталога и недавние товары (по updated_at).
+        try {
+          const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+          const { data: products } = await (supabaseAdmin
+            .from("products" as any)
+            .select("category, updated_at")
+            .eq("is_active", true)
+            .order("updated_at", { ascending: false })
+            .limit(500) as any);
+          const seenCategories = new Set<string>();
+          for (const p of products ?? []) {
+            if (p.category && !seenCategories.has(p.category)) {
+              seenCategories.add(p.category);
+              entries.push({
+                path: `/?category=${encodeURIComponent(p.category)}`,
+                changefreq: "daily",
+                priority: "0.6",
+              });
+            }
+          }
+        } catch {
+          // ignore
+        }
+
         const urls = entries.map((e) =>
           [
             `  <url>`,

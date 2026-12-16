@@ -54,7 +54,10 @@ vi.mock("../integrations/supabase/client", () => ({
 vi.mock("@tanstack/react-router", () => ({
   createFileRoute: () => () => ({
     head: () => ({ meta: [] }),
+    useSearch: () => ({ category: "all", brand: "all", flavor: "all", q: "", sort: "default" }),
   }),
+  useNavigate: () => vi.fn(),
+  Link: ({ children }: any) => <a href="#">{children}</a>,
 }));
 
 vi.mock("@tanstack/react-start", () => ({

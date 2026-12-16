@@ -1,5 +1,6 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { getEventSettings } from "@/lib/admin.functions";
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import {
@@ -33,7 +34,11 @@ import { NewsCarousel } from "../components/NewsCarousel";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../components/ui/dialog";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "../components/ui/sheet";
 import { Skeleton } from "../components/ui/skeleton";
-import { useFavorites, useRecentlyViewed } from "../lib/user-collections";
+import {
+  useFavorites,
+  useRecentlyViewed,
+  useRecentlyViewedProducts,
+} from "../lib/user-collections";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -46,7 +51,14 @@ export const Route = createFileRoute("/")({
       },
     ],
   }),
-  component: () => {
+  validateSearch: ({ search }: { search: Record<string, unknown> }) => ({
+    category: typeof search.category === "string" ? search.category : "all",
+    brand: typeof search.brand === "string" ? search.brand : "all",
+    flavor: typeof search.flavor === "string" ? search.flavor : "all",
+    q: typeof search.q === "string" ? search.q : "",
+    sort: typeof search.sort === "string" ? search.sort : "default",
+  }),
+  component: function IndexRoute() {
     const [snowActive, setSnowActive] = useState<boolean | undefined>(undefined);
     return (
       <CartProvider>
@@ -65,8 +77,34 @@ export function Shop({
   snowActive?: boolean;
   eventPreview?: boolean;
 }) {
-  const [category, setCategory] = useState<string>("all");
-  const [eventSettings, setEventSettings] = useState<any>(null);
+  const search = Route.useSearch();
+  const navigate = useNavigate();
+  const setParams = useCallback(
+    (patch: Record<string, string>) => {
+      navigate({
+        to: "/",
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        search: (prev: any) => ({ ...prev, ...patch }),
+        replace: true,
+      });
+    },
+    [navigate],
+  );
+  const category = search.category || "all";
+  const setCategory = (id: string) => setParams({ category: id, brand: "all", flavor: "all" });
+  const brand = search.brand || "all";
+  const setBrand = (v: string) => setParams({ brand: v, flavor: "all" });
+  const flavor = search.flavor || "all";
+  const setFlavor = (v: string) => setParams({ flavor: v });
+  const query = search.q || "";
+  const setQuery = (v: string) => setParams({ q: v });
+  const sort = search.sort || "default";
+  const setSort = (v: string) => setParams({ sort: v });
+
+  const [eventSettings, setEventSettings] = useState<
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    any
+  >(null);
   const getEvt = useServerFn(getEventSettings);
   useEffect(() => {
     getEvt()
@@ -82,12 +120,9 @@ export function Shop({
     eventPreview ||
     (eventEnabled && eventStart > 0 && now >= eventStart && (eventEnd === 0 || now <= eventEnd));
   const eventTimerVisible = eventEnabled && !eventPreview && eventStart > 0 && now < eventStart;
-  const [brand, setBrand] = useState<string>("all");
-  const [flavor, setFlavor] = useState<string>("all");
   const [cartOpen, setCartOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
-  const [query, setQuery] = useState("");
   const [products, setProducts] = useState<Product[]>([]);
   const [loadingProducts, setLoadingProducts] = useState(true);
   const productsLoadedRef = useRef(false);
@@ -97,7 +132,8 @@ export function Shop({
   const [categoryOrder, setCategoryOrder] = useState<string[]>([]);
   const [hoveredBrand, setHoveredBrand] = useState<string | null>(null);
   const { items } = useCart();
-  const { recordView, recent, clearRecent } = useRecentlyViewed();
+  const { recordView, clearRecent } = useRecentlyViewed();
+  const recentProducts = useRecentlyViewedProducts(products);
   const fetchProductsServer = useServerFn(fetchProductsWithImages);
   const cartQtyByProduct = useMemo(() => {
     const map = new Map<string, number>();
@@ -147,7 +183,7 @@ export function Shop({
           if (!cancelled) setLoadingProducts(false);
         });
     load(true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+
     getMeetingTimes()
       .then((data) => {
         if (!cancelled) setMeetingTimes(data);
@@ -287,6 +323,14 @@ export function Shop({
     }
 
     const sortProducts = (a: Product, b: Product) => {
+      switch (sort) {
+        case "price_asc":
+          return a.price - b.price || a.name.localeCompare(b.name);
+        case "price_desc":
+          return b.price - a.price || a.name.localeCompare(b.name);
+        case "name":
+          return a.name.localeCompare(b.name, "ru");
+      }
       if (category === "all" && categoryOrder.length > 0) {
         const idxA = categoryOrder.indexOf(a.category);
         const idxB = categoryOrder.indexOf(b.category);
@@ -314,7 +358,17 @@ export function Shop({
         );
       })
       .sort(sortProducts);
-  }, [inCategory, hasSubfilters, brand, flavor, category, query, cartQtyByProduct, categoryOrder]);
+  }, [
+    inCategory,
+    hasSubfilters,
+    brand,
+    flavor,
+    category,
+    query,
+    sort,
+    cartQtyByProduct,
+    categoryOrder,
+  ]);
 
   return (
     <div className="min-h-screen bg-background text-foreground pb-32 sm:pb-24">
@@ -326,27 +380,68 @@ export function Shop({
           <EventGarland top={0} />
           {/* Снеговики — большие у краёв */}
           <div className="absolute top-14 left-3 text-3xl sm:text-4xl snowman-float">⛄</div>
-          <div className="hidden sm:block absolute top-16 right-4 text-3xl sm:text-4xl snowman-float snowman-tilt">⛄</div>
+          <div className="hidden sm:block absolute top-16 right-4 text-3xl sm:text-4xl snowman-float snowman-tilt">
+            ⛄
+          </div>
           {/* Мелкие снеговики, плывущие через экран */}
-          <div className="absolute bottom-24 left-0 text-xl sm:text-2xl snowman-drift" style={{ animationDelay: "0s" }}>⛄</div>
-          <div className="hidden sm:block absolute bottom-10 left-0 text-2xl sm:text-3xl snowman-drift snowman-drift-reverse" style={{ animationDelay: "5s" }}>⛄</div>
-          <div className="absolute bottom-1/3 left-0 text-lg sm:text-xl snowman-drift snowman-drift-reverse" style={{ animationDelay: "2s" }}>⛄</div>
+          <div
+            className="absolute bottom-24 left-0 text-xl sm:text-2xl snowman-drift"
+            style={{ animationDelay: "0s" }}
+          >
+            ⛄
+          </div>
+          <div
+            className="hidden sm:block absolute bottom-10 left-0 text-2xl sm:text-3xl snowman-drift snowman-drift-reverse"
+            style={{ animationDelay: "5s" }}
+          >
+            ⛄
+          </div>
+          <div
+            className="absolute bottom-1/3 left-0 text-lg sm:text-xl snowman-drift snowman-drift-reverse"
+            style={{ animationDelay: "2s" }}
+          >
+            ⛄
+          </div>
           {/* Летающие подарки */}
           <div className="absolute top-1/4 right-0 text-xl sm:text-2xl gift-drift">🎁</div>
-          <div className="hidden sm:block absolute top-1/2 right-0 text-lg sm:text-xl gift-drift gift-drift-reverse" style={{ animationDelay: "3s" }}>🎁</div>
+          <div
+            className="hidden sm:block absolute top-1/2 right-0 text-lg sm:text-xl gift-drift gift-drift-reverse"
+            style={{ animationDelay: "3s" }}
+          >
+            🎁
+          </div>
           {/* Снежинки-декор у углов */}
           <div className="hidden sm:block absolute top-32 left-1/3 text-xl snowflake-spin">❄️</div>
-          <div className="hidden sm:block absolute top-40 right-1/4 text-lg snowflake-spin" style={{ animationDelay: "1.5s" }}>❄️</div>
-          <div className="absolute top-24 left-10 text-lg snowflake-spin" style={{ animationDelay: "3s" }}>❄️</div>
-          <div className="absolute top-1/3 right-10 text-xl snowflake-spin" style={{ animationDelay: "2s" }}>❄️</div>
+          <div
+            className="hidden sm:block absolute top-40 right-1/4 text-lg snowflake-spin"
+            style={{ animationDelay: "1.5s" }}
+          >
+            ❄️
+          </div>
+          <div
+            className="absolute top-24 left-10 text-lg snowflake-spin"
+            style={{ animationDelay: "3s" }}
+          >
+            ❄️
+          </div>
+          <div
+            className="absolute top-1/3 right-10 text-xl snowflake-spin"
+            style={{ animationDelay: "2s" }}
+          >
+            ❄️
+          </div>
         </div>
       )}
       {eventTimerVisible && <EventCountdown target={eventStart} />}
       {eventThemeActive && (
         <div className="max-w-5xl mx-auto px-4 mt-4">
           <div className="relative rounded-xl border border-sky-500/40 bg-gradient-to-r from-sky-500/10 via-emerald-500/10 to-sky-500/10 px-4 py-3 text-center overflow-hidden">
-            <span className="absolute top-0 left-0 text-2xl opacity-30 pointer-events-none select-none">🎄</span>
-            <span className="absolute top-0 right-0 text-2xl opacity-30 pointer-events-none select-none">🎄</span>
+            <span className="absolute top-0 left-0 text-2xl opacity-30 pointer-events-none select-none">
+              🎄
+            </span>
+            <span className="absolute top-0 right-0 text-2xl opacity-30 pointer-events-none select-none">
+              🎄
+            </span>
             <div className="font-display text-2xl sm:text-3xl text-sky-200 drop-shadow-[0_0_12px_rgba(120,200,255,0.7)]">
               ⛄ С Новым годом! ⛄
             </div>
@@ -394,6 +489,30 @@ export function Shop({
               <X className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </button>
           )}
+        </div>
+        {/* sorting */}
+        <div className="mt-2 flex items-center gap-2 overflow-x-auto pb-1">
+          <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-widest text-muted-foreground shrink-0">
+            Сортировка:
+          </span>
+          {[
+            { id: "default", label: "По умолчанию" },
+            { id: "price_asc", label: "Цена ↑" },
+            { id: "price_desc", label: "Цена ↓" },
+            { id: "name", label: "По названию" },
+          ].map((opt) => (
+            <button
+              key={opt.id}
+              onClick={() => setSort(opt.id)}
+              className={`shrink-0 px-3 py-1 rounded-full border text-[11px] font-bold transition-colors ${
+                sort === opt.id
+                  ? "bg-secondary text-secondary-foreground border-secondary"
+                  : "bg-card text-muted-foreground border-border hover:border-secondary/60"
+              }`}
+            >
+              {opt.label}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -513,7 +632,7 @@ export function Shop({
       )}
 
       {/* Недавно просмотренные */}
-      {recent.length > 0 && !loadingProducts && (
+      {recentProducts.length > 0 && !loadingProducts && (
         <section className="mt-8">
           <div className="px-3 sm:px-4 flex items-center justify-between">
             <h3 className="font-display text-lg sm:text-xl flex items-center gap-2">
@@ -527,7 +646,7 @@ export function Shop({
             </button>
           </div>
           <div className="px-3 sm:px-4 mt-2 flex gap-2 overflow-x-auto pb-2 snap-x">
-            {recent.map((e) => (
+            {recentProducts.map((e) => (
               <button
                 key={e.id}
                 onClick={() => {
@@ -799,6 +918,7 @@ function ProductCard({ product, onOpen }: { product: Product; onOpen: (p: Produc
   const { isFavorite, toggleFavorite } = useFavorites();
   const fav = isFavorite(product.id);
   const [tilt, setTilt] = useState({ x: 0, y: 0, active: false });
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const onTiltMove = (e: any) => {
     if (window.matchMedia("(hover: none)").matches) return;
     const rect = e.currentTarget.getBoundingClientRect();
@@ -1196,9 +1316,17 @@ function CheckoutSheet({
   const [meetingTime, setMeetingTime] = useState<string>(meetingTimes[0] || "");
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState<null | { id: string; warning?: string }>(null);
+  // Ключ идемпотентности: генерируется один раз на оформление заказа — повторный
+  // сабмит того же заказа не создаст дубликат на сервере.
+  const idempotencyKeyRef = useRef<string>(
+    typeof crypto !== "undefined" && crypto.randomUUID
+      ? crypto.randomUUID()
+      : `idem-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+  );
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (loading) return;
     if (!telegram.trim()) {
       toast.error("Укажи юзернейм Telegram");
       return;
@@ -1227,16 +1355,22 @@ function CheckoutSheet({
             flavor: i.product.flavor || null,
           })),
           total_amount: total,
+          idempotency_key: idempotencyKeyRef.current,
           origin: typeof window !== "undefined" ? window.location.origin : undefined,
         },
       });
-      if (res && typeof res === "object" && "error" in res && (res as any).error) {
-        toast.error((res as any).error);
+      const orderRes = res as {
+        error?: string;
+        id?: string;
+        warning?: string;
+      };
+      if (orderRes?.error) {
+        toast.error(orderRes.error);
         return;
       }
       setDone({
-        id: String((res as any)?.id ?? ""),
-        warning: typeof (res as any)?.warning === "string" ? (res as any).warning : undefined,
+        id: String(orderRes?.id ?? ""),
+        warning: typeof orderRes?.warning === "string" ? orderRes.warning : undefined,
       });
       clear();
       invalidateProductsCache();
@@ -1261,7 +1395,9 @@ function CheckoutSheet({
     <div className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm flex flex-col">
       <div className="mt-auto bg-card rounded-t-3xl border-t-2 border-secondary max-h-[92vh] flex flex-col">
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 p-4 border-b border-border">
-          <h3 className="font-display text-2xl truncate">{done ? (done.warning ? "Заказ сохранён" : "Заказ принят") : "Оформление"}</h3>
+          <h3 className="font-display text-2xl truncate">
+            {done ? (done.warning ? "Заказ сохранён" : "Заказ принят") : "Оформление"}
+          </h3>
           <button
             onClick={onClose}
             className="w-9 h-9 rounded-lg bg-muted grid place-items-center shrink-0"
@@ -1277,7 +1413,9 @@ function CheckoutSheet({
             <h4 className="font-display text-3xl mt-3 text-glow-pink text-primary">Готово!</h4>
             <p className="mt-2 text-sm text-muted-foreground">
               Номер заказа <span className="font-mono text-foreground">#{done.id.slice(0, 8)}</span>
-              {done.warning ? ` — ${done.warning}` : ". Скоро мы напишем вам в Telegram. Если ответа не будет в течение часа, свяжитесь с нами — контакты указаны в шапке сайта."}
+              {done.warning
+                ? ` — ${done.warning}`
+                : ". Скоро мы напишем вам в Telegram. Если ответа не будет в течение часа, свяжитесь с нами — контакты указаны в шапке сайта."}
             </p>
             <button
               onClick={onClose}
@@ -1528,9 +1666,21 @@ function Footer() {
 // Новогодняя гирлянда: лампочки-кружочки под шапкой сайта
 export function EventGarland({ top = 0 }: { top?: number }) {
   const bulbs = [
-    "#ff3b3b", "#ffd60a", "#32d74b", "#0a84ff", "#ff9f0a",
-    "#ff375f", "#bf5af2", "#32d74b", "#ffd60a", "#0a84ff",
-    "#ff9f0a", "#ff3b3b", "#bf5af2", "#32d74b", "#0a84ff",
+    "#ff3b3b",
+    "#ffd60a",
+    "#32d74b",
+    "#0a84ff",
+    "#ff9f0a",
+    "#ff375f",
+    "#bf5af2",
+    "#32d74b",
+    "#ffd60a",
+    "#0a84ff",
+    "#ff9f0a",
+    "#ff3b3b",
+    "#bf5af2",
+    "#32d74b",
+    "#0a84ff",
   ];
   return (
     <div className="event-garland" style={{ top }} aria-hidden="true">

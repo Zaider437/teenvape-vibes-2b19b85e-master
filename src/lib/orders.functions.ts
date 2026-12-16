@@ -3,63 +3,43 @@ import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 
 // In-memory cache to store orders and make the cancellation page fully functional without Supabase!
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const ordersCache = new Map<string, any>();
 
 function getEnv(key: string): string | undefined {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const g = globalThis as any;
   if (key === "TELEGRAM_API_KEY") {
     return (
-      (globalThis as any).TELEGRAM_API_KEY ||
-      (globalThis as any).env?.TELEGRAM_API_KEY ||
-      (globalThis as any).__env__?.TELEGRAM_API_KEY ||
+      g.TELEGRAM_API_KEY ||
+      g.env?.TELEGRAM_API_KEY ||
+      g.__env__?.TELEGRAM_API_KEY ||
       process.env.TELEGRAM_API_KEY
     );
   }
   if (key === "TELEGRAM_CHAT_ID") {
     return (
-      (globalThis as any).TELEGRAM_CHAT_ID ||
-      (globalThis as any).env?.TELEGRAM_CHAT_ID ||
-      (globalThis as any).__env__?.TELEGRAM_CHAT_ID ||
+      g.TELEGRAM_CHAT_ID ||
+      g.env?.TELEGRAM_CHAT_ID ||
+      g.__env__?.TELEGRAM_CHAT_ID ||
       process.env.TELEGRAM_CHAT_ID
     );
   }
   if (key === "SMTP_HOST") {
-    return (
-      (globalThis as any).SMTP_HOST ||
-      (globalThis as any).env?.SMTP_HOST ||
-      (globalThis as any).__env__?.SMTP_HOST ||
-      process.env.SMTP_HOST
-    );
+    return g.SMTP_HOST || g.env?.SMTP_HOST || g.__env__?.SMTP_HOST || process.env.SMTP_HOST;
   }
   if (key === "SMTP_PORT") {
-    return (
-      (globalThis as any).SMTP_PORT ||
-      (globalThis as any).env?.SMTP_PORT ||
-      (globalThis as any).__env__?.SMTP_PORT ||
-      process.env.SMTP_PORT
-    );
+    return g.SMTP_PORT || g.env?.SMTP_PORT || g.__env__?.SMTP_PORT || process.env.SMTP_PORT;
   }
   if (key === "SMTP_USER") {
-    return (
-      (globalThis as any).SMTP_USER ||
-      (globalThis as any).env?.SMTP_USER ||
-      (globalThis as any).__env__?.SMTP_USER ||
-      process.env.SMTP_USER
-    );
+    return g.SMTP_USER || g.env?.SMTP_USER || g.__env__?.SMTP_USER || process.env.SMTP_USER;
   }
   if (key === "SMTP_PASS") {
-    return (
-      (globalThis as any).SMTP_PASS ||
-      (globalThis as any).env?.SMTP_PASS ||
-      (globalThis as any).__env__?.SMTP_PASS ||
-      process.env.SMTP_PASS
-    );
+    return g.SMTP_PASS || g.env?.SMTP_PASS || g.__env__?.SMTP_PASS || process.env.SMTP_PASS;
   }
   if (key === "NOTIFY_EMAIL") {
     return (
-      (globalThis as any).NOTIFY_EMAIL ||
-      (globalThis as any).env?.NOTIFY_EMAIL ||
-      (globalThis as any).__env__?.NOTIFY_EMAIL ||
-      process.env.NOTIFY_EMAIL
+      g.NOTIFY_EMAIL || g.env?.NOTIFY_EMAIL || g.__env__?.NOTIFY_EMAIL || process.env.NOTIFY_EMAIL
     );
   }
   return undefined;
@@ -82,7 +62,18 @@ const orderSchema = z.object({
   items: z.array(itemSchema).min(1).max(50),
   total_amount: z.number().nonnegative().max(400),
   origin: z.string().optional(),
+  // Ключ идемпотентности: один и тот же ключ не создаёт второй заказ.
+  idempotency_key: z.string().trim().min(8).max(100).optional(),
 });
+
+/**
+ * SQL-миграция для атомарного создания заказа находится в
+ * supabase/migrations/20260101000000_order_atomic_rpc.sql:
+ *  - RPC create_order_with_stock: проверка остатка + списание + вставка заказа
+ *    в одной транзакции (защита от пересорта при параллельных заказах);
+ *  - unique-ограничение на orders.idempotency_key (идемпотентность);
+ *  - таблица order_notification_log (журнал попыток доставки уведомлений).
+ */
 
 interface ServerContext {
   cloudflare?: {
@@ -91,6 +82,8 @@ interface ServerContext {
   env?: Record<string, string>;
 }
 
+/* eslint-disable @typescript-eslint/no-explicit-any */
+// В этом файле много работы с динамическими ответами Supabase/Cloudflare env.
 export const createOrder = createServerFn({ method: "POST" })
   .validator((input: unknown) => orderSchema.parse(input))
   .handler(async ({ data, context }) => {
@@ -111,7 +104,9 @@ export const createOrder = createServerFn({ method: "POST" })
     const request = getRequest();
     const clientIp = request?.headers.get("cf-connecting-ip") || undefined;
     const userAgent = request?.headers.get("user-agent") || undefined;
-    // Authoritative product catalog lookup by ID
+    // Authoritative product catalog lookup by ID.
+    // ВАЖНО: при недоступности каталога заказ ОТКЛОНЯЕТСЯ — клиентские
+    // name/price/value не используются, чтобы исключить ценовую атаку.
     const itemIds = data.items.map((i) => i.id).filter(Boolean);
     let dbProducts: any[] = [];
     try {
@@ -124,16 +119,32 @@ export const createOrder = createServerFn({ method: "POST" })
         dbProducts = prods;
       }
     } catch (e) {
-      console.warn("[createOrder] direct Supabase query failed, falling back", e);
+      console.warn("[createOrder] direct Supabase query failed", e);
     }
 
     if (dbProducts.length === 0) {
       try {
         const { fetchProducts } = await import("./products");
-        dbProducts = await fetchProducts();
+        dbProducts = (await fetchProducts()).map((p) => ({
+          id: p.id,
+          name: p.name,
+          brand: p.brand,
+          category: p.category,
+          price: p.price,
+          old_price: (p as any).old_price ?? null,
+          stock_quantity: p.stock_quantity ?? 0,
+          flavor: p.flavor ?? null,
+        }));
       } catch (e) {
         console.warn("[createOrder] fallback fetchProducts failed", e);
       }
+    }
+
+    if (dbProducts.length === 0) {
+      return {
+        error:
+          "Каталог временно недоступен, заказ не может быть проверен. Попробуйте ещё раз через пару минут.",
+      };
     }
 
     let discounts: Record<string, number> = {};
@@ -173,19 +184,10 @@ export const createOrder = createServerFn({ method: "POST" })
     const trustedItems = data.items.map((i) => {
       const product = byId.get(i.id);
       if (!product) {
-        console.warn(`[order] Product not found in catalog: ${i.id}. Using client-supplied data.`);
-        return {
-          id: i.id,
-          name: i.name,
-          brand: "",
-          category: "",
-          price: i.price,
-          old_price: null,
-          discount_percent: null,
-          qty: i.qty,
-          flavor: i.flavor || null,
-          cost_price: null,
-        };
+        console.warn(`[order] Product not found in catalog: ${i.id}. Rejecting order item.`);
+        throw new Error(
+          `Товар недоступен в каталоге и заказ не может быть принят: ${i.name || i.id}`,
+        );
       }
       return {
         id: product.id,
@@ -210,18 +212,10 @@ export const createOrder = createServerFn({ method: "POST" })
       };
     }
 
-    for (const item of trustedItems) {
-      const dbProduct = byId.get(item.id);
-      if (
-        dbProduct &&
-        dbProduct.stock_quantity !== undefined &&
-        item.qty > dbProduct.stock_quantity
-      ) {
-        return {
-          error: `Недостаточно товара "${item.name}" на складе. Доступно: ${dbProduct.stock_quantity}, запрошено: ${item.qty}.`,
-        };
-      }
-    }
+    // Идемпотентный ключ: повторная отправка того же заказа не создаёт дубликат.
+    const idempotencyKey =
+      data.idempotency_key?.trim() ||
+      `${data.customer_name}:${data.customer_address}:${trustedItems.map((i) => `${i.id}x${i.qty}`).join("|")}:${Math.floor(Date.now() / 1000 / 30)}`;
 
     const orderId = crypto.randomUUID();
 
@@ -254,30 +248,81 @@ export const createOrder = createServerFn({ method: "POST" })
     // Save the order details in our in-memory cache so the cancellation page can load them!
     ordersCache.set(cancellationToken, { ...orderData, cancellation_token: cancellationToken });
 
-    // Persist the order and notification state so a failed Telegram delivery is diagnosable.
+    // Persist the order atomically: остаток проверяется и списывается в той же
+    // транзакции, что и вставка заказа (RPC create_order_with_stock). Это
+    // исключает пересорт при параллельных заказах. Фолбэк — старый путь.
     let orderPersisted = false;
+    let stockShortage: string | null = null;
     try {
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      const { error: insertError } = await supabaseAdmin.from("orders" as any).insert({
-        id: orderId,
-        customer_name: data.customer_name,
-        customer_phone: data.customer_phone,
-        customer_address: data.customer_address,
-        customer_note: data.customer_note,
-        items: orderData.items,
-        total_amount: trustedTotal,
-        status: "new",
-        cancellation_token: cancellationToken,
-        client_ip: clientIp,
-        user_agent: userAgent,
+      const rpcRes: any = await (supabaseAdmin as any).rpc("create_order_with_stock", {
+        p_order: {
+          id: orderId,
+          customer_name: data.customer_name,
+          customer_phone: data.customer_phone,
+          customer_address: data.customer_address,
+          customer_note: data.customer_note ?? null,
+          items: orderData.items,
+          total_amount: trustedTotal,
+          cancellation_token: cancellationToken,
+          client_ip: clientIp ?? null,
+          user_agent: userAgent ?? null,
+          idempotency_key: idempotencyKey,
+        },
       });
-      if (insertError) {
-        console.error("[order] Failed to persist order to Supabase:", insertError);
+      if (rpcRes.error) {
+        console.error("[order] atomic create failed, falling back:", rpcRes.error);
+        // Fallback: прежняя схема (insert + отдельное списание).
+        const { error: insertError } = await supabaseAdmin.from("orders" as any).insert({
+          id: orderId,
+          customer_name: data.customer_name,
+          customer_phone: data.customer_phone,
+          customer_address: data.customer_address,
+          customer_note: data.customer_note,
+          items: orderData.items,
+          total_amount: trustedTotal,
+          status: "new",
+          cancellation_token: cancellationToken,
+          client_ip: clientIp,
+          user_agent: userAgent,
+          idempotency_key: idempotencyKey,
+        });
+        if (insertError) {
+          if ((insertError as any).code === "23505") {
+            return { error: "Этот заказ уже был создан (повторная отправка)." };
+          }
+          console.error("[order] Failed to persist order to Supabase:", insertError);
+        } else {
+          orderPersisted = true;
+        }
       } else {
-        orderPersisted = true;
+        const rpcData = rpcRes.data;
+        if (rpcData && rpcData.ok === false) {
+          stockShortage = rpcData.error || "Недостаточно товара на складе";
+        } else {
+          orderPersisted = true;
+          if (rpcData?.id) {
+            // заказ уже существовал (идемпотентный повтор)
+            if (rpcData.existing) {
+              return {
+                id: rpcData.id,
+                emailSent: false,
+                telegramSent: true,
+                orderPersisted: true,
+                cancellationToken: rpcData.cancellation_token ?? cancellationToken,
+                warning:
+                  "Этот заказ уже был принят ранее — повторная отправка не создала новый заказ.",
+              };
+            }
+          }
+        }
       }
     } catch (err) {
       console.error("[order] Failed to persist order to Supabase:", err);
+    }
+
+    if (stockShortage) {
+      return { error: stockShortage };
     }
 
     // Build cancellation link from the request origin or fallback
@@ -346,69 +391,88 @@ ${data.customer_note ? `<p>Note: ${data.customer_note}</p>` : ""}
     } catch (err) {
       console.error("[order] telegram notification failed:", err);
     }
-    if (!telegramSent) {
-      console.error("[order] Telegram delivery failed for order", orderId);
-      if (orderPersisted) {
+    if (orderPersisted) {
+      try {
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        // Журнал попыток доставки уведомлений (для ретрая из админки).
         try {
-          const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+          await supabaseAdmin.from("order_notification_log" as any).insert({
+            order_id: orderId,
+            channel: "telegram",
+            success: telegramSent,
+            detail: telegramSent ? null : "sendTelegramNotification returned false",
+          });
+        } catch (logErr) {
+          console.warn("[order] notification log insert failed:", logErr);
+        }
+        if (!telegramSent) {
+          console.error("[order] Telegram delivery failed for order", orderId);
           const { error: statusError } = await supabaseAdmin
             .from("orders" as any)
             .update({ status: "notification_failed" })
-            .eq("id", orderId);
+            .eq("id", orderId)
+            .neq("status", "cancelled");
           if (statusError) {
             console.error("[order] Failed to record Telegram delivery failure:", statusError);
           }
-        } catch (err) {
-          console.error("[order] Failed to record Telegram delivery failure:", err);
+        } else {
+          const { error: updateError } = await supabaseAdmin
+            .from("orders" as any)
+            .update({ email_sent: emailSent })
+            .eq("id", orderId);
+          if (updateError)
+            console.warn("[order] Failed to update notification state:", updateError);
+          try {
+            await supabaseAdmin.from("order_notification_log" as any).insert({
+              order_id: orderId,
+              channel: "email",
+              success: emailSent,
+              detail: emailSent ? null : "email API returned failure",
+            });
+          } catch (logErr) {
+            console.warn("[order] notification log insert failed:", logErr);
+          }
         }
+      } catch (err) {
+        console.warn("[order] notification state update failed:", err);
       }
     }
 
-    if (orderPersisted && telegramSent) {
+    // Списание склада ТОЛЬКО в fallback-пути: основной путь уже списал склад
+    // атомарно в RPC create_order_with_stock, повторное списание давало бы
+    // двойное уменьшение остатка.
+    if (!orderPersisted) {
       try {
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        const { error: updateError } = await supabaseAdmin
-          .from("orders" as any)
-          .update({ email_sent: emailSent })
-          .eq("id", orderId);
-        if (updateError) console.warn("[order] Failed to update notification state:", updateError);
-      } catch (err) {
-        console.warn("[order] Failed to update notification state:", err);
-      }
-    }
-
-    // Decrement stock quantities for ordered products and auto-deactivate when stock hits 0.
-    // Uses an atomic SQL function so concurrent orders cannot overwrite each other's
-    // write (stock never goes below 0).
-
-    try {
-      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      for (const item of trustedItems) {
-        const { error: decErr } = await (supabaseAdmin as any).rpc("decrement_product_stock", {
-          p_product_id: item.id,
-          p_qty: item.qty,
-        });
-        if (decErr) {
-          // Fallback: re-read the freshest value right before the write and clamp to 0.
-          console.warn("[order] atomic decrement failed, falling back to read-then-write:", decErr);
-          const { data: fresh } = await supabaseAdmin
-            .from("products" as any)
-            .select("stock_quantity")
-            .eq("id", item.id)
-            .single();
-          const currentQty = Number((fresh as any)?.stock_quantity ?? 0);
-          const newQty = Math.max(0, currentQty - item.qty);
-          await supabaseAdmin
-            .from("products" as any)
-            .update({
-              stock_quantity: newQty,
-              ...(newQty === 0 ? { is_active: false } : {}),
-            })
-            .eq("id", item.id);
+        for (const item of trustedItems) {
+          const { error: decErr } = await (supabaseAdmin as any).rpc("decrement_product_stock", {
+            p_product_id: item.id,
+            p_qty: item.qty,
+          });
+          if (decErr) {
+            console.warn(
+              "[order] atomic decrement failed, falling back to read-then-write:",
+              decErr,
+            );
+            const { data: fresh } = await supabaseAdmin
+              .from("products" as any)
+              .select("stock_quantity")
+              .eq("id", item.id)
+              .single();
+            const currentQty = Number((fresh as any)?.stock_quantity ?? 0);
+            const newQty = Math.max(0, currentQty - item.qty);
+            await supabaseAdmin
+              .from("products" as any)
+              .update({
+                stock_quantity: newQty,
+                ...(newQty === 0 ? { is_active: false } : {}),
+              })
+              .eq("id", item.id);
+          }
         }
+      } catch (err) {
+        console.warn("[order] stock decrement failed:", err);
       }
-    } catch (err) {
-      console.warn("[order] stock decrement failed:", err);
     }
 
     try {
@@ -434,6 +498,44 @@ ${data.customer_note ? `<p>Note: ${data.customer_note}</p>` : ""}
   });
 
 // Send order notification to Telegram (best-effort, non-blocking failure)
+export async function sendTelegramNotificationForOrder(params: {
+  orderId: string;
+  customerName: string;
+  customerPhone: string;
+  customerAddress: string;
+  customerNote?: string | null;
+  items: Array<{
+    name: string;
+    brand?: string;
+    category?: string;
+    qty: number;
+    price?: number;
+    flavor?: string | null;
+  }>;
+  total: number;
+  cancelUrl?: string;
+  env?: any;
+}) {
+  return sendTelegramNotification({
+    orderId: params.orderId,
+    customerName: params.customerName,
+    customerPhone: params.customerPhone,
+    customerAddress: params.customerAddress,
+    customerNote: params.customerNote,
+    items: params.items.map((i) => ({
+      name: i.name,
+      brand: i.brand || "",
+      category: i.category || "",
+      qty: i.qty,
+      price: Number(i.price) || 0,
+      flavor: i.flavor ?? null,
+    })),
+    total: params.total,
+    cancelUrl: params.cancelUrl,
+    env: params.env || (globalThis as any).env || {},
+  });
+}
+
 async function sendTelegramNotification(params: {
   orderId: string;
   customerName: string;

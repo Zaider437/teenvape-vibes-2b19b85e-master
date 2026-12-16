@@ -54,6 +54,7 @@ function AdminNews() {
   const [draft, setDraft] = useState<Draft | null>(null);
   const [uploading, setUploading] = useState(false);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [imageFile, setImageFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   async function reload() {
@@ -76,6 +77,7 @@ function AdminNews() {
   function startCreate() {
     setDraft({ ...EMPTY_DRAFT, sort_order: String(items.length) });
     setImagePreview(null);
+    setImageFile(null);
     if (fileInputRef.current) fileInputRef.current.value = "";
   }
 
@@ -89,21 +91,28 @@ function AdminNews() {
       is_active: item.is_active,
     });
     setImagePreview(item.image_url);
+    setImageFile(null);
     if (fileInputRef.current) fileInputRef.current.value = "";
   }
 
   function cancelEdit() {
     setDraft(null);
     setImagePreview(null);
+    setImageFile(null);
     if (fileInputRef.current) fileInputRef.current.value = "";
   }
 
   async function handleImageChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0] || null;
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => setImagePreview(reader.result as string);
-    reader.readAsDataURL(file);
+    if (!file) {
+      setImageFile(null);
+      setImagePreview(null);
+      return;
+    }
+    // Прямой upload: держим File и локальный превью-URL, не гоняем data URL
+    // через память при сохранении.
+    setImageFile(file);
+    setImagePreview(URL.createObjectURL(file));
   }
 
   async function handleSave() {
@@ -117,13 +126,15 @@ function AdminNews() {
     try {
       let imageUrl = draft.image_url || null;
 
-      if (imagePreview && imagePreview.startsWith("data:")) {
+      if (imageFile) {
         setUploading(true);
         try {
-          const file = dataURLtoFile(imagePreview, "news-image.png");
           const formData = new FormData();
-          formData.append("file", file);
-           const result = await uploadFn({ data: formData } as any);
+          formData.append("file", imageFile);
+          const result = await uploadFn({
+            data: formData,
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          } as any);
           imageUrl = (result as { path?: string }).path || imageUrl;
         } catch (uploadErr) {
           toast.error((uploadErr as Error)?.message ?? "Ошибка загрузки изображения");
@@ -148,6 +159,7 @@ function AdminNews() {
       toast.success(draft.id ? "Новость обновлена" : "Новость добавлена");
       setDraft(null);
       setImagePreview(null);
+      setImageFile(null);
       if (fileInputRef.current) fileInputRef.current.value = "";
       await reload();
     } catch (e) {
@@ -261,7 +273,13 @@ function AdminNews() {
               </div>
               <div className="w-14 h-14 rounded-lg bg-muted grid place-items-center text-xl shrink-0 overflow-hidden border border-border">
                 {item.image_url ? (
-                  <img loading="lazy" decoding="async" src={item.image_url} alt="" className="w-full h-full object-contain" />
+                  <img
+                    loading="lazy"
+                    decoding="async"
+                    src={item.image_url}
+                    alt=""
+                    className="w-full h-full object-contain"
+                  />
                 ) : (
                   <ImageIcon className="w-6 h-6 text-muted-foreground" />
                 )}
@@ -347,25 +365,27 @@ function AdminNews() {
               />
             </div>
 
-              <div>
-                <label
-                  htmlFor="news-image"
-                  className="text-xs font-bold uppercase tracking-widest text-muted-foreground"
-                >
-                  Фото новости
-                </label>
-                <input
-                  ref={fileInputRef}
-                  id="news-image"
-                  name="news-image"
-                  type="file"
-                  accept="image/*"
-                  onChange={handleImageChange}
-                  className="mt-1.5 text-xs text-foreground"
-                />
+            <div>
+              <label
+                htmlFor="news-image"
+                className="text-xs font-bold uppercase tracking-widest text-muted-foreground"
+              >
+                Фото новости
+              </label>
+              <input
+                ref={fileInputRef}
+                id="news-image"
+                name="news-image"
+                type="file"
+                accept="image/*"
+                onChange={handleImageChange}
+                className="mt-1.5 text-xs text-foreground"
+              />
               {imagePreview && (
                 <div className="mt-2 relative inline-block">
-                  <img loading="lazy" decoding="async"
+                  <img
+                    loading="lazy"
+                    decoding="async"
                     src={imagePreview}
                     alt="Preview"
                     className="h-32 object-contain rounded-lg border border-border"
@@ -374,6 +394,7 @@ function AdminNews() {
                     type="button"
                     onClick={() => {
                       setImagePreview(null);
+                      setImageFile(null);
                       setDraft({ ...draft, image_url: "" });
                       if (fileInputRef.current) fileInputRef.current.value = "";
                     }}
@@ -431,16 +452,4 @@ function AdminNews() {
       )}
     </div>
   );
-}
-
-function dataURLtoFile(dataurl: string, filename: string): File {
-  const arr = dataurl.split(",");
-  const mime = arr[0].match(/:(.*?);/)?.[1] || "image/png";
-  const bstr = atob(arr[1]);
-  let n = bstr.length;
-  const u8arr = new Uint8Array(n);
-  while (n--) {
-    u8arr[n] = bstr.charCodeAt(n);
-  }
-  return new File([u8arr], filename, { type: mime });
 }

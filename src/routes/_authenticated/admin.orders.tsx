@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast, Toaster } from "sonner";
 import {
   History,
@@ -10,7 +10,11 @@ import {
   Link as LinkIcon,
   X as XIcon,
 } from "lucide-react";
-import { adminListOrders, adminCancelOrderById } from "@/lib/admin.functions";
+import {
+  adminListOrders,
+  adminCancelOrderById,
+  adminRetryOrderNotification,
+} from "@/lib/admin.functions";
 
 type OrderRow = {
   id: string;
@@ -34,6 +38,12 @@ type OrderRow = {
   user_agent: string | null;
   email_sent: boolean;
   telegram_failed: boolean;
+  notification_log?: Array<{
+    channel: string;
+    success: boolean;
+    detail: string | null;
+    created_at: string;
+  }>;
 };
 
 function formatDate(iso: string) {
@@ -59,6 +69,11 @@ function OrdersPage() {
   const [rows, setRows] = useState<OrderRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [onlyFailed, setOnlyFailed] = useState(false);
+  const [cancellingId, setCancellingId] = useState<string | null>(null);
+  const cancellingRef = useRef<string | null>(null);
+  const [retryingId, setRetryingId] = useState<string | null>(null);
+  const retryingRef = useRef<string | null>(null);
+  const retry = useServerFn(adminRetryOrderNotification);
 
   async function reload() {
     setLoading(true);
@@ -95,7 +110,13 @@ function OrdersPage() {
 
   async function handleCancel(order: OrderRow) {
     if (order.status === "cancelled") return;
+    if (cancellingRef.current) return;
+
     if (!confirm(`Отменить заказ №${order.id.slice(0, 8)} и вернуть товары на склад?`)) return;
+
+    cancellingRef.current = order.id;
+    setCancellingId(order.id);
+
     try {
       const res = await doCancel({ data: { id: order.id } });
       toast.success(
@@ -106,6 +127,29 @@ function OrdersPage() {
       await reload();
     } catch (e) {
       toast.error((e as Error)?.message ?? "Не удалось отменить заказ");
+    } finally {
+      cancellingRef.current = null;
+      setCancellingId(null);
+    }
+  }
+
+  async function handleRetry(order: OrderRow, channel: "telegram" | "email") {
+    if (retryingRef.current) return;
+    retryingRef.current = order.id;
+    setRetryingId(order.id);
+    try {
+      await retry({ data: { id: order.id, channel } });
+      toast.success(
+        channel === "telegram"
+          ? "Уведомление в Telegram отправлено повторно"
+          : "Email отправлен повторно",
+      );
+      await reload();
+    } catch (e) {
+      toast.error((e as Error)?.message ?? "Не удалось повторно отправить");
+    } finally {
+      retryingRef.current = null;
+      setRetryingId(null);
     }
   }
 
@@ -119,6 +163,7 @@ function OrdersPage() {
         <div className="flex items-center gap-2">
           <Link
             to="/"
+            search={{ category: "all", brand: "all", flavor: "all", q: "", sort: "default" }}
             className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-primary hover:text-primary/80 transition-colors"
           >
             <Package className="w-4 h-4" /> ← В каталог
@@ -231,12 +276,36 @@ function OrdersPage() {
                   {order.status !== "cancelled" && (
                     <button
                       onClick={() => handleCancel(order)}
-                      disabled={false}
+                      disabled={cancellingId === order.id}
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-500/10 text-red-500 font-bold text-xs border border-red-500/40 hover:bg-red-500/20 transition-colors"
                     >
-                      <RotateCcw className="w-3 h-3" /> Вернуть товары и отменить
+                      {cancellingId === order.id ? (
+                        <>Отменяем...</>
+                      ) : (
+                        <>
+                          <RotateCcw className="w-3 h-3" /> Вернуть товары и отменить
+                        </>
+                      )}
                     </button>
                   )}
+                  {(order.telegram_failed || order.status === "notification_failed") && (
+                    <button
+                      onClick={() => handleRetry(order, "telegram")}
+                      disabled={retryingId === order.id}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-orange-500/10 text-orange-500 font-bold text-xs border border-orange-500/40 hover:bg-orange-500/20 transition-colors disabled:opacity-50"
+                    >
+                      {retryingId === order.id ? "Отправляем…" : "Повторить Telegram"}
+                    </button>
+                  )}
+                  <button
+                    onClick={() => handleRetry(order, "email")}
+                    disabled={retryingId === order.id}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-500/10 text-blue-500 font-bold text-xs border border-blue-500/40 hover:bg-blue-500/20 transition-colors disabled:opacity-50"
+                  >
+                    {retryingId === order.id && retryingRef.current === order.id
+                      ? "Отправляем…"
+                      : "Повторить email"}
+                  </button>
                   {order.status === "cancelled" && (
                     <span className="text-[10px] text-muted-foreground">Отменён</span>
                   )}

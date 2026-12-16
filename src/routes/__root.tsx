@@ -17,16 +17,17 @@ function NotFoundComponent() {
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
+        <h2 className="mt-4 text-xl font-semibold text-foreground">Страница не найдена</h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
+          Такой страницы не существует или она была перемещена.
         </p>
         <div className="mt-6">
           <Link
             to="/"
+            search={{ category: "all", brand: "all", flavor: "all", q: "", sort: "default" }}
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            Go home
+            На главную
           </Link>
         </div>
       </div>
@@ -45,10 +46,10 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          This page didn't load
+          Страница не загрузилась
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or head back home.
+          Что-то пошло не так. Попробуйте обновить страницу или вернуться на главную.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
@@ -58,13 +59,13 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
             }}
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            Try again
+            Попробовать снова
           </button>
           <a
             href="/"
             className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
           >
-            Go home
+            На главную
           </a>
         </div>
       </div>
@@ -83,7 +84,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content:
           "Vape магазин. Снюс, расходники, электронки и жидкости. Заказ доступен через сайт.",
       },
-      { name: "author", content: "Lovable" },
+      { name: "author", content: "LoveVape" },
       { property: "og:title", content: "LoveVape — вейпы, поды и жидкости" },
       {
         property: "og:description",
@@ -91,8 +92,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "Vape магазин. Снюс, расходники, электронки и жидкости. Заказ доступен через сайт.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:site_name", content: "LoveVape" },
+      { property: "og:url", content: "https://vape-vibe.lovable.app/" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
+      { name: "twitter:site", content: "@LoveVape" },
       { name: "twitter:title", content: "LoveVape — вейпы, поды и жидкости" },
       {
         name: "twitter:description",
@@ -102,12 +105,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         property: "og:image",
         content:
-          "https://storage.googleapis.com/gpt-engineer-file-uploads/aOj6VswugZPjGFF0ixDCmkXwoQ93/social-images/social-1783014430667-5345921827873692882.webp",
+          "https://vape-vibe.lovable.app/assets/images/01a14a5f-7a7f-7843-9509-464d90a7f0ca.png",
       },
       {
         name: "twitter:image",
         content:
-          "https://storage.googleapis.com/gpt-engineer-file-uploads/aOj6VswugZPjGFF0ixDCmkXwoQ93/social-images/social-1783014430667-5345921827873692882.webp",
+          "https://vape-vibe.lovable.app/assets/images/01a14a5f-7a7f-7843-9509-464d90a7f0ca.png",
       },
     ],
     links: [

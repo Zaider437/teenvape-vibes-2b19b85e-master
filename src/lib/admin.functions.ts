@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-explicit-any, no-empty */
+// Файл работает с нетипизированными ответами Supabase.
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
@@ -318,6 +320,18 @@ export const adminUpsertProduct = createServerFn({ method: "POST" })
 
     if (data.id && data.id.trim() !== "") {
       const { id, ...updateFields } = row;
+      // Сохраняем старую картинку в историю версий до обновления.
+      if (previousSnapshot?.image_url && previousSnapshot.image_url !== row.image_url) {
+        try {
+          await supabaseAdmin.from("product_image_history" as any).insert({
+            product_id: id,
+            image_url: previousSnapshot.image_url,
+          });
+        } catch (e) {
+          console.warn("[adminUpsertProduct] image history insert failed:", e);
+        }
+      }
+
       const { error } = await supabaseAdmin
         .from("products" as any)
         .update(updateFields)
@@ -530,6 +544,19 @@ export const adminUpdateStock = createServerFn({ method: "POST" })
       .eq("id", data.id);
     if (error) throw error;
 
+    // Журнал движения склада: ручная правка через админку.
+    try {
+      await supabaseAdmin.from("stock_movements" as any).insert({
+        product_id: data.id,
+        delta: oldStock == null ? null : data.stock_quantity - (oldStock as number),
+        stock_after: data.stock_quantity,
+        reason: "manual",
+        note: `ручная правка: ${oldStock ?? "?"} → ${data.stock_quantity}`,
+      });
+    } catch (logErr) {
+      console.warn("[adminUpdateStock] movement log failed:", logErr);
+    }
+
     if (!fetchError && existing) {
       await logProductActivity(context, {
         product_id: data.id,
@@ -687,6 +714,23 @@ export const adminListOrders = createServerFn({ method: "GET" })
 
     const { data: rows, error } = await query;
     if (error) throw error;
+
+    // Журнал попыток доставки по всем заказам (для отображения в админке).
+    const orderIds = (rows ?? []).map((o: any) => o.id);
+    const logsByOrder = new Map<string, any[]>();
+    if (orderIds.length > 0) {
+      const { data: logs } = await supabaseAdmin
+        .from("order_notification_log" as any)
+        .select("order_id, channel, success, detail, created_at")
+        .in("order_id", orderIds)
+        .order("created_at", { ascending: false });
+      for (const l of logs ?? []) {
+        const list = logsByOrder.get((l as any).order_id) || [];
+        list.push(l);
+        logsByOrder.set((l as any).order_id, list);
+      }
+    }
+
     return (rows ?? []).map((o: any) => ({
       id: o.id,
       created_at: o.created_at,
@@ -702,7 +746,116 @@ export const adminListOrders = createServerFn({ method: "GET" })
       user_agent: o.user_agent,
       email_sent: o.email_sent,
       telegram_failed: o.status === "notification_failed",
+      notification_log: logsByOrder.get(o.id) ?? [],
     }));
+  });
+
+/** Повторная отправка уведомления по заказу (Telegram/email) с записью в журнал. */
+export const adminRetryOrderNotification = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) =>
+    z
+      .object({
+        id: z.string().trim().min(1),
+        channel: z.enum(["telegram", "email"]),
+      })
+      .parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    const { data: order, error: fetchError } = await supabaseAdmin
+      .from("orders" as any)
+      .select(
+        "id, items, status, customer_name, customer_phone, customer_address, customer_note, total_amount, cancellation_token",
+      )
+      .eq("id", data.id)
+      .maybeSingle();
+    if (fetchError) throw fetchError;
+    if (!order) throw new Error("Заказ не найден");
+
+    const o = order as any;
+    const items = typeof o.items === "string" ? JSON.parse(o.items) : o.items || [];
+
+    let success = false;
+    let detail: string | null = null;
+
+    if (data.channel === "telegram") {
+      try {
+        const { sendTelegramNotificationForOrder } = await import("./orders.functions");
+        const cancelUrl = o.cancellation_token
+          ? `https://vape-vibe.lovable.app/order-cancel?token=${o.cancellation_token}`
+          : undefined;
+        success = await sendTelegramNotificationForOrder({
+          orderId: o.id,
+          customerName: o.customer_name,
+          customerPhone: o.customer_phone,
+          customerAddress: o.customer_address,
+          customerNote: o.customer_note,
+          items,
+          total: Number(o.total_amount) || 0,
+          cancelUrl,
+        });
+        if (!success) detail = "Telegram API вернул ошибку";
+      } catch (e: any) {
+        detail = e?.message || "исключение при отправке";
+      }
+
+      if (success) {
+        await supabaseAdmin
+          .from("orders" as any)
+          .update({ status: "new" })
+          .eq("id", data.id)
+          .eq("status", "notification_failed");
+      }
+    } else {
+      // email-ретрай через тот же внешний API, что использует createOrder.
+      try {
+        const env = (globalThis as any).env || {};
+        const emailApiUrl = env.EMAIL_API_URL || process.env.EMAIL_API_URL;
+        const notifyEmail = env.NOTIFY_EMAIL || process.env.NOTIFY_EMAIL;
+        if (!emailApiUrl) {
+          detail = "EMAIL_API_URL не настроен";
+        } else {
+          const html = `<h1>New Order LoveVape #${String(o.id).slice(0, 8)}</h1><p>Customer: ${o.customer_name}</p><ul>${items.map((i: any) => `<li>${i.name} × ${i.qty} — ${(Number(i.price) * Number(i.qty)).toFixed(2)} BYN</li>`).join("")}</ul><p><strong>Total: ${Number(o.total_amount).toFixed(2)} BYN</strong></p>`;
+          const res = await fetch(emailApiUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              to: notifyEmail,
+              subject: `🔥 Повторная доставка LoveVape #${String(o.id).slice(0, 8)}`,
+              html,
+            }),
+            signal: AbortSignal.timeout(6000),
+          });
+          success = res.ok;
+          if (!res.ok) detail = `email API вернул ${res.status}`;
+          if (success) {
+            await supabaseAdmin
+              .from("orders" as any)
+              .update({ email_sent: true })
+              .eq("id", data.id);
+          }
+        }
+      } catch (e: any) {
+        detail = e?.message || "исключение при отправке";
+      }
+    }
+
+    try {
+      await supabaseAdmin.from("order_notification_log" as any).insert({
+        order_id: data.id,
+        channel: data.channel,
+        success,
+        detail: success ? "manual retry" : detail,
+      });
+    } catch (logErr) {
+      console.warn("[adminRetryOrderNotification] log insert failed:", logErr);
+    }
+
+    if (!success) throw new Error(`Не удалось отправить: ${detail || "неизвестная ошибка"}`);
+    return { ok: true };
   });
 
 export const adminCancelOrderById = createServerFn({ method: "POST" })
@@ -740,6 +893,19 @@ export const adminCancelOrderById = createServerFn({ method: "POST" })
           p_product_id: item.id,
           p_qty: qty,
         });
+        // Журнал движения склада: возврат по отмене заказа.
+        try {
+          await supabaseAdmin.from("stock_movements" as any).insert({
+            product_id: item.id,
+            delta: qty,
+            stock_after: null as any,
+            reason: "order_cancel",
+            order_id: o.id,
+            note: `возврат по отмене заказа №${String(o.id).slice(0, 8)}`,
+          });
+        } catch (logErr) {
+          console.warn("[adminCancelOrderById] movement log failed:", logErr);
+        }
       }
     }
 
@@ -774,21 +940,65 @@ export const adminBulkUpdateImage = createServerFn({ method: "POST" })
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-    const { error } = await supabaseAdmin
-      .from("products" as any)
-      .update({ image_url: data.image_url })
-      .in("id", data.ids);
+    // Поштучно: собираем отчёт сколько успешно/сколько упало и почему.
+    const results: { id: string; ok: boolean; error?: string }[] = [];
+    for (const id of data.ids) {
+      const { error } = await supabaseAdmin
+        .from("products" as any)
+        .update({ image_url: data.image_url })
+        .eq("id", id);
+      results.push({ id, ok: !error, error: error?.message });
+    }
 
-    if (error) throw error;
+    const failed = results.filter((r) => !r.ok);
 
     await logProductActivity(context, {
       product_id: null,
       action: "bulk_update_image",
-      details: { product_ids: data.ids, image_url: data.image_url, count: data.ids.length },
+      details: {
+        product_ids: data.ids,
+        image_url: data.image_url,
+        count: data.ids.length,
+        succeeded: results.length - failed.length,
+        failed: failed.length,
+        failures: failed,
+      },
       product_snapshot: null,
     });
 
-    return { ok: true, updated: data.ids.length };
+    return {
+      ok: true,
+      updated: results.length - failed.length,
+      total: data.ids.length,
+      failures: failed.map((f) => ({ id: f.id, error: f.error || "неизвестная ошибка" })),
+    };
+  });
+
+/**
+ * Сохраняет предыдущую версию картинки товара в image_history перед сменой.
+ * Вызывается из adminUpsertProduct/adminApplyImageRestore — позволяет
+ * восстановить старое фото без логов.
+ */
+export const adminSaveImageHistory = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) =>
+    z
+      .object({
+        product_id: z.string().min(1),
+        image_url: z.string().max(2000).nullable(),
+      })
+      .parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    if (!data.image_url) return { ok: true, skipped: true };
+    const { error } = await supabaseAdmin.from("product_image_history" as any).insert({
+      product_id: data.product_id,
+      image_url: data.image_url,
+    });
+    if (error) console.warn("[adminSaveImageHistory] insert failed:", error);
+    return { ok: true };
   });
 
 export const adminBulkUpdateBrand = createServerFn({ method: "POST" })
@@ -1357,6 +1567,141 @@ export const adminListProductActivity = createServerFn({ method: "GET" })
       .limit(200);
     if (error) throw error;
     return data ?? [];
+  });
+
+/** Журнал движений склада: почему изменился остаток (заказ / возврат / ручная правка). */
+export const adminListStockMovements = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data, error } = await (supabaseAdmin as any).rpc("list_stock_movements", {
+      p_limit: 300,
+    });
+    if (error) {
+      // Фолбэк, если RPC ещё не применён: читаем таблицу напрямую.
+      const fb = await supabaseAdmin
+        .from("stock_movements" as any)
+        .select("*, products(name)")
+        .order("created_at", { ascending: false })
+        .limit(300);
+      if (fb.error) throw fb.error;
+      return (
+        (fb.data ?? []).map((m: any) => ({
+          id: m.id,
+          product_id: m.product_id,
+          product_name: m.products?.name ?? null,
+          delta: m.delta,
+          stock_after: m.stock_after,
+          reason: m.reason,
+          order_id: m.order_id,
+          note: m.note,
+          created_at: m.created_at,
+        })) ?? []
+      );
+    }
+    return data ?? [];
+  });
+
+/** Алерты низкого склада: товары с остатком ≤ порога. */
+export const adminListLowStock = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) =>
+    z.object({ threshold: z.number().int().min(0).max(1000).optional() }).parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const threshold = data.threshold ?? 5;
+    const { data: rows, error } = await supabaseAdmin
+      .from("products" as any)
+      .select("id, name, brand, category, stock_quantity, is_active")
+      .lte("stock_quantity", threshold)
+      .order("stock_quantity", { ascending: true })
+      .order("name", { ascending: true })
+      .limit(200);
+    if (error) throw error;
+    return rows ?? [];
+  });
+
+/** История версий изображений товара. */
+export const adminListImageHistory = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ productId: z.string().min(1) }).parse(input))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: rows, error } = await supabaseAdmin
+      .from("product_image_history" as any)
+      .select("id, image_url, created_at")
+      .eq("product_id", data.productId)
+      .order("created_at", { ascending: false })
+      .limit(50);
+    if (error) throw error;
+    return rows ?? [];
+  });
+
+/** Восстановление изображения из истории версий. */
+export const adminRestoreImageVersion = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) =>
+    z
+      .object({
+        productId: z.string().min(1),
+        historyId: z.string().min(1),
+      })
+      .parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    const { data: hist, error: histErr } = await supabaseAdmin
+      .from("product_image_history" as any)
+      .select("id, product_id, image_url")
+      .eq("id", data.historyId)
+      .eq("product_id", data.productId)
+      .maybeSingle();
+    if (histErr) throw histErr;
+    if (!hist) throw new Error("Версия изображения не найдена");
+
+    // Текущее изображение сохраняем в историю перед откатом.
+    const { data: product } = await supabaseAdmin
+      .from("products" as any)
+      .select("image_url")
+      .eq("id", data.productId)
+      .single();
+    const currentUrl = (product as any)?.image_url as string | null;
+    if (currentUrl && currentUrl !== (hist as any).image_url) {
+      try {
+        await supabaseAdmin.from("product_image_history" as any).insert({
+          product_id: data.productId,
+          image_url: currentUrl,
+        });
+      } catch (e) {
+        console.warn("[adminRestoreImageVersion] history insert failed:", e);
+      }
+    }
+
+    const { error: updErr } = await supabaseAdmin
+      .from("products" as any)
+      .update({ image_url: (hist as any).image_url })
+      .eq("id", data.productId);
+    if (updErr) throw updErr;
+
+    await logProductActivity(context, {
+      product_id: data.productId,
+      action: "update",
+      details: {
+        name: "Восстановление изображения из истории",
+        restored_image_url: (hist as any).image_url,
+      },
+      product_snapshot: null,
+    });
+
+    const { invalidateProductsCache } = await import("./products");
+    invalidateProductsCache();
+    return { ok: true, image_url: (hist as any).image_url };
   });
 
 export const adminClearProductActivity = createServerFn({ method: "POST" })

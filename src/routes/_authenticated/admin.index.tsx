@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useMemo, useState } from "react";
@@ -54,6 +55,9 @@ import {
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
+import { DraftEditor } from "./admin/DraftEditor";
+import { CustomSubcategoryInput } from "./admin/CustomSubcategoryInput";
+import { backupDraft } from "./admin/useDraftBackup";
 
 type ProductRow = {
   id: string;
@@ -262,7 +266,7 @@ function ProductsAdmin() {
     if (!silent) setLoading(true);
     try {
       const [data, savedOrder] = await Promise.all([
-        (list()) as unknown as ProductRow[],
+        list() as unknown as ProductRow[],
         getCatOrder().catch(() => DEFAULT_CATEGORY_ORDER),
       ]);
       setRows(data);
@@ -371,7 +375,7 @@ function ProductsAdmin() {
 
   function edit(row: ProductRow) {
     setShowCustomCategoryInput(false);
-    setDraft({
+    const d: Draft = {
       id: row.id,
       slug: row.slug,
       name: row.name,
@@ -389,16 +393,15 @@ function ProductsAdmin() {
       is_active: row.is_active,
       sort_order: String(row.sort_order),
       stock_quantity: String(row.stock_quantity ?? 0),
-
       subcategory: row.subcategory ?? "",
-    });
+    };
+    setDraft(d);
   }
 
   async function save() {
     if (!draft) return;
     const isEdit = !!draft.id;
-    const discountValue =
-      draft.discount_price.trim() === "" ? null : Number(draft.discount_price);
+    const discountValue = draft.discount_price.trim() === "" ? null : Number(draft.discount_price);
     const priceValue = Number(draft.price) || 0;
 
     if (discountValue !== null) {
@@ -450,6 +453,7 @@ function ProductsAdmin() {
     setFlavor("all");
 
     setDraft(null);
+    clearDraftBackup();
 
     try {
       await upsert({
@@ -483,6 +487,63 @@ function ProductsAdmin() {
       toast.error(e?.message ?? "Не удалось сохранить");
       await reload();
     }
+  }
+
+  const DRAFT_BACKUP_KEY = "lv_admin_product_draft";
+
+  function clearDraftBackup() {
+    try {
+      localStorage.removeItem(DRAFT_BACKUP_KEY);
+    } catch {
+      // ignore
+    }
+  }
+
+  function backupDraft(d: Draft | null) {
+    try {
+      if (!d) {
+        localStorage.removeItem(DRAFT_BACKUP_KEY);
+      } else {
+        localStorage.setItem(DRAFT_BACKUP_KEY, JSON.stringify(d));
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  function readDraftBackup(): Draft | null {
+    try {
+      const raw = localStorage.getItem(DRAFT_BACKUP_KEY);
+      return raw ? (JSON.parse(raw) as Draft) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  // Восстановление черновика после перезагрузки страницы.
+  useEffect(() => {
+    const saved = readDraftBackup();
+    if (saved) {
+      setDraft(saved);
+      toast.info("Восстановлен несохранённый черновик товара");
+    }
+  }, []);
+
+  function requestCloseDraft() {
+    if (!draft) return;
+    const hasInput =
+      draft.name.trim() !== "" ||
+      draft.brand.trim() !== "" ||
+      draft.description.trim() !== "" ||
+      draft.image_url !== "";
+    if (
+      hasInput &&
+      !confirm("Закрыть без сохранения? Изменения будут потеряны (черновик сохранён локально).")
+    ) {
+      return;
+    }
+    setDraft(null);
+    clearDraftBackup();
   }
 
   async function del(row: ProductRow) {
@@ -634,8 +695,16 @@ function ProductsAdmin() {
       formData.append("file", file);
       const result = await adminUploadProductImage({ data: formData as any });
       const ids = Array.from(selectedIds);
-      await adminBulkUpdateImage({ data: { ids, image_url: result.path } });
-      toast.success(`Изображение обновлено для ${ids.length} товаров`);
+      const res = await adminBulkUpdateImage({ data: { ids, image_url: result.path } });
+      const failed = res.failures ?? [];
+      if (failed.length === 0) {
+        toast.success(`Изображение обновлено для ${res.updated} из ${res.total} товаров`);
+      } else {
+        toast.warning(
+          `Обновлено ${res.updated} из ${res.total}. Ошибки: ` +
+            failed.map((f) => `${f.id.slice(0, 8)} — ${f.error}`).join("; "),
+        );
+      }
       setShowBulkImageDialog(false);
       setBulkImageFile(null);
       setBulkImagePreview(null);
@@ -946,8 +1015,8 @@ function ProductsAdmin() {
       {loading ? (
         <p className="text-sm text-muted-foreground">Загрузка…</p>
       ) : (
-         <div className="grid gap-2">
-           {paginated.map((row) => (
+        <div className="grid gap-2">
+          {paginated.map((row) => (
             <div
               key={row.id}
               className={`bg-card border rounded-xl p-3 flex items-center gap-3 ${row.is_active ? "border-border" : "border-red-500/50 bg-red-500/5"}`}
@@ -959,7 +1028,9 @@ function ProductsAdmin() {
               />
               <div className="w-12 h-12 rounded-lg bg-muted grid place-items-center text-2xl shrink-0 overflow-hidden">
                 {row.image_url ? (
-                  <img loading="lazy" decoding="async"
+                  <img
+                    loading="lazy"
+                    decoding="async"
                     src={row.display_image_url || formatImageUrl(row.image_url) || ""}
                     alt=""
                     className="w-full h-full object-contain"
@@ -1096,13 +1167,14 @@ function ProductsAdmin() {
         </div>
       )}
 
-
-
       {draft && (
         <DraftEditor
           draft={draft}
-          onChange={setDraft}
-          onCancel={() => setDraft(null)}
+          onChange={(d) => {
+            setDraft(d);
+            backupDraft(d);
+          }}
+          onCancel={requestCloseDraft}
           onSave={save}
           rows={rows}
         />
@@ -1262,7 +1334,9 @@ function ProductsAdmin() {
                 className="text-xs text-foreground"
               />
               {bulkImagePreview && (
-                <img loading="lazy" decoding="async"
+                <img
+                  loading="lazy"
+                  decoding="async"
                   src={bulkImagePreview}
                   alt="Preview"
                   className="w-full h-32 object-contain rounded-lg border border-border"
@@ -1396,9 +1470,10 @@ function ProductsAdmin() {
             </DialogTitle>
           </DialogHeader>
           <p className="text-xs text-muted-foreground">
-            История действий: ссылок всего {restoreResult?.historyUrls ?? 0}, живых {restoreResult?.aliveHistoryUrls ?? 0},
-            мёртвых {restoreResult?.deadHistoryUrls ?? 0}. Для каждого товара ниже выберите живую ссылку
-            (если восстановить по истории невозможно, загрузите новое фото через карточку товара).
+            История действий: ссылок всего {restoreResult?.historyUrls ?? 0}, живых{" "}
+            {restoreResult?.aliveHistoryUrls ?? 0}, мёртвых {restoreResult?.deadHistoryUrls ?? 0}.
+            Для каждого товара ниже выберите живую ссылку (если восстановить по истории невозможно,
+            загрузите новое фото через карточку товара).
           </p>
           <div className="grid gap-2">
             {(restoreResult?.brokenProducts ?? []).map((b) => (
@@ -1417,7 +1492,11 @@ function ProductsAdmin() {
                           checked={restorePicks[b.id] === c.url}
                           onChange={() => setRestorePicks((prev) => ({ ...prev, [b.id]: c.url }))}
                         />
-                        <img src={c.url} alt="" className="w-8 h-8 rounded object-cover border border-border" />
+                        <img
+                          src={c.url}
+                          alt=""
+                          className="w-8 h-8 rounded object-cover border border-border"
+                        />
                         <span className="truncate text-muted-foreground" title={c.url}>
                           …{c.url.slice(-45)} ({c.source})
                         </span>
@@ -1563,14 +1642,12 @@ function ProductsAdmin() {
             <DialogTitle>Порядок каталогов на сайте</DialogTitle>
           </DialogHeader>
           <p className="text-xs text-muted-foreground -mt-1">
-            Настройте расположение категорий в каталоге. Товары и кнопки категорий будут отображаться в указанном порядке.
+            Настройте расположение категорий в каталоге. Товары и кнопки категорий будут
+            отображаться в указанном порядке.
           </p>
           <div className="divide-y divide-border rounded-xl border border-border bg-background/50 overflow-hidden max-h-[60vh] overflow-y-auto">
             {categoryOrder.map((catId, idx) => (
-              <div
-                key={catId}
-                className="flex items-center justify-between gap-3 px-3.5 py-2.5"
-              >
+              <div key={catId} className="flex items-center justify-between gap-3 px-3.5 py-2.5">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <span className="w-5 text-xs font-bold text-muted-foreground tabular-nums">
                     {idx + 1}.
@@ -1635,482 +1712,5 @@ function ProductsAdmin() {
         </DialogContent>
       </Dialog>
     </div>
-  );
-}
-
-function CustomSubcategoryInput({
-  categoryId,
-  categoryLabel,
-  onConfirm,
-}: {
-  categoryId: string;
-  categoryLabel: string;
-  onConfirm: (sub: string) => void;
-}) {
-  const [value, setValue] = useState("");
-  const [open, setOpen] = useState(false);
-
-  const submit = () => {
-    const trimmed = value.trim();
-    if (!trimmed) return;
-    onConfirm(trimmed);
-    setValue("");
-    setOpen(false);
-  };
-
-  if (!open) {
-    return (
-      <button
-        onClick={() => setOpen(true)}
-        className="w-full text-left px-2.5 py-1.5 rounded-lg bg-card border border-dashed border-border hover:border-primary hover:bg-primary/5 transition-colors"
-      >
-        <span className="font-semibold text-[11px]">
-          + Свой подкаталог для «{categoryLabel}»...
-        </span>
-      </button>
-    );
-  }
-
-  return (
-    <div className="flex gap-1.5">
-      <input
-        type="text"
-        value={value}
-        onChange={(e) => setValue(e.target.value)}
-        placeholder="Например: VOZOL VISTA"
-        className="flex-1 bg-background border-2 border-border rounded-lg px-2.5 py-1.5 text-xs"
-        autoFocus
-        onKeyDown={(e) => {
-          if (e.key === "Enter") {
-            e.preventDefault();
-            submit();
-          }
-        }}
-      />
-      <button
-        onClick={submit}
-        className="px-3 py-1.5 rounded-lg bg-primary text-primary-foreground font-semibold text-xs"
-      >
-        Ок
-      </button>
-    </div>
-  );
-}
-
-function DraftEditor({
-  draft,
-  onChange,
-  onCancel,
-  onSave,
-  rows,
-}: {
-  draft: Draft;
-  onChange: (d: Draft) => void;
-  onCancel: () => void;
-  onSave: () => void;
-  rows: ProductRow[];
-}) {
-  const [showCustomCategoryInput, setShowCustomCategoryInput] = useState(false);
-  const set = <K extends keyof Draft>(k: K, v: Draft[K]) => onChange({ ...draft, [k]: v });
-
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const [uploading, setUploading] = useState(false);
-  const uploadImage = useServerFn(adminUploadProductImage);
-
-  function onFileChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0] || null;
-    if (!file) {
-      setSelectedFile(null);
-      setPreviewUrl(null);
-      return;
-    }
-    setSelectedFile(file);
-    const reader = new FileReader();
-    reader.onload = () => setPreviewUrl(reader.result as string);
-    reader.readAsDataURL(file);
-  }
-
-  async function onUploadClick() {
-    if (!selectedFile) return;
-    setUploading(true);
-    try {
-      const file = await compressImageFile(selectedFile);
-      const formData = new FormData();
-      formData.append("file", file);
-      const result = await uploadImage({ data: formData as any });
-      set("image_url", result.path);
-      setSelectedFile(null);
-      setPreviewUrl(null);
-      toast.success("Фото загружено");
-    } catch (e: any) {
-      toast.error(e?.message ?? "Ошибка загрузки");
-    } finally {
-      setUploading(false);
-    }
-  }
-
-  const formCategories = useMemo(() => {
-    const defaults = [
-      { id: "disposable", label: "Одноразка" },
-      { id: "device", label: "Устройство" },
-      { id: "liquid", label: "Жидкость" },
-      { id: "consumable", label: "Расходник" },
-    ];
-    const unique = Array.from(new Set(rows.map((r) => r.category)));
-    const list = [...defaults];
-    for (const id of unique) {
-      if (!list.some((item) => item.id === id)) {
-        const label = id.charAt(0).toUpperCase() + id.slice(1);
-        list.push({ id, label });
-      }
-    }
-    return list;
-  }, [rows]);
-
-  return (
-    <div className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-card border border-border rounded-2xl p-4 w-full max-w-4xl max-h-[90vh] overflow-y-auto">
-        <div className="flex justify-between items-center">
-          <h3 className="font-display text-xl">{draft.id ? "Редактировать" : "Новый товар"}</h3>
-          <button
-            onClick={onCancel}
-            className="w-8 h-8 rounded-lg bg-muted grid place-items-center"
-          >
-            <XIcon className="w-4 h-4" />
-          </button>
-        </div>
-        <div className="grid md:grid-cols-[minmax(0,1fr)_220px] gap-4">
-          <div className="space-y-3 min-w-0">
-        <F
-          label="Slug (уникальный)"
-          v={draft.slug}
-          on={(v) => set("slug", v)}
-          id="slug"
-          name="slug"
-        />
-        <F
-          label="Название"
-          v={draft.name}
-          on={(v) => {
-            set("name", v);
-          }}
-          id="name"
-          name="name"
-        />
-        <F
-          label="Бренд (текст)"
-          v={draft.brand}
-          on={(v) => set("brand", v)}
-          id="brand"
-          name="brand"
-        />
-        <F
-          label="Подкатегория (опционально)"
-          v={draft.subcategory || ""}
-          on={(v) => set("subcategory", v)}
-          id="subcategory"
-          name="subcategory"
-        />
-        <label className="block">
-          <span className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
-            Категория
-          </span>
-          <select
-            id="category"
-            name="category"
-            value={showCustomCategoryInput ? "+custom" : draft.category || "disposable"}
-            onChange={(e) => {
-              const val = e.target.value;
-              if (val === "+custom") {
-                setShowCustomCategoryInput(true);
-                set("category", "");
-              } else {
-                setShowCustomCategoryInput(false);
-                set("category", val);
-              }
-            }}
-            className="mt-1 w-full bg-background border-2 border-border rounded-xl px-3 py-2.5 text-sm"
-          >
-            {formCategories.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.label}
-              </option>
-            ))}
-            <option value="+custom">+ Добавить новую...</option>
-          </select>
-        </label>
-        {showCustomCategoryInput && (
-          <div className="mt-2">
-            <F
-              label="Название новой категории (на английском, например: pod)"
-              v={draft.category}
-              on={(v) => set("category", v.toLowerCase().trim())}
-              id="new-category"
-              name="new-category"
-            />
-          </div>
-        )}
-        <F
-          label="Цена (BYN)"
-          v={draft.price}
-          on={(v) => set("price", v)}
-          type="number"
-          id="price"
-          name="price"
-        />
-
-        <F
-          label="Скидка — новая цена (BYN)"
-          v={draft.discount_price}
-          on={(v) => set("discount_price", v)}
-          type="number"
-          id="discount_price"
-          name="discount_price"
-          placeholder="пусто — без скидки"
-        />
-        {(() => {
-          const priceNum = Number(draft.price) || 0;
-          const discRaw = draft.discount_price.trim();
-          const discNum = discRaw === "" ? null : Number(discRaw);
-          if (discNum === null || !Number.isFinite(discNum) || discNum <= 0) return null;
-          if (priceNum <= 0 || discNum >= priceNum) {
-            return (
-              <p className="text-[11px] text-destructive font-semibold -mt-1">
-                Цена со скидкой должна быть меньше обычной цены
-              </p>
-            );
-          }
-          const percent = Math.round((1 - discNum / priceNum) * 100);
-          return (
-            <p className="text-[11px] text-primary font-semibold -mt-1">
-              На сайте: зачёркнутые {priceNum} BYN → {discNum} BYN (−{percent}%)
-            </p>
-          );
-        })()}
-        <F
-          label="Вкус / вариант"
-          v={draft.flavor}
-          on={(v) => set("flavor", v)}
-          id="flavor"
-          name="flavor"
-        />
-        <F label="Затяжки" v={draft.puffs} on={(v) => set("puffs", v)} id="puffs" name="puffs" />
-        <F
-          label="Объём / характеристики"
-          v={draft.volume}
-          on={(v) => set("volume", v)}
-          id="volume"
-          name="volume"
-        />
-        <F
-          label="Эмодзи (если нет фото)"
-          v={draft.emoji}
-          on={(v) => set("emoji", v)}
-          id="emoji"
-          name="emoji"
-        />
-        <label className="block">
-          <span className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
-            Цвет акцента
-          </span>
-          <select
-            id="color"
-            name="color"
-            value={draft.color}
-            onChange={(e) => set("color", e.target.value as Draft["color"])}
-            className="mt-1 w-full bg-background border-2 border-border rounded-xl px-3 py-2.5 text-sm"
-          >
-            <option value="pink">pink</option>
-            <option value="cyan">cyan</option>
-            <option value="lime">lime</option>
-          </select>
-        </label>
-        <div className="space-y-2">
-          <span className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
-            Фото товара
-          </span>
-          {(draft.image_url || previewUrl) && (
-            <div className="relative w-full h-40 rounded-xl overflow-hidden bg-muted border border-border">
-              <img loading="lazy" decoding="async"
-                src={previewUrl || formatImageUrl(draft.image_url) || ""}
-                alt=""
-                className="w-full h-full object-contain"
-              />
-              <button
-                type="button"
-                onClick={() => {
-                  set("image_url", "");
-                  setSelectedFile(null);
-                  setPreviewUrl(null);
-                }}
-                className="absolute top-2 right-2 w-8 h-8 rounded-lg bg-destructive text-white grid place-items-center"
-              >
-                <XIcon className="w-4 h-4" />
-              </button>
-            </div>
-          )}
-          <div className="flex gap-2">
-            <label className="flex-1 cursor-pointer">
-              <input type="file" accept="image/*" onChange={onFileChange} className="hidden" />
-              <div className="w-full py-2.5 px-4 rounded-xl border-2 border-dashed border-border text-center text-sm hover:border-muted-foreground transition-colors">
-                {selectedFile ? selectedFile.name : "Выбрать файл"}
-              </div>
-            </label>
-            <button
-              type="button"
-              onClick={onUploadClick}
-              disabled={!selectedFile || uploading}
-              className="px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-medium disabled:opacity-50"
-            >
-              {uploading ? "Загрузка..." : "Загрузить"}
-            </button>
-          </div>
-        </div>
-        <label className="block">
-          <span className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
-            Описание товара
-          </span>
-          <Textarea
-            id="description"
-            name="description"
-            value={draft.description}
-            onChange={(e) => set("description", e.target.value)}
-            rows={8}
-            className="mt-1 bg-background border-2 border-border rounded-xl px-3 py-2 text-sm min-h-[180px]"
-            placeholder="Описание товара (опционально)"
-          />
-        </label>
-        <F
-          label="Порядок сортировки"
-          v={draft.sort_order}
-          on={(v) => set("sort_order", v)}
-          type="number"
-          id="sort_order"
-          name="sort_order"
-        />
-        <label className="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            id="is_active"
-            name="is_active"
-            checked={draft.is_active}
-            onChange={(e) => set("is_active", e.target.checked)}
-          />
-          <span>Активен</span>
-        </label>
-        <div className="flex gap-2 pt-2">
-          <button
-            onClick={onSave}
-            className="flex-1 bg-primary text-primary-foreground font-bold py-2.5 rounded-lg"
-          >
-            Сохранить
-          </button>
-          <button onClick={onCancel} className="px-4 py-2.5 rounded-lg bg-muted font-semibold">
-            Отмена
-          </button>
-        </div>
-          </div>
-          {/* Живое превью карточки, как на сайте */}
-          <div className="md:sticky md:top-4 self-start">
-            <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-1.5">
-              Превью на сайте
-            </div>
-            <div
-              className="rounded-xl border border-border overflow-hidden"
-              style={{ backgroundImage: "var(--gradient-card)" }}
-            >
-              <div className="aspect-[4/5] grid place-items-center text-4xl bg-primary/5 border-b border-border/60 relative">
-                <div
-                  className="absolute inset-0 opacity-30"
-                  style={{
-                    background:
-                      "radial-gradient(circle at 50% 50%, var(--primary) 0%, transparent 60%)",
-                  }}
-                />
-                {previewUrl || draft.image_url ? (
-                  <img loading="lazy" decoding="async"
-                    src={previewUrl || formatImageUrl(draft.image_url) || ""}
-                    alt=""
-                    className="relative w-full h-full object-contain p-2"
-                  />
-                ) : (
-                  <span className="relative">{draft.emoji || "🔥"}</span>
-                )}
-              </div>
-              <div className="p-3">
-                <div className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground">
-                  {draft.brand || "Бренд"}
-                </div>
-                <div className="mt-0.5 font-bold text-xs leading-tight line-clamp-2">
-                  {draft.name || "Название товара"}
-                </div>
-                {draft.flavor && (
-                  <div className="text-[10px] text-muted-foreground mt-0.5">{draft.flavor}</div>
-                )}
-                <div className="mt-2 flex items-baseline gap-1.5">
-                  {draft.discount_price.trim() !== "" &&
-                    Number(draft.discount_price) < Number(draft.price) && (
-                      <span className="text-xs text-muted-foreground line-through">
-                        {Number(draft.price).toFixed(0)}
-                      </span>
-                    )}
-                  <span className="font-display text-lg text-primary">
-                    {draft.discount_price.trim() !== "" &&
-                    Number(draft.discount_price) < Number(draft.price)
-                      ? Number(draft.discount_price).toFixed(2)
-                      : Number(draft.price || 0).toFixed(2)}
-                  </span>
-                  <span className="text-[10px] text-muted-foreground">BYN</span>
-                </div>
-                <div className="mt-2 text-center text-[9px] uppercase tracking-widest text-muted-foreground">
-                  На складе: {draft.stock_quantity || 0}
-                </div>
-              </div>
-            </div>
-            {!draft.is_active && (
-              <p className="mt-2 text-[10px] text-red-500 font-bold uppercase tracking-wider text-center">
-                Товар будет скрыт (не активен)
-              </p>
-            )}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function F({
-  label,
-  v,
-  on,
-  type = "text",
-  id,
-  name,
-  placeholder,
-}: {
-  label: string;
-  v: string;
-  on: (v: string) => void;
-  type?: string;
-  id?: string;
-  name?: string;
-  placeholder?: string;
-}) {
-  return (
-    <label className="block">
-      <span className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
-        {label}
-      </span>
-      <input
-        id={id}
-        name={name}
-        type={type}
-        value={v}
-        onChange={(e) => on(e.target.value)}
-        placeholder={placeholder}
-        className="mt-1 w-full bg-background border-2 border-border rounded-xl px-3 py-2.5 text-sm"
-      />
-    </label>
   );
 }
