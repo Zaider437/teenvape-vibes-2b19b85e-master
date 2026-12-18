@@ -1772,6 +1772,16 @@ return g;
     upgradeLine.textContent = "Улучшения: нет";
      // reset world
      setActiveStage("winter");
+     scene.children.slice().forEach((o) => { if (o.userData && o.userData.backgroundImage) scene.remove(o); });
+     {
+       const tex = new THREE.TextureLoader().load("bg_start.jpg");
+       const mat = new THREE.SpriteMaterial({ map: tex, depthTest: false, depthWrite: false });
+       const sp = new THREE.Sprite(mat);
+       sp.scale.set(300, 300, 1);
+       sp.position.set(0, 0, -120);
+       sp.userData.backgroundImage = true;
+       scene.add(sp);
+     }
      applyLevelAtmosphere(1);
      cityMode = false;
      spaceMode = false;
@@ -1824,6 +1834,7 @@ return g;
      moonLight.position.copy(moon.position);
      scene.children.slice().forEach((o) => { if (o.userData && o.userData.planetDecor) scene.remove(o); });
      scene.children.slice().forEach((o) => { if (o.userData && o.userData.spaceDecor) scene.remove(o); });
+     scene.children.slice().forEach((o) => { if (o.userData && o.userData.backgroundImage) scene.remove(o); });
      moon.material.color.set(0xfff5cc);
      moon.material.emissive.set(0xfff5cc);
      moon.material.emissiveIntensity = 1.2;
@@ -2311,10 +2322,10 @@ return g;
             applyLevelAtmosphere(level);
             showLevelPulse(level);
             beep(920, 0.18, "triangle", 0.09);
-            if (level >= 5 && !spaceMode && !cinematicStarted) startCinematic("space");
-            if (level >= 20 && !planetCinematicDone && !cinematic) startCinematic("planet");
-             if (level >= 35 && !chest && !chestTakenThisRun) spawnChest();
-             if (level >= 50 && !cityCinematicDone && !cinematic) startCinematic("city");
+             if (level >= 5 && !spaceMode) { spaceCinematicDone = true; enterSpaceMode(); }
+             if (level >= 20 && !planetMode) { planetCinematicDone = true; enterPlanetMode(); }
+              if (level >= 35 && !chest && !chestTakenThisRun) spawnChest();
+               if (level >= 50 && !cityMode) { cityCinematicDone = true; enterCityMode(); }
           }
           hit = true;
           break;
@@ -2390,10 +2401,10 @@ return g;
              applyLevelAtmosphere(level);
              showLevelPulse(level);
              beep(920, 0.18, "triangle", 0.09);
-             if (level >= 5 && !spaceMode && !cinematicStarted) startCinematic("space");
-             if (level >= 20 && !planetCinematicDone && !cinematic) startCinematic("planet");
+            if (level >= 5 && !spaceMode && !cinematicStarted) startCinematic("space");
+            if (level >= 20 && !planetCinematicDone && !cinematic) startCinematic("planet");
              if (level >= 35 && !chest && !chestTakenThisRun) spawnChest();
-             if (level >= 50 && !cityCinematicDone && !cinematic) startCinematic("city");
+              if (level >= 50 && !cityCinematicDone && !cinematic) startCinematic("city");
            }
            addParticles(b.x, b.y, 0xff6600, 45);
            beep(120, 0.4, "sawtooth", 0.15);
@@ -2805,6 +2816,7 @@ for (const h of houses) {
   // ================= УРОВЕНЬ 50: ГОРОД =================
   function enterCityMode() {
     setActiveStage("city");
+    scene.children.slice().forEach((o) => { if (o.userData && o.userData.backgroundImage) scene.remove(o); });
     stageAmbientRef.current = 0.55;
     stageHemiRef.current = 0.35;
     applyLevelAtmosphere(level);
@@ -2996,6 +3008,16 @@ for (const h of houses) {
       scene.add(ped);
       cityDecor.push(ped);
       cityPedestrians.push({ mesh: ped, x: ped.position.x, z: ped.position.z, vx: rand(-0.08, 0.08), vz: rand(-0.08, 0.08), phase: Math.random() * Math.PI * 2, alive: true });
+    }
+    // Фоновая заставка неоновый город (уровень 50)
+    {
+      const tex = new THREE.TextureLoader().load("bg_city.png");
+      const mat = new THREE.SpriteMaterial({ map: tex, depthTest: false, depthWrite: false });
+      const sp = new THREE.Sprite(mat);
+      sp.scale.set(300, 300, 1);
+      sp.position.set(0, 0, -120);
+      sp.userData.backgroundImage = true;
+      scene.add(sp);
     }
   }
 
@@ -3292,6 +3314,7 @@ for (const h of houses) {
   }
   function enterSpaceMode() {
     setActiveStage("space");
+    scene.children.slice().forEach((o) => { if (o.userData && o.userData.backgroundImage) scene.remove(o); });
     if (spaceCinematicDone && level >= 20 && !planetCinematicDone) {
       if (player && player.mesh) scene.remove(player.mesh);
       const shuttle = makeSpaceship();
@@ -3435,9 +3458,20 @@ for (const h of houses) {
       pl.userData.spaceDecor = true;
       scene.add(pl);
     }
+    // Фоновая заставка космоса (уровень 5)
+    {
+      const tex = new THREE.TextureLoader().load("bg_space.jpg");
+      const mat = new THREE.SpriteMaterial({ map: tex, depthTest: false, depthWrite: false });
+      const sp = new THREE.Sprite(mat);
+      sp.scale.set(300, 300, 1);
+      sp.position.set(0, 0, -120);
+      sp.userData.backgroundImage = true;
+      scene.add(sp);
+    }
   }
   function enterPlanetMode() {
     setActiveStage("planet");
+    scene.children.slice().forEach((o) => { if (o.userData && o.userData.backgroundImage) scene.remove(o); });
     planetSceneObjects = [];
     planetGround = null;
     stageAmbientRef.current = 0.75;
@@ -3874,6 +3908,16 @@ for (const h of houses) {
     roadsideGlow2.position.set(5.5, ground.position.y + 2.8, -52);
     roadsideGlow2.userData.planetDecor = true;
     scene.add(roadsideGlow2);
+    // Фоновая заставка планеты (уровень 20)
+    {
+      const tex = new THREE.TextureLoader().load("bg_planet.jpg");
+      const mat = new THREE.SpriteMaterial({ map: tex, depthTest: false, depthWrite: false });
+      const sp = new THREE.Sprite(mat);
+      sp.scale.set(300, 300, 1);
+      sp.position.set(0, 0, -120);
+      sp.userData.backgroundImage = true;
+      scene.add(sp);
+    }
     // Кат-сцена скрывает декор до посадки; после неё включаем локальные источники света.
     planetSceneObjects.push(castleBeacon, roadsideGlow, roadsideGlow2);
   }
