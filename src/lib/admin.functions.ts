@@ -73,8 +73,9 @@ async function assertAdmin(context: { supabase: any; userId: string }) {
 
   let isAuthorized = false;
 
+  // 1) Service-role read bypasses RLS (most reliable when service key is valid).
   try {
-    const { data, error } = await context.supabase
+    const { data, error } = await supabaseAdmin
       .from("user_roles")
       .select("role")
       .eq("user_id", context.userId)
@@ -82,9 +83,47 @@ async function assertAdmin(context: { supabase: any; userId: string }) {
       .maybeSingle();
     if (!error && data) {
       isAuthorized = true;
+    } else if (error) {
+      console.warn("[assertAdmin] Service-role role check failed", error);
     }
   } catch (e) {
-    console.warn("[assertAdmin] Direct role check failed", e);
+    console.warn("[assertAdmin] Service-role role check failed", e);
+  }
+
+  // 2) User-scoped read works when RLS policy "Users can view their own roles" is present.
+  if (!isAuthorized) {
+    try {
+      const { data, error } = await context.supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", context.userId)
+        .eq("role", "admin")
+        .maybeSingle();
+      if (!error && data) {
+        isAuthorized = true;
+      } else if (error) {
+        console.warn("[assertAdmin] User-scoped role check failed", error);
+      }
+    } catch (e) {
+      console.warn("[assertAdmin] User-scoped role check failed", e);
+    }
+  }
+
+  // 3) has_role RPC (SECURITY DEFINER) as an extra fallback.
+  if (!isAuthorized) {
+    try {
+      const { data, error } = await supabaseAdmin.rpc("has_role", {
+        _user_id: context.userId,
+        _role: "admin",
+      });
+      if (!error && data === true) {
+        isAuthorized = true;
+      } else if (error) {
+        console.warn("[assertAdmin] has_role RPC failed", error);
+      }
+    } catch (e) {
+      console.warn("[assertAdmin] has_role RPC failed", e);
+    }
   }
 
   if (!isAuthorized) {
@@ -125,6 +164,43 @@ async function assertAdmin(context: { supabase: any; userId: string }) {
       }
     } catch (e) {
       console.warn("[assertAdmin] Telegram whitelist fallback failed", e);
+    }
+  }
+
+  // 4) Optional env allowlist (server-only). Useful when user_roles row is missing.
+  if (!isAuthorized) {
+    try {
+      const { data: userRes } = await supabaseAdmin.auth.admin.getUserById(context.userId);
+      const email = userRes?.user?.email?.toLowerCase().trim();
+      const raw = (
+        process.env.ADMIN_EMAILS ||
+        process.env.ADMIN_EMAIL ||
+        (globalThis as any).env?.ADMIN_EMAILS ||
+        (globalThis as any).env?.ADMIN_EMAIL ||
+        ""
+      ).toString();
+      const allow = raw
+        .split(",")
+        .map((v) => v.trim().toLowerCase())
+        .filter(Boolean);
+      if (email && allow.includes(email)) {
+        isAuthorized = true;
+      }
+    } catch (e) {
+      console.warn("[assertAdmin] Email allowlist fallback failed", e);
+    }
+  }
+
+  // 5) user/app metadata role flag
+  if (!isAuthorized) {
+    try {
+      const { data: userRes } = await supabaseAdmin.auth.admin.getUserById(context.userId);
+      const u = userRes?.user as any;
+      const role = u?.app_metadata?.role || u?.user_metadata?.role;
+      const isAdminMeta = u?.app_metadata?.is_admin === true || u?.user_metadata?.is_admin === true;
+      if (role === "admin" || isAdminMeta) isAuthorized = true;
+    } catch (e) {
+      console.warn("[assertAdmin] Metadata role fallback failed", e);
     }
   }
 

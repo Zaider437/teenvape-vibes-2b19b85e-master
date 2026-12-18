@@ -2135,6 +2135,15 @@ return g;
     renderLeaderboard();
   }
   async function submitScore() {
+    if (score > best) {
+      best = score;
+      safeStorage.setItem("szh_best", best);
+      bestEl.textContent = best;
+    }
+    if (!tgUser || score <= 0) {
+      renderLeaderboard();
+      return;
+    }
     try {
       const r = await fetch("/game/leaderboard", {
         method: "POST",
@@ -2147,11 +2156,6 @@ return g;
       const j = await r.json();
       if (Array.isArray(j.scores)) leaderboard = j.scores;
     } catch (e) {}
-    if (score > best) {
-      best = score;
-      safeStorage.setItem("szh_best", best);
-      bestEl.textContent = best;
-    }
     renderLeaderboard();
   }
 
@@ -3897,7 +3901,7 @@ function enterCityMode() {
   };
 
   function startGame() {
-    if (!tgUser || state === "playing" || state === "chest") return;
+    if (state === "playing" || state === "chest") return;
     ensureAudio();
     if (tgUser) {
       playerName = tgUser.first_name || tgUser.username || playerName || "Игрок";
@@ -4337,20 +4341,7 @@ function enterCityMode() {
     overlayInner.appendChild(info);
     const tgWrap = document.createElement("div");
     tgWrap.style.cssText = "width:100%;margin:8px 0;text-align:center;";
-    const tgContainer = document.createElement("div");
-    tgContainer.id = "tgWidgetContainer";
-    tgContainer.style.cssText = "display:flex;justify-content:center;margin:6px 0;min-height:44px;";
-    tgWrap.appendChild(tgContainer);
     overlayInner.appendChild(tgWrap);
-    if (!tgUser) {
-      loadTelegramWidget(tgWrap);
-    }
-    const tgHint = document.createElement("p");
-    tgHint.style.cssText = "font-size:12px;color:#888;margin:4px 0;";
-    tgHint.textContent = tgUser
-      ? `Вы вошли как ${tgUser.first_name || tgUser.username}`
-      : "Если кнопка Telegram не появилась, проверьте домен у @BotFather";
-    overlayInner.appendChild(tgHint);
     {
       const btn = document.createElement("button");
       btn.textContent = "Играть";
@@ -4359,6 +4350,33 @@ function enterCityMode() {
         startGame();
       };
       overlayInner.appendChild(btn);
+    }
+
+    const tgHint = document.createElement("p");
+    tgHint.style.cssText = "font-size:12px;color:#888;margin:4px 0;";
+    tgHint.textContent = tgUser
+      ? `Вы вошли как ${tgUser.first_name || tgUser.username} — рекорд сохранится в таблицу`
+      : "Войти через Telegram (необязательно) — чтобы сохранить рекорд в таблице:";
+    overlayInner.appendChild(tgHint);
+
+    if (!tgUser) {
+      const tgContainer = document.createElement("div");
+      tgContainer.id = "tgWidgetContainer";
+      tgContainer.style.cssText = "display:flex;justify-content:center;margin:6px 0;min-height:44px;";
+      tgWrap.appendChild(tgContainer);
+      loadTelegramWidget(tgWrap);
+    } else {
+      const logout = document.createElement("button");
+      logout.textContent = "Выйти из Telegram";
+      logout.style.cssText = "margin-top:6px;padding:8px 14px;font-size:12px;border:1px solid rgba(255,255,255,0.2);border-radius:8px;background:transparent;color:#ccc;cursor:pointer;";
+      logout.onclick = (e) => {
+        e.stopPropagation();
+        try { safeStorage.removeItem("szh_tg"); safeStorage.removeItem("szh_name"); } catch {}
+        tgUser = null;
+        playerName = "";
+        buildMenu();
+      };
+      overlayInner.appendChild(logout);
     }
     const lbTitle = document.createElement("h3");
     lbTitle.textContent = "Таблица рекордов";
@@ -4418,7 +4436,8 @@ function enterCityMode() {
   }
 
   async function loadTelegramWidget(container) {
-    const box = container.querySelector("#tgWidgetContainer") || container;
+    let box = container.querySelector("#tgWidgetContainer");
+    if (!box) { box = document.createElement("div"); box.id = "tgWidgetContainer"; box.style.cssText = "display:flex;justify-content:center;margin:6px 0;min-height:44px;"; container.appendChild(box); }
     box.innerHTML = "";
     let botUsername = "gameeventlove_bot";
     try {
@@ -4585,18 +4604,31 @@ function enterCityMode() {
   }
 
   let lastTime = performance.now();
+  let pausedByVisibility = false;
   document.addEventListener("visibilitychange", () => {
     lastTime = performance.now();
     if (document.hidden) {
       keys.left = false;
       keys.right = false;
       mouseX = null;
+      pausedByVisibility = (state === "playing");
+      try { if (typeof cutsceneVideoEl !== "undefined" && cutsceneVideoEl && !cutsceneVideoEl.paused) { cutsceneVideoEl._pausedByVisibility = true; cutsceneVideoEl.pause().catch(() => {}); } } catch (e) {}
       if (audioCtx && audioCtx.state === "running") audioCtx.suspend().catch(() => {});
+    } else {
+      try { if (typeof cutsceneVideoEl !== "undefined" && cutsceneVideoEl && cutsceneVideoEl._pausedByVisibility && cutsceneVideoMode) { cutsceneVideoEl.play().catch(() => {}); } } catch (e) {}
+      try { if (typeof cutsceneVideoEl !== "undefined" && cutsceneVideoEl) cutsceneVideoEl._pausedByVisibility = false; } catch (e) {}
+      if (pausedByVisibility && state === "playing" && audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      pausedByVisibility = false;
     }
   });
   function loop(now) {
     const dt = now - lastTime;
     lastTime = now;
+    if (document.hidden) {
+      renderer.render(scene, camera);
+      requestAnimationFrame(loop);
+      return;
+    }
     if (state === "playing" || state === "chest") {
        // Во время реально воспроизводимого видео бой на паузе; ошибка/блокировка запуска включает 3D-сцену.
        if (cutsceneVideoMode && cutsceneVideoStarted) {
