@@ -235,6 +235,7 @@ export const adminListProducts = createServerFn({ method: "GET" })
       .order("sort_order", { ascending: true })
       .order("created_at", { ascending: true });
     if (error) throw error;
+    const { getZombieSweetFlavorImage } = await import("./products");
     const { formatImageUrl, buildDescription, getSignedImageUrl } =
       await import("./product-helpers");
     const { readProductDiscounts } = await import("./discounts");
@@ -244,7 +245,10 @@ export const adminListProducts = createServerFn({ method: "GET" })
         ...p,
         image_url: p.image_url,
         display_image_url:
-          (await getSignedImageUrl(p.image_url)) || formatImageUrl(p.image_url) || null,
+          getZombieSweetFlavorImage(p) ||
+          (await getSignedImageUrl(p.image_url)) ||
+          formatImageUrl(p.image_url) ||
+          null,
         description: buildDescription(p),
         is_active: p.is_active !== false,
         discount_price: discounts[p.id] ?? null,

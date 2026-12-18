@@ -67,13 +67,14 @@ const ZOMBIE_SWEET_FLAVOR_IMAGES: Record<string, string> = {
   "экзотические фрукты": "/assets/images/zombie-sweet/ekzoticheskie-frukty.png",
 };
 
-function getZombieSweetFlavorImage(
+export function getZombieSweetFlavorImage(
   product: Pick<Product, "brand" | "name" | "flavor" | "volume"> & { category?: string },
 ): string | null {
   const descriptor = `${product.brand} ${product.name} ${product.flavor ?? ""} ${product.volume ?? ""}`;
   if (product.category && product.category !== "liquid") return null;
   const isZombie = /zombie|зомби/i.test(descriptor);
-  const isIceZombie = /(?:ice\s+zombie|zombie\s+ice|зомби\s+айс|айс\s+зомби)/i.test(descriptor);
+  // ICE Zombie products in the database are branded "Зомби Ice Premium".
+  const isIceZombie = isZombie && /ice|айс/i.test(descriptor);
   const isSweetZombie = isZombie && /sweet|свит/i.test(descriptor);
   if (!isIceZombie && !isSweetZombie) return null;
 
@@ -96,7 +97,7 @@ function getZombieSweetFlavorImage(
       .replace(/\b(?:зомби\s+свит|свит\s+зомби)\b/g, " ")
       .replace(/\b(?:ice\s+zombie|zombie\s+ice)\b/g, " ")
       .replace(/\b(?:зомби\s+айс|айс\s+зомби)\b/g, " ")
-      .replace(/\b50\s*(?:mg|мг)\b/g, " ")
+      .replace(/\b(?:50|60)\s*(?:mg|мг)\b/g, " ")
       .replace(/\s+/g, " ")
       .trim();
     const taste = flavor
@@ -696,7 +697,7 @@ export async function fetchProducts(): Promise<Product[]> {
       }
       const fallback = PRODUCTS.map((p) => ({
         ...p,
-        image: formatImageUrl(p.image),
+        image: getZombieSweetFlavorImage(p) || formatImageUrl(p.image),
         description: buildDescription(p),
         stock_quantity: p.stock_quantity ?? Infinity,
       })).filter((p) => p.is_active && (p.stock_quantity ?? 0) > 0);
@@ -708,7 +709,7 @@ export async function fetchProducts(): Promise<Product[]> {
     }
     const fallback = PRODUCTS.map((p) => ({
       ...p,
-      image: formatImageUrl(p.image),
+      image: getZombieSweetFlavorImage(p) || formatImageUrl(p.image),
       description: buildDescription(p),
       stock_quantity: p.stock_quantity ?? Infinity,
     })).filter((p) => p.is_active && (p.stock_quantity ?? 0) > 0);
@@ -723,7 +724,7 @@ export async function fetchProducts(): Promise<Product[]> {
       resolve(
         PRODUCTS.map((p) => ({
           ...p,
-          image: formatImageUrl(p.image),
+          image: getZombieSweetFlavorImage(p) || formatImageUrl(p.image),
           description: buildDescription(p),
           stock_quantity: p.stock_quantity ?? Infinity,
         })).filter((p) => p.is_active && (p.stock_quantity ?? 0) > 0),
@@ -904,7 +905,7 @@ export const fetchProductsWithImages = createServerFn({ method: "GET" }).handler
   const buildLocalFallback = (): Product[] =>
     PRODUCTS.map((p) => ({
       ...p,
-      image: formatImageUrl(p.image),
+      image: getZombieSweetFlavorImage(p) || formatImageUrl(p.image),
       description: buildDescription(p),
       stock_quantity: p.stock_quantity ?? Infinity,
     })).filter((p) => p.is_active && (p.stock_quantity ?? 0) > 0);

@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { getZombieSweetFlavorImage } from "./products";
 import { buildDescription, formatImageUrl } from "./product-helpers";
 
 describe("buildDescription", () => {
@@ -83,6 +84,53 @@ describe("buildDescription", () => {
 
   it("returns empty string when no fields are provided", () => {
     expect(buildDescription({})).toBe("");
+  });
+});
+
+describe("Zombie flavor image mapping", () => {
+  it("matches ICE Zombie products with the store's 60mg brand and a flavor in the name", () => {
+    expect(
+      getZombieSweetFlavorImage({
+        brand: "Зомби Ice Premium (60mg)",
+        name: "Алоэ с Виноградом",
+        flavor: "60mg",
+        volume: null,
+        category: "liquid",
+      }),
+    ).toBe("/assets/images/ice-zombie/aloe-grape.png");
+  });
+
+  it("matches the flavor stored separately from the Zombie line name", () => {
+    expect(
+      getZombieSweetFlavorImage({
+        brand: "Зомби Ice Premium (60mg)",
+        name: "Ice Zombie",
+        flavor: "Черника Малина",
+        volume: "60 мг",
+        category: "liquid",
+      }),
+    ).toBe("/assets/images/ice-zombie/blueberry-raspberry.png");
+  });
+
+  it("does not substitute unrelated products or unmapped flavors", () => {
+    expect(
+      getZombieSweetFlavorImage({
+        brand: "Зомби Ice Premium (60mg)",
+        name: "Незнакомый вкус",
+        flavor: null,
+        volume: null,
+        category: "liquid",
+      }),
+    ).toBeNull();
+    expect(
+      getZombieSweetFlavorImage({
+        brand: "Зомби Ice Premium (60mg)",
+        name: "Алоэ с Виноградом",
+        flavor: "60mg",
+        volume: null,
+        category: "disposable",
+      }),
+    ).toBeNull();
   });
 });
 
