@@ -56,6 +56,7 @@ vi.mock("@tanstack/react-router", () => ({
     head: () => ({ meta: [] }),
     useSearch: () => ({ category: "all", brand: "all", flavor: "all", q: "", sort: "default" }),
   }),
+  useSearch: () => ({ category: "all", brand: "all", flavor: "all", q: "", sort: "default" }),
   useNavigate: () => vi.fn(),
   Link: ({ children }: any) => <a href="#">{children}</a>,
 }));

@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { getEventSettings } from "@/lib/admin.functions";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -77,7 +77,15 @@ export function Shop({
   snowActive?: boolean;
   eventPreview?: boolean;
 }) {
-  const search = Route.useSearch();
+  // Shop is reused on /event preview, so reading search via Route.useSearch()
+  // would fail there because the active route is not "/".
+  const search = useSearch({ strict: false }) as {
+    category?: string;
+    brand?: string;
+    flavor?: string;
+    q?: string;
+    sort?: string;
+  };
   const navigate = useNavigate();
   const setParams = useCallback(
     (patch: Record<string, string>) => {
