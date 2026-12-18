@@ -26,8 +26,12 @@ export type Product = {
 
 const ZOMBIE_SWEET_FLAVOR_IMAGES: Record<string, string> = {
   "ананас лайм земляника": "/assets/images/zombie-sweet/ananas-lime-zemlyanika.png",
+  "ананас лайм клубника": "/assets/images/zombie-sweet/ananas-lime-zemlyanika.png",
   "апельсин клубника": "/assets/images/zombie-sweet/apelsin-klubnika.png",
   "клубничный мохито": "/assets/images/zombie-sweet/klubnichny-mohito.png",
+  "клубничный мохито свит": "/assets/images/zombie-sweet/klubnichny-mohito.png",
+  "клубничный мохито zombie": "/assets/images/zombie-sweet/klubnichny-mohito.png",
+  "клубничный мохито свит zombie": "/assets/images/zombie-sweet/klubnichny-mohito.png",
   "ледяная малина": "/assets/images/zombie-sweet/ledyanaya-malina.png",
   "ледяной виноград": "/assets/images/zombie-sweet/ledyanoy-vinograd.png",
   "манго киви": "/assets/images/zombie-sweet/mango-kivi.png",
@@ -37,18 +41,47 @@ const ZOMBIE_SWEET_FLAVOR_IMAGES: Record<string, string> = {
   "персик манго": "/assets/images/zombie-sweet/persik-mango.png",
   "сладкая мятная жвачка": "/assets/images/zombie-sweet/sladkaya-myatnaya-zhvachka.png",
   "фанта с голубой малиной": "/assets/images/zombie-sweet/fanta-golubaya-malina.png",
+  "фанта голубая малина": "/assets/images/zombie-sweet/fanta-golubaya-malina.png",
   "фруктовый чупа чупс": "/assets/images/zombie-sweet/fruktovy-chupa-chups.png",
   "экзотические фрукты": "/assets/images/zombie-sweet/ekzoticheskie-frukty.png",
 };
 
-function getZombieSweetFlavorImage(product: Pick<Product, "brand" | "flavor">): string | null {
-  if (!/zombie/i.test(product.brand) || !/sweet/i.test(product.brand)) return null;
-  const flavor = product.flavor
-    ?.toLocaleLowerCase("ru")
-    .replace(/ё/g, "е")
-    .replace(/[^\p{L}\p{N}]+/gu, " ")
-    .trim();
-  return flavor ? (ZOMBIE_SWEET_FLAVOR_IMAGES[flavor] ?? null) : null;
+function getZombieSweetFlavorImage(
+  product: Pick<Product, "brand" | "name" | "flavor" | "volume"> & { category?: string },
+): string | null {
+  const descriptor = `${product.brand} ${product.name} ${product.flavor ?? ""} ${product.volume ?? ""}`;
+  if (product.category && product.category !== "liquid") return null;
+  if (!/zombie|зомби/i.test(descriptor) || !/sweet|свит/i.test(descriptor)) return null;
+
+  const normalize = (value: string | null | undefined) =>
+    value
+      ?.toLocaleLowerCase("ru")
+      .replace(/ё/g, "е")
+      .replace(/[^\p{L}\p{N}]+/gu, " ")
+      .trim();
+  const candidates = [
+    normalize(product.name),
+    normalize(product.flavor),
+    normalize(`${product.name} ${product.flavor ?? ""}`),
+    normalize(`${product.flavor ?? ""} ${product.name}`),
+  ].filter((value): value is string => !!value);
+
+  for (const candidate of candidates) {
+    const flavor = candidate
+      .replace(/\b(?:sweet\s+zombie|zombie\s+sweet)\b/g, " ")
+      .replace(/\b(?:зомби\s+свит|свит\s+зомби)\b/g, " ")
+      .replace(/\b50\s*(?:mg|мг)\b/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    const taste = flavor
+      .replace(/\b(?:sweet|zombie)\b/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    const image = ZOMBIE_SWEET_FLAVOR_IMAGES[flavor] ?? ZOMBIE_SWEET_FLAVOR_IMAGES[taste];
+    if (image) return image;
+  }
+
+  return null;
 }
 
 export const PRODUCTS: Product[] = [
