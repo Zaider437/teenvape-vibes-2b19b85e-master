@@ -24,6 +24,33 @@ export type Product = {
    discount_percent?: number | null;
 };
 
+const ZOMBIE_SWEET_FLAVOR_IMAGES: Record<string, string> = {
+  "ананас лайм земляника": "/assets/images/zombie-sweet/ananas-lime-zemlyanika.png",
+  "апельсин клубника": "/assets/images/zombie-sweet/apelsin-klubnika.png",
+  "клубничный мохито": "/assets/images/zombie-sweet/klubnichny-mohito.png",
+  "ледяная малина": "/assets/images/zombie-sweet/ledyanaya-malina.png",
+  "ледяной виноград": "/assets/images/zombie-sweet/ledyanoy-vinograd.png",
+  "манго киви": "/assets/images/zombie-sweet/mango-kivi.png",
+  "мандарин персик": "/assets/images/zombie-sweet/mandarin-persik.png",
+  "морозная вишня": "/assets/images/zombie-sweet/moroznaya-vishnya.png",
+  "персик киви": "/assets/images/zombie-sweet/persik-kivi.png",
+  "персик манго": "/assets/images/zombie-sweet/persik-mango.png",
+  "сладкая мятная жвачка": "/assets/images/zombie-sweet/sladkaya-myatnaya-zhvachka.png",
+  "фанта с голубой малиной": "/assets/images/zombie-sweet/fanta-golubaya-malina.png",
+  "фруктовый чупа чупс": "/assets/images/zombie-sweet/fruktovy-chupa-chups.png",
+  "экзотические фрукты": "/assets/images/zombie-sweet/ekzoticheskie-frukty.png",
+};
+
+function getZombieSweetFlavorImage(product: Pick<Product, "brand" | "flavor">): string | null {
+  if (!/zombie/i.test(product.brand) || !/sweet/i.test(product.brand)) return null;
+  const flavor = product.flavor
+    ?.toLocaleLowerCase("ru")
+    .replace(/ё/g, "е")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+  return flavor ? (ZOMBIE_SWEET_FLAVOR_IMAGES[flavor] ?? null) : null;
+}
+
 export const PRODUCTS: Product[] = [
   {
     id: "d1",
@@ -585,7 +612,7 @@ export async function fetchProducts(): Promise<Product[]> {
             volume: p.volume,
             emoji: p.emoji,
             color: p.color,
-            image: formatImageUrl(p.image_url),
+            image: getZombieSweetFlavorImage(p) || formatImageUrl(p.image_url),
             is_active: p.is_active !== false,
             sort_order: p.sort_order,
             stock_quantity: p.stock_quantity ?? 0,
@@ -780,7 +807,7 @@ export const fetchProductsByManufacturerSlug = createServerFn({ method: "GET" })
       volume: p.volume,
       emoji: p.emoji,
       color: p.color,
-      image: formatImageUrl(p.image_url),
+      image: getZombieSweetFlavorImage(p) || formatImageUrl(p.image_url),
       is_active: p.is_active !== false,
       sort_order: p.sort_order,
       stock_quantity: p.stock_quantity ?? 0,
@@ -854,7 +881,7 @@ export const fetchProductsWithImages = createServerFn({ method: "GET" }).handler
           volume: p.volume,
           emoji: p.emoji,
           color: p.color,
-          image: formatImageUrl(p.image_url) || null,
+          image: getZombieSweetFlavorImage(p) || formatImageUrl(p.image_url) || null,
           is_active: p.is_active !== false,
           sort_order: p.sort_order,
           stock_quantity: p.stock_quantity ?? 0,
