@@ -24,6 +24,27 @@ export type Product = {
    discount_percent?: number | null;
 };
 
+const ICE_ZOMBIE_FLAVOR_IMAGES: Record<string, string> = {
+  "алоэ с виноградом": "/assets/images/ice-zombie/aloe-grape.png",
+  "ананас ежевика": "/assets/images/ice-zombie/pineapple-blackberry.png",
+  "виноградный холлс": "/assets/images/ice-zombie/grape-halls.png",
+  "вишневый холлс": "/assets/images/ice-zombie/cherry-halls.png",
+  "ежевичный холлс": "/assets/images/ice-zombie/blackberry-halls.png",
+  "киви маракуйя гуава": "/assets/images/ice-zombie/kiwi-passionfruit-guava.png",
+  "клубника ежевика": "/assets/images/ice-zombie/strawberry-blackberry.png",
+  "ледяная клубника киви": "/assets/images/ice-zombie/icy-strawberry-kiwi.png",
+  "малина гранат": "/assets/images/ice-zombie/raspberry-pomegranate.png",
+  "малина яблоко": "/assets/images/ice-zombie/raspberry-apple.png",
+  "яблоко малина": "/assets/images/ice-zombie/raspberry-apple.png",
+  "малиновый холлс": "/assets/images/ice-zombie/raspberry-halls.png",
+  "персик абрикос": "/assets/images/ice-zombie/peach-apricot.png",
+  "розовый лимонад со льдом": "/assets/images/ice-zombie/pink-lemonade-ice.png",
+  "фрутелла малина лайм": "/assets/images/ice-zombie/frutella-raspberry-lime.png",
+  "ягодные леденцы лед": "/assets/images/ice-zombie/berry-candy-ice.png",
+  "черника малина": "/assets/images/ice-zombie/blueberry-raspberry.png",
+  "яблоко виноград": "/assets/images/ice-zombie/apple-grape.png",
+};
+
 const ZOMBIE_SWEET_FLAVOR_IMAGES: Record<string, string> = {
   "ананас лайм земляника": "/assets/images/zombie-sweet/ananas-lime-zemlyanika.png",
   "ананас лайм клубника": "/assets/images/zombie-sweet/ananas-lime-zemlyanika.png",
@@ -51,7 +72,10 @@ function getZombieSweetFlavorImage(
 ): string | null {
   const descriptor = `${product.brand} ${product.name} ${product.flavor ?? ""} ${product.volume ?? ""}`;
   if (product.category && product.category !== "liquid") return null;
-  if (!/zombie|зомби/i.test(descriptor) || !/sweet|свит/i.test(descriptor)) return null;
+  const isZombie = /zombie|зомби/i.test(descriptor);
+  const isIceZombie = /(?:ice\s+zombie|zombie\s+ice|зомби\s+айс|айс\s+зомби)/i.test(descriptor);
+  const isSweetZombie = isZombie && /sweet|свит/i.test(descriptor);
+  if (!isIceZombie && !isSweetZombie) return null;
 
   const normalize = (value: string | null | undefined) =>
     value
@@ -70,13 +94,20 @@ function getZombieSweetFlavorImage(
     const flavor = candidate
       .replace(/\b(?:sweet\s+zombie|zombie\s+sweet)\b/g, " ")
       .replace(/\b(?:зомби\s+свит|свит\s+зомби)\b/g, " ")
+      .replace(/\b(?:ice\s+zombie|zombie\s+ice)\b/g, " ")
+      .replace(/\b(?:зомби\s+айс|айс\s+зомби)\b/g, " ")
       .replace(/\b50\s*(?:mg|мг)\b/g, " ")
       .replace(/\s+/g, " ")
       .trim();
     const taste = flavor
-      .replace(/\b(?:sweet|zombie)\b/g, " ")
+      .replace(/\b(?:sweet|zombie|ice|свит|айс)\b/g, " ")
       .replace(/\s+/g, " ")
       .trim();
+    if (isIceZombie) {
+      const image = ICE_ZOMBIE_FLAVOR_IMAGES[flavor] ?? ICE_ZOMBIE_FLAVOR_IMAGES[taste];
+      if (image) return image;
+      continue;
+    }
     const image = ZOMBIE_SWEET_FLAVOR_IMAGES[flavor] ?? ZOMBIE_SWEET_FLAVOR_IMAGES[taste];
     if (image) return image;
   }
