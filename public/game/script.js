@@ -31,6 +31,18 @@
 
   // Three.js setup
   const scene = new THREE.Scene();
+  // Освобождаем память видеокарты при удалении объектов (враги, пули, частицы)
+  const rawRemove = scene.remove.bind(scene);
+  scene.remove = (...objects) => {
+    objects.forEach((o) => o && o.traverse((part) => {
+      if (part.geometry) part.geometry.dispose();
+      [].concat(part.material || []).forEach((material) => {
+        if (part.isSprite && material.map) material.map.dispose();
+        material.dispose();
+      });
+    }));
+    return rawRemove(...objects);
+  };
   scene.fog = new THREE.Fog(0x0a1226, 30, 400);
   const stageAnimations = [];
   let activeStage = "winter";
@@ -169,7 +181,7 @@
   };
   const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 500);
   // Ограничиваем нагрузку на GPU: на Retina/DPR=2 браузер иначе рисует в 4 раза больше пикселей.
-  const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false });
+  const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true }); // прозрачный: позади виден 2D-фон
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.shadowMap.enabled = false;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -1671,6 +1683,11 @@ return g;
   scene.children.slice().forEach((o) => { if (o.userData && o.userData.isShip) scene.remove(o); if (o.children) o.children.slice().forEach((c) => { if (c.userData && c.userData.isShip) o.remove(c); }); });
   if (typeof alienShips !== "undefined") alienShips.forEach((a) => scene.remove(a.g));
   const groundDecor = scene.children.filter((o) => o !== stars && o !== sky && o !== moon && !(o.isLight));
+  // Фоны теперь 2D (backgrounds.js): 3D-декорации убираем из сцены, снегопад оставляем
+  scene.remove(sky, moon);
+  for (let i = groundDecor.length - 1; i >= 0; i--) {
+    if (!snowflakes.includes(groundDecor[i])) scene.remove(groundDecor.splice(i, 1)[0]);
+  }
 
   function rand(a, b) {
     return a + Math.random() * (b - a);
@@ -2344,10 +2361,7 @@ return g;
             applyLevelAtmosphere(level);
             showLevelPulse(level);
             beep(920, 0.18, "triangle", 0.09);
-            if (!cinematicStarted) {
-                const cinematicTypes = ["space", "planet", "field", "city"];
-                startCinematic(cinematicTypes[(level - 1) % 4]);
-            }
+            checkStageTransition();
              if (level >= 35 && !chest && !chestTakenThisRun) spawnChest();
           }
           hit = true;
@@ -2424,10 +2438,7 @@ return g;
              applyLevelAtmosphere(level);
              showLevelPulse(level);
              beep(920, 0.18, "triangle", 0.09);
-             if (!cinematicStarted) {
-                const cinematicTypes = ["space", "planet", "field", "city"];
-                startCinematic(cinematicTypes[(level - 1) % 4]);
-            }
+             checkStageTransition();
              if (level >= 35 && !chest && !chestTakenThisRun) spawnChest();
            }
            addParticles(b.x, b.y, 0xff6600, 45);
@@ -2864,114 +2875,7 @@ for (const h of houses) {
     upgradeLine.textContent = "Золотое поле: путь к замку! 🌾";
 
     // Земля: золотое пшеничное поле
-    const groundTex = (() => {
-      const c = document.createElement("canvas");
-      c.width = 256; c.height = 256;
-      const cx = c.getContext("2d");
-      cx.fillStyle = "#d4a017";
-      cx.fillRect(0, 0, 256, 256);
-      for (let i = 0; i < 4000; i++) {
-        cx.fillStyle = "rgba(255,220,100," + (0.15 + Math.random() * 0.25) + ")";
-        cx.fillRect(Math.random() * 256, Math.random() * 256, 2, 4);
-      }
-      const t = new THREE.CanvasTexture(c);
-      t.wrapS = t.wrapT = THREE.RepeatWrapping;
-      t.repeat.set(8, 8);
-      return t;
-    })();
-    const field = new THREE.Mesh(new THREE.PlaneGeometry(400, 400, 32, 32), new THREE.MeshStandardMaterial({ map: groundTex, color: 0xffffff, roughness: 0.8 }));
-    field.rotation.x = -Math.PI / 2;
-    field.position.y = ground.position.y;
-    field.receiveShadow = true;
-    field.userData.cityDecor = true;
-    scene.add(field);
-
-    // Центральная мощёная дорога (как на картинке)
-    const road = new THREE.Mesh(new THREE.PlaneGeometry(14, 420), new THREE.MeshStandardMaterial({ color: 0x5c4a2a, roughness: 0.85 }));
-    road.rotation.x = -Math.PI / 2;
-    road.position.set(0, ground.position.y + 0.05, -40);
-    road.receiveShadow = true;
-    road.userData.cityDecor = true;
-    scene.add(road);
-
-    // Камни-арки по краям дороги (монолиты/монументы)
-    const archMat = new THREE.MeshStandardMaterial({ color: 0x8b7d5a, roughness: 0.9 });
-    for (let i = 0; i < 6; i++) {
-      const z = -60 - i * 55;
-      for (const sx of [-12, 12]) {
-        const arch = new THREE.Group();
-        const pillar = new THREE.Mesh(new THREE.BoxGeometry(2, 5, 1.2), archMat);
-        pillar.position.set(sx * 0.6, 2.5, 0);
-        arch.add(pillar);
-        const lintel = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.6, 1.2), archMat);
-        lintel.position.set(sx * 0.6, 5.3, 0);
-        arch.add(lintel);
-        arch.position.set(sx * 9, ground.position.y + 0.1, z);
-        arch.userData.cityDecor = true;
-        scene.add(arch);
-        registerStageAnimation(arch, { rotationSpeed: 0.01, bobAmount: 0.1 });
-      }
-    }
-
-    // Обелиски (как на картинке)
-    const obeliskMat = new THREE.MeshStandardMaterial({ color: 0x7a6a4a, roughness: 0.8 });
-    for (let i = 0; i < 8; i++) {
-      const z = -90 - i * 45;
-      const side = i % 2 === 0 ? -1 : 1;
-      const ob = new THREE.Mesh(new THREE.CylinderGeometry(0, 1, 6, 8), obeliskMat);
-      ob.position.set(side * 22, ground.position.y + 3, z);
-      ob.rotation.x = Math.PI / 2;
-      ob.userData.cityDecor = true;
-      scene.add(ob);
-      registerStageAnimation(ob, { bobAmount: 0.15, rotationSpeed: 0.015 });
-    }
-
-    // Замок вдали (центр, в конце дороги)
-    const castleMat = new THREE.MeshStandardMaterial({ color: 0xaa9966, roughness: 0.8 });
-    const castle = new THREE.Group();
-    const keep = new THREE.Mesh(new THREE.BoxGeometry(14, 16, 14), castleMat);
-    keep.position.set(0, 8, -300);
-    keep.castShadow = true;
-    castle.add(keep);
-    for (const cx of [-6, 6]) {
-      for (const cz of [-6, 6]) {
-        const tower = new THREE.Mesh(new THREE.BoxGeometry(3, 12, 3), castleMat);
-        tower.position.set(cx, 6, cz);
-        tower.castShadow = true;
-        castle.add(tower);
-        const roof = new THREE.Mesh(new THREE.ConeGeometry(2, 4, 4), new THREE.MeshStandardMaterial({ color: 0x8b4510 }));
-        roof.position.set(cx, 13, cz);
-        castle.add(roof);
-      }
-    }
-    castle.position.set(0, ground.position.y + 0.1, -300);
-    castle.userData.cityDecor = true;
-    scene.add(castle);
-    registerStageAnimation(castle, { rotationSpeed: 0.005 });
-
-    // Пшеничные снопики/кусты по краям (InstancedMesh для производительности)
-    const wheatGeo = new THREE.ConeGeometry(0.25, 1.2, 6);
-    const wheatMat = new THREE.MeshStandardMaterial({ color: 0xe6c85a, roughness: 0.9 });
-    const wheat = new THREE.InstancedMesh(wheatGeo, wheatMat, 60);
-    const wDummy = new THREE.Object3D();
-    for (let i = 0; i < 60; i++) {
-      const sx = (Math.random() - 0.5) * 150;
-      const sz = -20 - Math.random() * 280;
-      if (Math.abs(sx) < 10 && sz > -120 && sz < -40) continue; // не на дороге
-      wDummy.position.set(sx, ground.position.y + 0.6, sz);
-      wDummy.rotation.y = Math.random() * Math.PI * 2;
-      const s = 0.7 + Math.random() * 0.6;
-      wDummy.scale.set(s, s, s);
-      wDummy.updateMatrix();
-      wheat.setMatrixAt(i, wDummy.matrix);
-    }
-    wheat.userData.cityDecor = true;
-    scene.add(wheat);
-
-    addFloatingStageMarker(-15, 4, -80, 0xe6c85a, 1.0);
-    addFloatingStageMarker(15, 4, -140, 0xd4b46a, 0.9);
-    addFloatingStageMarker(0, 6, -260, 0xf0c050, 1.2);
-
+    // декорации нарисованы в backgrounds.js
   }
 
   function makePedestrian(shirtColor) {
@@ -3299,112 +3203,7 @@ function enterSpaceMode() {
     dir.intensity = 0.7;
     upgradeLine.textContent = "Космос: планеты, астероиды и звёзды! 🚀";
 
-    const astGeo = new THREE.DodecahedronGeometry(0.6, 0);
-    const astMat = new THREE.MeshStandardMaterial({ color: 0x8b7355, roughness: 0.95 });
-    const asteroids = new THREE.InstancedMesh(astGeo, astMat, 24);
-    const dummy = new THREE.Object3D();
-    const astData = [];
-    for (let i = 0; i < 24; i++) {
-      const aa = Math.random() * Math.PI * 2;
-      const ar = 35 + Math.random() * 45;
-      dummy.position.set(Math.cos(aa) * ar, (Math.random() - 0.5) * 25, -120 - Math.random() * 70);
-      dummy.rotation.set(Math.random()*3, Math.random()*3, Math.random()*3);
-      const s = 0.5 + Math.random() * 0.8;
-      dummy.scale.set(s, s, s);
-      dummy.updateMatrix();
-      asteroids.setMatrixAt(i, dummy.matrix);
-      astData.push({ rot: new THREE.Euler(Math.random(), Math.random(), Math.random()), rotSpeed: new THREE.Euler(Math.random()*0.03, Math.random()*0.03, Math.random()*0.03) });
-    }
-    asteroids.userData.spaceDecor = true;
-    scene.add(asteroids);
-
-    const gasGiant = new THREE.Mesh(
-      new THREE.SphereGeometry(18, 24, 24),
-      new THREE.MeshStandardMaterial({ color: 0xe67e22, emissive: 0x8b4510, emissiveIntensity: 0.4, roughness: 0.7 })
-    );
-    gasGiant.position.set(45, 15, -150);
-    gasGiant.userData.spaceDecor = true;
-    scene.add(gasGiant);
-    const ring = new THREE.Mesh(
-      new THREE.RingGeometry(22, 34, 32),
-      new THREE.MeshBasicMaterial({ color: 0xd4a373, transparent: true, opacity: 0.5, side: THREE.DoubleSide })
-    );
-    ring.position.copy(gasGiant.position);
-    ring.rotation.x = Math.PI / 2.2;
-    ring.rotation.y = 0.25;
-    ring.userData.spaceDecor = true;
-    scene.add(ring);
-    const greenPlanet = new THREE.Mesh(
-      new THREE.SphereGeometry(10, 24, 24),
-      new THREE.MeshStandardMaterial({ color: 0x2ecc71, emissive: 0x27ae60, emissiveIntensity: 0.3, roughness: 0.6 })
-    );
-    greenPlanet.position.set(-50, 5, -120);
-    greenPlanet.userData.spaceDecor = true;
-    scene.add(greenPlanet);
-    const moon = new THREE.Mesh(
-      new THREE.SphereGeometry(2.5, 16, 16),
-      new THREE.MeshStandardMaterial({ color: 0xcccccc, roughness: 0.8 })
-    );
-    moon.position.set(-42, 8, -115);
-    moon.userData.spaceDecor = true;
-    scene.add(moon);
-    const cometTail = new THREE.Mesh(
-      new THREE.ConeGeometry(0.15, 4, 8),
-      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8 })
-    );
-    cometTail.position.set(-85, 12, -140);
-    cometTail.rotation.set(Math.PI / 2, 0.3, 0);
-    cometTail.userData.spaceDecor = true;
-    scene.add(cometTail);
-    const starGeo = new THREE.BufferGeometry();
-    const starPos = [];
-    for (let i = 0; i < 200; i++) {
-      starPos.push((Math.random()-0.5)*220, Math.random()*90+5, -100-Math.random()*120);
-    }
-    starGeo.setAttribute("position", new THREE.Float32BufferAttribute(starPos, 3));
-    const starPoints = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xaaddff, size: 0.35, transparent: true, opacity: 0.9 }));
-    starPoints.userData.spaceDecor = true;
-    scene.add(starPoints);
-    const nebulaColors = [0x6633aa, 0x2255aa, 0xaa3366, 0x33aa88];
-    for (let i = 0; i < 4; i++) {
-      const nc = nebulaColors[i % nebulaColors.length];
-      const neb = new THREE.Mesh(
-        new THREE.SphereGeometry(10 + Math.random()*8, 12, 12),
-        new THREE.MeshBasicMaterial({ color: nc, transparent: true, opacity: 0.10 })
-      );
-      neb.position.set((Math.random()-0.5)*140, 15+Math.random()*40, -130-Math.random()*80);
-      neb.userData.spaceDecor = true;
-      scene.add(neb);
-    }
-    const pcolors = [0x2266aa, 0x338844, 0x886633, 0x44aaff];
-    for (let i = 0; i < 4; i++) {
-      const pl = new THREE.Mesh(new THREE.SphereGeometry(2 + Math.random()*3, 14, 14), new THREE.MeshStandardMaterial({ color: pcolors[i], emissive: pcolors[i], emissiveIntensity: 0.2 }));
-      pl.position.set((Math.random()-0.5)*70, 10+Math.random()*30, -80-Math.random()*50);
-      pl.userData.spaceDecor = true;
-      scene.add(pl);
-    }
-    addFloatingStageMarker(-17, 11, -68, 0x66d9ff, 1.1);
-    addFloatingStageMarker(18, 20, -95, 0xc06bff, 0.8);
-
-    const startT = performance.now();
-    (function animateAsteroids() {
-      const t = (performance.now() - startT) / 1000;
-      for (let i = 0; i < 24; i++) {
-        const d = astData[i];
-        dummy.position.set(0,0,0);
-        dummy.rotation.set(d.rot.x + t*d.rotSpeed.x, d.rot.y + t*d.rotSpeed.y, d.rot.z + t*d.rotSpeed.z);
-        dummy.updateMatrix();
-        asteroids.setMatrixAt(i, dummy.matrix);
-      }
-      asteroids.instanceMatrix.needsUpdate = true;
-      cometTail.rotation.y += 0.02;
-      cometTail.rotation.x += 0.015;
-      greenPlanet.rotation.y += 0.005;
-      gasGiant.rotation.y += 0.003;
-      ring.rotation.y += 0.004;
-      moon.rotation.y += 0.002;
-      requestAnimationFrame(animateAsteroids);
-    })();
+    // декорации нарисованы в backgrounds.js
   }
 
 function enterPlanetMode() {
@@ -3583,6 +3382,9 @@ function enterPlanetMode() {
 
   }
 function enterCityMode() {
+    // убираем декорации поля, иначе они остаются внутри города
+    scene.children.slice().forEach((o) => { if (o.userData && o.userData.cityDecor) scene.remove(o); });
+    cityDecor = []; cityCars = []; cityPedestrians = [];
     setActiveStage("city");
     stageAmbientRef.current = 0.45;
     stageHemiRef.current = 0.3;
@@ -3607,72 +3409,14 @@ function enterCityMode() {
     dir.intensity = 0.6;
     upgradeLine.textContent = "Неон-сити: башни и рекламные огни! 🏙️";
 
-    const cityGround = new THREE.Mesh(new THREE.PlaneGeometry(400, 400, 24, 24), new THREE.MeshStandardMaterial({ color: 0x110a1a, roughness: 0.9 }));
-    cityGround.rotation.x = -Math.PI / 2;
-    cityGround.position.y = ground.position.y;
-    cityGround.receiveShadow = true;
-    cityGround.userData.cityDecor = true;
-    scene.add(cityGround);
-
-    const towerGeo = new THREE.BoxGeometry(5, 1, 5);
-    const towerMat = new THREE.MeshStandardMaterial({ color: 0x1a0d1a, roughness: 0.85 });
-    const towers = new THREE.InstancedMesh(towerGeo, towerMat, 24);
-    const tDummy = new THREE.Object3D();
-    const towerHeights = [];
-    for (let i = 0; i < 24; i++) {
-      const h = 8 + Math.random() * 20;
-      towerHeights.push(h);
-      const sx = (Math.random() - 0.5) * 90;
-      const sz = -30 - Math.random() * 260;
-      tDummy.position.set(sx, ground.position.y + h / 2, sz);
-      tDummy.scale.set(1, h, 1);
-      tDummy.updateMatrix();
-      towers.setMatrixAt(i, tDummy.matrix);
-    }
-    towers.userData.cityDecor = true;
-    scene.add(towers);
-
-    const neonColors = [0x00ffff, 0xff44cc, 0xffff00, 0x00ffff, 0xff44cc];
-    for (let i = 0; i < 24; i += 2) {
-      const h = towerHeights[i];
-      const edgeGeo = new THREE.BoxGeometry(5.2, h + 0.2, 5.2);
-      const edgeMat = new THREE.MeshBasicMaterial({ color: neonColors[i % neonColors.length], transparent: true, opacity: 0.6 });
-      const edge = new THREE.Mesh(edgeGeo, edgeMat);
-      edge.position.set(((i % 4) - 1.5) * 30, ground.position.y + h / 2, -40 - i * 11);
-      edge.userData.cityDecor = true;
-      scene.add(edge);
-      registerStageAnimation(edge, { pulseMaterials: [edgeMat], pulseSpeed: 1.5 });
-    }
-
-    const winColors = [0x00ffff, 0xff44cc, 0xffff00];
-    for (let i = 0; i < 48; i++) {
-      const sx = (Math.random() - 0.5) * 70;
-      const sz = -50 - Math.random() * 220;
-      const wy = 2 + Math.floor(Math.random() * 8) * 2.4;
-      const win = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.9), new THREE.MeshBasicMaterial({ color: winColors[i % 3], transparent: true, opacity: 0.7 }));
-      win.position.set(sx, ground.position.y + wy, sz + (i % 2 === 0 ? 0.4 : -0.4));
-      win.userData.cityDecor = true;
-      scene.add(win);
-      registerStageAnimation(win, { pulseMaterials: [win.material], pulseSpeed: 1.2 + Math.random() * 0.8 });
-    }
-
-    const dome = new THREE.Mesh(new THREE.SphereGeometry(100, 20, 12, 0, Math.PI * 2, Math.PI * 0.6, Math.PI * 0.4), new THREE.MeshBasicMaterial({ color: 0x8a1aa8, side: THREE.BackSide }));
-    dome.position.set(0, ground.position.y - 50, 0);
-    dome.userData.cityDecor = true;
-    scene.add(dome);
-    registerStageAnimation(dome, { rotationSpeed: 0.003 });
-
-    addFloatingStageMarker(-15, 5, -70, 0x00ffff, 1.0);
-    addFloatingStageMarker(15, 5, -120, 0xff44cc, 0.9);
-    addFloatingStageMarker(0, 6, -180, 0xffff00, 1.1);
-
+    // декорации нарисованы в backgrounds.js
   }
 
 
   // Финализация переходной кат-сцены: чистим декор старого мира и входим в новый (видео или 3D)
   function finishCinematic(kind) {
     if (!new Set(["space", "planet", "field", "city"]).has(kind)) return;
-    const chainToPlanet = kind === "space" && level >= 20 && !planetCinematicDone;
+    const chainToPlanet = false; // при прыжке через уровни сразу запускается перелёт
     if (kind === "planet") {
       planetSceneObjects.filter((object) => !object.userData.planetRoadDetail).forEach((object) => {
         scene.remove(object);
@@ -3725,7 +3469,7 @@ function enterCityMode() {
     planetGround = null;
     scene.children.slice().forEach((o) => { if (o.userData && o.userData.isShip) scene.remove(o); }); // фикс: убираем старый корабль
     spaceship = null; // старый корабль больше не «висит в фоне»
-    if (kind === "planet") { planetCinematicDone = true; enterPlanetMode(); }
+    if (kind === "planet") { planetCinematicDone = true; spaceCinematicDone = true; enterFieldMode(); }
      else if (kind === "field") { enterFieldMode(); }
      else if (kind === "city") { cityCinematicDone = true; enterCityMode(); }
      else { spaceCinematicDone = true; enterSpaceMode(); }
@@ -3737,9 +3481,17 @@ function enterCityMode() {
     camera.lookAt(0, 0, 0);
   }
 
+  // Переходы только на уровнях 5 (космос), 20 (поле) и 50 (город).
+  function checkStageTransition() {
+    if (cinematicStarted || cinematic) return;
+    const rank = { space: 1, field: 2, city: 3 }; // стартовая сцена в коде называется "planet"
+    const next = level >= 50 ? "city" : level >= 20 ? "planet" : level >= 5 ? "space" : null;
+    if (next && rank[next === "planet" ? "field" : next] > (rank[activeStage] || 0)) startCinematic(next); // "planet" = перелёт на поле
+  }
   function startCinematic(kind) {
     if (!new Set(["space", "planet", "field", "city"]).has(kind)) return;
     if (cinematic) return;
+    cinematicStarted = true; // сразу, чтобы переход не запустился дважды за время затемнения
     // —— ЗАТЕМНЕНИЕ ЭКРАНА (переход) ——
     startFadeTransition(() => {
       const started = startCinematicInner(kind);
@@ -3939,7 +3691,7 @@ function enterCityMode() {
     if (cutsceneVideoEl) return cutsceneVideoEl;
     cutsceneVideoEl = document.createElement("video");
     cutsceneVideoEl.id = "cutsceneVideo";
-    cutsceneVideoEl.style.cssText = "position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:870;background:#000;display:none;";
+    cutsceneVideoEl.style.cssText = "position:fixed;inset:0;width:100%;height:100%;object-fit:contain;z-index:870;background:#000;display:none;";
     cutsceneVideoEl.playsInline = true;
     cutsceneVideoEl.muted = false; // звук видео как в кат-сценах
     document.body.appendChild(cutsceneVideoEl);
@@ -3954,31 +3706,24 @@ function enterCityMode() {
       const el = ensureCutsceneVideoEl();
       cutsceneVideoMode = kind;
       cutsceneVideoDone = onEnd || null;
+      el.muted = false;
       el.src = src;
       el.style.display = "block";
       el.onended = () => endCutsceneVideo();
-      el.onerror = () => endCutsceneVideo(true); // недоступное видео переключает кат-сцену на 3D-фолбэк
-      let playAttempt;
-      try {
-        playAttempt = el.play();
-      } catch (error) {
-        console.warn("Cutscene video could not start; using 3D fallback.", error);
-        endCutsceneVideo(true);
-        return false; // видео не удалось — использовать 3D-фолбэк
-      }
-      if (playAttempt && typeof playAttempt.then === "function") {
+      el.onerror = () => endCutsceneVideo(); // нет файла: пропускаем ролик // недоступное видео переключает кат-сцену на 3D-фолбэк
+      const playAttempt = el.play();
+      if (playAttempt) {
         playAttempt.then(() => {
           if (cutsceneVideoMode === kind) cutsceneVideoStarted = true;
         }).catch((error) => {
-          console.warn("Cutscene video was blocked; using 3D fallback.", error);
-          endCutsceneVideo(true);
+          // браузер запретил звук: пробуем без звука, иначе пропускаем ролик
+          if (cutsceneVideoMode !== kind) return;
+          el.muted = true;
+          el.play().catch(() => endCutsceneVideo());
         });
-        return false; // асинхронное воспроизведение — пусть 3D-фолбэк покажет сцену, видео может появиться поверх
-      } else {
-        cutsceneVideoStarted = true;
       }
-      return true;
-    } catch (e) { return false; }
+      return true; // пока идёт видео, 3D-сцена не запускается
+    } catch (e) { cutsceneVideoDone = null; endCutsceneVideo(true); return false; }
   }
 
   function endCutsceneVideo(silent) {
