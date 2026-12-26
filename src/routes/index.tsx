@@ -1,5 +1,4 @@
 import { createFileRoute, Link, useNavigate, useSearch } from "@tanstack/react-router";
-import { getEventSettings } from "@/lib/admin.functions";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -27,10 +26,11 @@ import {
 } from "../lib/products";
 import { createOrder, debugEnv, getMeetingTimes, getCategoryOrder } from "../lib/orders.functions";
 import { toast, Toaster } from "sonner";
-import { FallingEffects } from "../components/FallingEffects";
 import { LoveVapeLogo } from "../components/LoveVapeLogo";
 import { HangingBulbContact } from "../components/HangingBulbContact";
 import { NewsCarousel } from "../components/NewsCarousel";
+import { EventCountdown, EventPromo } from "../components/EventDecor";
+import { useEventTheme } from "../components/EventTheme";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../components/ui/dialog";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "../components/ui/sheet";
 import { Skeleton } from "../components/ui/skeleton";
@@ -59,24 +59,16 @@ export const Route = createFileRoute("/")({
     sort: typeof search.sort === "string" ? search.sort : "default",
   }),
   component: function IndexRoute() {
-    const [snowActive, setSnowActive] = useState<boolean | undefined>(undefined);
     return (
       <CartProvider>
-        <FallingEffects onSnowChange={setSnowActive} />
-        <Shop snowActive={snowActive} />
+        <Shop />
         <Toaster position="top-center" theme="dark" richColors />
       </CartProvider>
     );
   },
 });
 
-export function Shop({
-  snowActive,
-  eventPreview,
-}: {
-  snowActive?: boolean;
-  eventPreview?: boolean;
-}) {
+export function Shop({ basePath = "/" }: { basePath?: string }) {
   // Shop is reused on /event preview, so reading search via Route.useSearch()
   // would fail there because the active route is not "/".
   const search = useSearch({ strict: false }) as {
@@ -90,7 +82,7 @@ export function Shop({
   const setParams = useCallback(
     (patch: Record<string, string>) => {
       navigate({
-        to: "/",
+        to: basePath,
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         search: (prev: any) => ({ ...prev, ...patch }),
         replace: true,
@@ -109,25 +101,7 @@ export function Shop({
   const sort = search.sort || "default";
   const setSort = (v: string) => setParams({ sort: v });
 
-  const [eventSettings, setEventSettings] = useState<
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    any
-  >(null);
-  const getEvt = useServerFn(getEventSettings);
-  useEffect(() => {
-    getEvt()
-      .then((s) => setEventSettings(s))
-      .catch(() => setEventSettings(null));
-  }, [getEvt]);
-
-  const eventEnabled = !!eventSettings?.enabled || !!eventPreview;
-  const eventStart = eventSettings ? new Date(eventSettings.start_at).getTime() : 0;
-  const eventEnd = eventSettings ? new Date(eventSettings.end_at).getTime() : 0;
-  const now = Date.now();
-  const eventThemeActive =
-    eventPreview ||
-    (eventEnabled && eventStart > 0 && now >= eventStart && (eventEnd === 0 || now <= eventEnd));
-  const eventTimerVisible = eventEnabled && !eventPreview && eventStart > 0 && now < eventStart;
+  const { snowActive, eventThemeActive, eventTimerVisible, eventStart } = useEventTheme();
   const [cartOpen, setCartOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
@@ -381,89 +355,8 @@ export function Shop({
   return (
     <div className="min-h-screen bg-background text-foreground pb-32 sm:pb-24">
       <Header onOpenCart={() => setCartOpen(true)} snowActive={snowActive} />
-      {eventThemeActive && (
-        <div className="fixed inset-0 pointer-events-none z-[45] overflow-hidden">
-          <div className="absolute inset-0 event-ambient event-ambient-winter" />
-          {/* Гирлянда на шапке сайта */}
-          <EventGarland top={0} />
-          {/* Снеговики — большие у краёв */}
-          <div className="absolute top-14 left-3 text-3xl sm:text-4xl snowman-float">⛄</div>
-          <div className="hidden sm:block absolute top-16 right-4 text-3xl sm:text-4xl snowman-float snowman-tilt">
-            ⛄
-          </div>
-          {/* Мелкие снеговики, плывущие через экран */}
-          <div
-            className="absolute bottom-24 left-0 text-xl sm:text-2xl snowman-drift"
-            style={{ animationDelay: "0s" }}
-          >
-            ⛄
-          </div>
-          <div
-            className="hidden sm:block absolute bottom-10 left-0 text-2xl sm:text-3xl snowman-drift snowman-drift-reverse"
-            style={{ animationDelay: "5s" }}
-          >
-            ⛄
-          </div>
-          <div
-            className="absolute bottom-1/3 left-0 text-lg sm:text-xl snowman-drift snowman-drift-reverse"
-            style={{ animationDelay: "2s" }}
-          >
-            ⛄
-          </div>
-          {/* Летающие подарки */}
-          <div className="absolute top-1/4 right-0 text-xl sm:text-2xl gift-drift">🎁</div>
-          <div
-            className="hidden sm:block absolute top-1/2 right-0 text-lg sm:text-xl gift-drift gift-drift-reverse"
-            style={{ animationDelay: "3s" }}
-          >
-            🎁
-          </div>
-          {/* Снежинки-декор у углов */}
-          <div className="hidden sm:block absolute top-32 left-1/3 text-xl snowflake-spin">❄️</div>
-          <div
-            className="hidden sm:block absolute top-40 right-1/4 text-lg snowflake-spin"
-            style={{ animationDelay: "1.5s" }}
-          >
-            ❄️
-          </div>
-          <div
-            className="absolute top-24 left-10 text-lg snowflake-spin"
-            style={{ animationDelay: "3s" }}
-          >
-            ❄️
-          </div>
-          <div
-            className="absolute top-1/3 right-10 text-xl snowflake-spin"
-            style={{ animationDelay: "2s" }}
-          >
-            ❄️
-          </div>
-        </div>
-      )}
       {eventTimerVisible && <EventCountdown target={eventStart} />}
-      {eventThemeActive && (
-        <div className="max-w-5xl mx-auto px-4 mt-4">
-          <div className="relative rounded-xl border border-sky-500/40 bg-gradient-to-r from-sky-500/10 via-emerald-500/10 to-sky-500/10 px-4 py-3 text-center overflow-hidden">
-            <span className="absolute top-0 left-0 text-2xl opacity-30 pointer-events-none select-none">
-              🎄
-            </span>
-            <span className="absolute top-0 right-0 text-2xl opacity-30 pointer-events-none select-none">
-              🎄
-            </span>
-            <div className="font-display text-2xl sm:text-3xl text-sky-200 drop-shadow-[0_0_12px_rgba(120,200,255,0.7)]">
-              ⛄ С Новым годом! ⛄
-            </div>
-          </div>
-          <div className="mt-3 flex justify-center">
-            <Link
-              to="/game"
-              className="inline-flex items-center gap-2 rounded-full bg-sky-500 px-5 py-2 font-bold text-black shadow-lg shadow-sky-500/30 transition hover:bg-sky-400"
-            >
-              🎮 Играть в новогоднюю игру
-            </Link>
-          </div>
-        </div>
-      )}
+      {eventThemeActive && <EventPromo />}
       <NewsCarousel />
       <div id="catalog" className="mt-4 sm:mt-6">
         <h2 className="font-display text-2xl sm:text-3xl text-foreground">
@@ -1671,66 +1564,4 @@ function Footer() {
     </footer>
   );
 }
-// Новогодняя гирлянда: лампочки-кружочки под шапкой сайта
-export function EventGarland({ top = 0 }: { top?: number }) {
-  const bulbs = [
-    "#ff3b3b",
-    "#ffd60a",
-    "#32d74b",
-    "#0a84ff",
-    "#ff9f0a",
-    "#ff375f",
-    "#bf5af2",
-    "#32d74b",
-    "#ffd60a",
-    "#0a84ff",
-    "#ff9f0a",
-    "#ff3b3b",
-    "#bf5af2",
-    "#32d74b",
-    "#0a84ff",
-  ];
-  return (
-    <div className="event-garland" style={{ top }} aria-hidden="true">
-      <div className="event-garland-wire" />
-      {bulbs.map((color, i) => (
-        <span
-          key={i}
-          className="event-garland-bulb"
-          style={{
-            left: `${(i / (bulbs.length - 1)) * 100}%`,
-            top: `${Math.sin((i / (bulbs.length - 1)) * Math.PI) * 14 + 6}px`,
-            background: color,
-            boxShadow: `0 0 8px 2px ${color}`,
-            animationDelay: `${(i % 5) * 0.35}s`,
-          }}
-        />
-      ))}
-    </div>
-  );
-}
 
-export function EventCountdown({ target }: { target: number }) {
-  const [now, setNow] = useState(Date.now());
-  useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(id);
-  }, []);
-  const diff = Math.max(0, target - now);
-  const days = Math.floor(diff / 86400000);
-  const hours = Math.floor((diff % 86400000) / 3600000);
-  const mins = Math.floor((diff % 3600000) / 60000);
-  const secs = Math.floor((diff % 60000) / 1000);
-  return (
-    <div className="max-w-5xl mx-auto px-4 mt-4">
-      <div className="rounded-xl border border-sky-500/40 bg-sky-500/10 px-4 py-3 text-center">
-        <div className="text-sm uppercase tracking-widest text-sky-300 font-bold">
-          До начала новогоднего ивента
-        </div>
-        <div className="font-display text-2xl text-sky-200 mt-1">
-          {days}д {hours}ч {mins}м {secs}с
-        </div>
-      </div>
-    </div>
-  );
-}

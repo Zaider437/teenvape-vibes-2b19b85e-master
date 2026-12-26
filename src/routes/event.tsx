@@ -1,7 +1,5 @@
-import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { CartProvider } from "../lib/cart";
-import { FallingEffects } from "../components/FallingEffects";
 import { Toaster } from "sonner";
 import { Shop } from "./index";
 
@@ -15,14 +13,17 @@ export const Route = createFileRoute("/event")({
       },
     ],
   }),
-  component: () => {
-    const [snowActive, setSnowActive] = useState<boolean | undefined>(undefined);
-    return (
-      <CartProvider>
-        <FallingEffects onSnowChange={setSnowActive} forceSnow />
-        <Shop snowActive={snowActive} eventPreview />
-        <Toaster position="top-center" theme="dark" richColors />
-      </CartProvider>
-    );
-  },
+  validateSearch: (search: Record<string, unknown>) => ({
+    category: typeof search.category === "string" ? search.category : "all",
+    brand: typeof search.brand === "string" ? search.brand : "all",
+    flavor: typeof search.flavor === "string" ? search.flavor : "all",
+    q: typeof search.q === "string" ? search.q : "",
+    sort: typeof search.sort === "string" ? search.sort : "default",
+  }),
+  component: () => (
+    <CartProvider>
+      <Shop basePath="/event" />
+      <Toaster position="top-center" theme="dark" richColors />
+    </CartProvider>
+  ),
 });
