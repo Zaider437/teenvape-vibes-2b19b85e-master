@@ -2142,92 +2142,11 @@ return g;
   function update(dt) {
     if (state !== "playing") return;
     const frameScale = Math.min(2, Math.max(0, dt / (1000 / 60)));
-    updateIntroCutscene();
-     if (cinematic) {
-       // —— Реально проигрываемое видео блокирует 3D-кат-сцену; заблокированное видео переключается на 3D-фолбэк ——
-       if (cutsceneVideoMode && cutsceneVideoStarted && !document.hidden) return;
-       if (cutsceneVideoMode && !cutsceneVideoStarted) endCutsceneVideo(true);
-       const t = (performance.now() - cinematic.start) / 1000;
-       const cinematicDur = cinematicKind === "space" ? 7.2 : 4.2;
-       if (cinematicKind === "planet") {
-         const launch = Math.min(1, t / 3.4);
-         const ease = launch * launch * (3 - 2 * launch);
-         const approachReveal = Math.min(1, Math.max(0, (t - cinematicDur + 0.65) / 0.65));
-         const approachEase = approachReveal * approachReveal * (3 - 2 * approachReveal);
-         planetSceneObjects.forEach((object) => {
-           if (object.userData.castleDetail) object.visible = approachReveal > 0.38;
-           else if (object.userData.stageDecoration) object.visible = approachReveal > 0.25;
-           else if (!object.userData.planetRoadDetail) object.visible = approachReveal > 0.01;
-         });
-         if (planetGround) planetGround.material.opacity = approachEase;
-         if (spaceship) {
-           const closeApproach = Math.max(0, (t - 2.7) / 1.5);
-           spaceship.visible = closeApproach < 1;
-           spaceship.position.set(0, 5 + ease * 28 + Math.sin(t * 3) * 0.18, -18 - ease * 36 - closeApproach * 46);
-           spaceship.rotation.x = -0.16 - ease * 0.12;
-           spaceship.rotation.z = Math.sin(t * 1.5) * 0.035;
-           if (spaceship.userData.engines) spaceship.userData.engines.forEach((engine) => { engine.scale.set(1 + ease * 1.5, 1 + ease * 2.8, 1 + ease * 1.5); });
-         }
-         if (player && player.mesh) {
-           player.mesh.visible = true;
-           player.mesh.position.set(0, 1.4 + Math.sin(t * 2.5) * 0.08, -8);
-           player.mesh.rotation.y = Math.sin(t * 0.8) * 0.05;
-         }
-       } else if (cinematicKind === "space") {
-         const groundY = -(H / 2) * SCALE - 0.6;
-         const flight = Math.min(1, Math.max(0, (t - 2.6) / 3.9));
-         if (t < 2.6) {
-           const hover = Math.sin(t * 2) * 0.3;
-           if (spaceship) {
-             spaceship.position.set(0, groundY + 2.3 + hover, -18);
-             spaceship.rotation.set(-Math.PI / 2, 0, Math.sin(t * 1.4) * 0.035);
-             spaceship.visible = true;
-             if (spaceship.userData.engines) spaceship.userData.engines.forEach((engine) => { engine.scale.set(1, 1.25 + Math.sin(t * 7) * 0.15, 1); });
-           }
-           if (player && player.mesh) {
-             const walk = Math.min(1, t / 2.3);
-             const ease = walk * walk;
-             player.mesh.visible = true;
-             player.mesh.position.set(screenToWorldX(player.x) * (1 - ease), screenToWorldY(player.y) * (1 - ease) + ease * (groundY + 0.8 + Math.abs(Math.sin(t * 6)) * 0.12), -ease * 13);
-             player.mesh.rotation.y = Math.sin(t * 6) * 0.12;
-             player.mesh.scale.setScalar(1 - ease * 0.18);
-           }
-         } else if (t < 3.2 && player && player.mesh) {
-           player.mesh.visible = true;
-           player.mesh.position.set(0, groundY + 0.7, -14);
-           player.mesh.scale.setScalar(Math.max(0.05, 0.82 * (1 - Math.min(1, (t - 2.6) / 0.6))));
-         }
-         if (t >= 3.2 && player && player.mesh) player.mesh.visible = false;
-         if (t >= 2.6) {
-           const ease = flight * flight;
-           if (spaceship) {
-             spaceship.visible = flight < 1;
-             spaceship.position.set(Math.sin(t * 1.2) * 0.5, groundY + 2.3 + ease * 52, -18 - ease * 7);
-             spaceship.rotation.set(-Math.PI / 2 + ease * 0.24, 0, Math.sin(t * 1.5) * 0.025);
-             if (spaceship.userData.engines) spaceship.userData.engines.forEach((engine) => { engine.scale.set(1 + ease, 1 + ease * 2.4, 1 + ease); });
-             if (flight > 0.1 && Math.random() < 0.7) addParticles(W / 2 + (Math.random() - 0.5) * 90, H * 0.75 + Math.random() * 50, Math.random() > 0.5 ? 0x73ddff : 0xffaa55, 2);
-           }
-           if (flight >= 1) {
-             finishCinematic("space");
-             return;
-           }
-         }
-       }
-       // —— СтАРЫЙ УГОЛ КАМЕРЫ: широкий боковой пролёт, как было до коммита 11e506d ——
-       const zoomFactor = 1 + Math.min(1, t / (cinematicDur * 0.75)) * 0.8;
-       if (cinematicKind === "space") {
-         camera.position.set(-18 * zoomFactor, 16 * zoomFactor, 38 - zoomFactor * 6);
-         camera.lookAt(0, 8 * zoomFactor, -30);
-       } else if (cinematicKind === "planet") {
-         camera.position.set(-14 * zoomFactor, 10 + zoomFactor * 8, 26 - zoomFactor * 4);
-         camera.lookAt(0, 6 * zoomFactor, -40);
-       } else if (cinematicKind === "city") {
-         camera.position.set(-20 * zoomFactor, 14 * zoomFactor, 30 - zoomFactor * 5);
-         camera.lookAt(0, 9 * zoomFactor, -36);
-       }
-       if (cinematicKind !== "space" && t >= cinematicDur) finishCinematic(cinematicKind);
-       return;
-     }
+    if (cinematic) {
+      if (cutsceneVideoMode) return;
+      finishCinematic(cinematicKind);
+      return;
+    }
 
     if (reloading && performance.now() >= reloadUntil) {
       reloading = false;
@@ -3921,7 +3840,7 @@ for (const h of houses) {
     // Кат-сцена скрывает декор до посадки; после неё включаем локальные источники света.
     planetSceneObjects.push(castleBeacon, roadsideGlow, roadsideGlow2);
   }
-  // Финализация переходной кат-сцены: чистим декор старого мира и входим в новый (видео или 3D)
+  // Финализация переходной кат-сцены: чистим декор старого мира и входим в новый (видео)
   function finishCinematic(kind) {
     if (!new Set(["space", "planet", "city"]).has(kind)) return;
     const chainToPlanet = kind === "space" && level >= 20 && !planetCinematicDone;
@@ -4018,29 +3937,7 @@ for (const h of houses) {
     bonusTimer = 5000;
     cinematicStarted = true;
     upgradeLine.textContent = kind === "planet" ? "Уровень 20: новый мир! 🪐" : kind === "city" ? "Уровень 50: въезжаем в город! 🏙️" : "Уровень 5: запуск! 🚀";
-    // —— Видео-кат-сцена вместо 3D-постановки; если видео нет — откат на старую 3D-сцену ——
-    const videoOk = playCutsceneVideo(kind, () => {
-      // конец видео — финализируем переход в новый мир
-      finishCinematic(kind);
-    });
-    if (videoOk) return true; // видео играет чисто, без текста поверх
-    // фолбэк — 3D-постановка (корабль и т.д.)
-    spaceship = makeSpaceship();
-    spaceship.position.set(0, kind === "planet" ? -4 : (-(H / 2) * SCALE - 0.6) + 1.5, kind === "planet" ? 0 : -18);
-    spaceship.scale.setScalar(kind === "planet" ? 0.7 : 0.6);
-    // запоминаем, чей это корабль (для перехода 5→20) и скрываем игрока в режимах space/planet
-    spaceship.userData.shipFor = kind;
-    if (player && player.mesh && kind !== "space") player.mesh.visible = false;
-    spawnTimer = 1200;
-    bonusTimer = 5000;
-    cinematicStarted = true;
-    upgradeLine.textContent = kind === "planet" ? "Уровень 20: новый мир! 🪐" : kind === "city" ? "Уровень 50: въезжаем в город! 🏙️" : "Уровень 5: запуск! 🚀";
-    // лорная подводка (только в 3D-фолбэке): текст живёт РОВНО столько, сколько идёт кат-сцена
-    showLoreCaption(kind === "planet"
-      ? "Корабль уносит тебя к планете Вейп-Прайм — источнику всего пара..."
-      : kind === "city"
-        ? "Слизь прорвалась в Неон-Сити. Жители в панике — нужна твоя помощь!"
-        : "Ты идёшь по заснеженной дороге к кораблю инопланетян. Пора посмотреть на мир свыше!"); // без ms — скрытие в конце кат-сцены
+    if (!playCutsceneVideo(kind, () => finishCinematic(kind))) finishCinematic(kind);
     return true;
   }
 
@@ -4185,7 +4082,6 @@ for (const h of houses) {
   const INTRO_GROUND_Y = -(H / 2) * SCALE - 0.6; // уровень земли магазина (общий для setup и update)
   // ================= КАТ-СЦЕНЫ = ВИДЕО (MP4 из /game/cutscenes) =================
   // Кат-сцены рендерятся как видео: вступление, взлёт, полёт к планете, Неон-Сити.
-  // Если видео не загрузилось/нет поддержки — автоматом откатывается на старую 3D-сцену.
   const CUTSCENE_VIDEOS = {
     intro: "cutscenes/cutscene_0_intro.mp4",
     space: "cutscenes/cutscene_5_launch.mp4",
@@ -4208,38 +4104,46 @@ for (const h of houses) {
     return cutsceneVideoEl;
   }
 
-  // показать видео-кат-сцену; onEnd вызывается по окончании видео (или сразу, если видео не загрузилось)
   function playCutsceneVideo(kind, onEnd) {
     const src = CUTSCENE_VIDEOS[kind];
-    if (!src) return false; // нет видео — использовать 3D-сцену
+    if (!src) return false;
     try {
       const el = ensureCutsceneVideoEl();
       cutsceneVideoMode = kind;
       cutsceneVideoDone = onEnd || null;
+      el.muted = false;
       el.src = src;
       el.style.display = "block";
       el.onended = () => endCutsceneVideo();
-      el.onerror = () => endCutsceneVideo(true); // недоступное видео переключает кат-сцену на 3D-фолбэк
+      el.onerror = () => endCutsceneVideo();
       let playAttempt;
       try {
         playAttempt = el.play();
       } catch (error) {
-        console.warn("Cutscene video could not start; using 3D fallback.", error);
+        console.warn("Cutscene video could not start.", error);
         endCutsceneVideo(true);
-        return true;
+        return false;
       }
       if (playAttempt && typeof playAttempt.then === "function") {
         playAttempt.then(() => {
           if (cutsceneVideoMode === kind) cutsceneVideoStarted = true;
         }).catch((error) => {
-          console.warn("Cutscene video was blocked; using 3D fallback.", error);
-          endCutsceneVideo(true);
+          if (cutsceneVideoMode !== kind) return;
+          console.warn("Cutscene audio was blocked; retrying muted.", error);
+          el.muted = true;
+          el.play().then(() => {
+            if (cutsceneVideoMode === kind) cutsceneVideoStarted = true;
+          }).catch(() => endCutsceneVideo());
         });
       } else {
         cutsceneVideoStarted = true;
       }
       return true;
-    } catch (e) { return false; }
+    } catch (e) {
+      cutsceneVideoDone = null;
+      endCutsceneVideo(true);
+      return false;
+    }
   }
 
   function endCutsceneVideo(silent) {
@@ -4263,119 +4167,11 @@ for (const h of houses) {
     introShop.forEach((object) => scene.remove(object));
     introShop = [];
     introCinematic = null;
-    // —— Попытка показать видео-кат-сцену вместо 3D-сцены ——
-    const videoOk = playCutsceneVideo("intro", () => {
-      finishIntroCutscene(); // по окончании видео мгновенно возвращаем игрока на дорогу
-    });
-    if (videoOk) return; // видео играет чисто, без текста поверх
-    // фолбэк — старая 3D-сцена
-    introCinematic = { start: performance.now(), x: player.x, y: player.y };
-    // лорная подводка (только в 3D-фолбэке): текст живёт и исчезает вместе с 3D-сценой
-    showLoreCaption("Выходишь из вейп-шопа «Sweet Santa Hunt».\nПолки уставлены вейпами разных цветов,\nно ваш вейп — единственный живой.\nСанты разбили сани у Свит-Холлоу.\nЗащищай магазин!");
-
-    const vapeColors = [0x2255aa, 0xaa2222, 0x22aa55, 0xaa22aa, 0xaa6622, 0xff66aa, 0x22aaaa, 0xaaaa22];
-    const groundY = INTRO_GROUND_Y; // уровень земли магазина
-
-    // —— Пол и стены магазина ——
-    const floor = new THREE.Mesh(new THREE.BoxGeometry(12, 0.2, 14), new THREE.MeshStandardMaterial({ color: 0x4a3a2a, roughness: 0.8 }));
-    floor.position.set(0, groundY, -5);
-    floor.receiveShadow = true; scene.add(floor); introShop.push(floor);
-
-    const backWall = new THREE.Mesh(new THREE.BoxGeometry(12, 3, 0.3), new THREE.MeshStandardMaterial({ color: 0x2a1a15, roughness: 0.9 }));
-    backWall.position.set(0, groundY + 1.5, -11.5); backWall.receiveShadow = true; scene.add(backWall); introShop.push(backWall);
-
-    const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.3, 3, 14), new THREE.MeshStandardMaterial({ color: 0x2a1a15, roughness: 0.9 }));
-    leftWall.position.set(-6, groundY + 1.5, -5); leftWall.receiveShadow = true; scene.add(leftWall); introShop.push(leftWall);
-
-    const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.3, 3, 14), new THREE.MeshStandardMaterial({ color: 0x2a1a15, roughness: 0.9 }));
-    rightWall.position.set(6, groundY + 1.5, -5); rightWall.receiveShadow = true; scene.add(rightWall); introShop.push(rightWall);
-
-    // —— Стойка-касса спереди ——
-    const counter = new THREE.Group();
-    const counterTop = new THREE.Mesh(new THREE.BoxGeometry(6, 0.5, 1.2), new THREE.MeshStandardMaterial({ color: 0x5a4a3a, roughness: 0.7 }));
-    counterTop.position.set(0, groundY + 0.6, -3); counterTop.castShadow = true; counterTop.receiveShadow = true; counter.add(counterTop);
-    const counterBody = new THREE.Mesh(new THREE.BoxGeometry(6, 1.2, 1.0), new THREE.MeshStandardMaterial({ color: 0x3a2a1a, roughness: 0.8 }));
-    counterBody.position.set(0, groundY + 0.6, -3); counterBody.castShadow = true; counterBody.receiveShadow = true; counter.add(counterBody);
-    counter.position.set(0, 0, -3);
-    scene.add(counter); introShop.push(counter);
-
-    // —— Полки с вейпами разных цветов вдоль задней стены ——
-    for (let i = 0; i < 4; i++) {
-      const shelf = new THREE.Group();
-      const board = new THREE.Mesh(new THREE.BoxGeometry(5, 0.12, 0.45), new THREE.MeshStandardMaterial({ color: 0x3a2a1a, roughness: 0.8 }));
-      board.position.set(0, groundY + 0.8 + i * 0.9, -10.5); board.castShadow = true; board.receiveShadow = true; shelf.add(board);
-      const col = vapeColors[i % vapeColors.length];
-      for (let j = 0; j < 3; j++) {
-        const vape = new THREE.Mesh(new THREE.BoxGeometry(0.3, 1.2, 0.22), new THREE.MeshStandardMaterial({ color: col, metalness: 0.6, roughness: 0.3, emissive: col, emissiveIntensity: 0.3 }));
-        vape.position.set((j - 1) * 1.4, groundY + 0.8 + i * 0.9 + 0.7, -10.1); vape.castShadow = true; shelf.add(vape);
-      }
-      scene.add(shelf); introShop.push(shelf);
-    }
-
-    // —— Витрина у стойки с цветными вейпами ——
-    const vitrine = new THREE.Group();
-    const glass = new THREE.Mesh(new THREE.BoxGeometry(5, 1.4, 0.35), new THREE.MeshStandardMaterial({ color: 0xeeeeee, transparent: true, opacity: 0.35, metalness: 0.9, roughness: 0.1 }));
-    glass.position.set(0, groundY + 1.0, -2.6); glass.castShadow = true; glass.receiveShadow = true; vitrine.add(glass);
-    for (let j = 0; j < 5; j++) {
-      const col = vapeColors[j % vapeColors.length];
-      const vape = new THREE.Mesh(new THREE.BoxGeometry(0.28, 1.1, 0.22), new THREE.MeshStandardMaterial({ color: col, metalness: 0.6, roughness: 0.3, emissive: col, emissiveIntensity: 0.5 }));
-      vape.position.set((j - 2) * 1.15, groundY + 1.0 + 0.65, -2.35); vape.castShadow = true; vitrine.add(vape);
-    }
-    vitrine.position.set(0, 0, -3);
-    scene.add(vitrine); introShop.push(vitrine);
-
-    // —— Вейп игрока начинает у стойки внутри магазина (на полу) ——
-    player.mesh.position.set(0, groundY + 0.6, -2.5);
-    player.mesh.rotation.set(0, Math.PI, 0); // лицом к витрине
-    player.mesh.scale.setScalar(1);
+    if (!playCutsceneVideo("intro", () => finishIntroCutscene())) finishIntroCutscene();
   }
 
-  function updateIntroCutscene() {
-    if (!introCinematic || !player || !player.mesh) return;
-    if (cutsceneVideoMode === "intro" && cutsceneVideoStarted) return; // реально играющее видео приостанавливает 3D-фолбэк
-    const t = (performance.now() - introCinematic.start) / 1000;
-    const DUR = 8;
-    const groundY = INTRO_GROUND_Y;
-    if (t >= DUR) {
-      finishIntroCutscene();
-      return;
-    }
-    const p = Math.min(1, t / (DUR * 0.75)); // выход из магазина за 75% времени
-    const ease = p * p * (3 - 2 * p); // smoothstep
-    // вейп «выходит» из магазина (изнутри витрины) наружу к дороге
-    const sx = screenToWorldX(introCinematic.x);
-    const exitZ = -2.5 + ease * 12; // изнутри магазина (-2.5) наружу к дороге (+12)
-    const s = 0.7 + ease * 0.3;
-    // покачивание «шагом» — вейп идёт, а не скользит
-    const walkBob = Math.abs(Math.sin(t * 7)) * 0.18;
-    const walkTilt = Math.sin(t * 7) * 0.12;
-    // перед выходом за двери — припрыгивание через порог
-    const doorT = Math.min(1, t / 2.2); // двери на z≈+2 (витрина у стойки)
-    const hop = (exitZ > 2 && doorT >= 1) ? Math.abs(Math.sin(t * 10)) * 0.4 : 0;
-    player.mesh.position.set(
-      sx + walkTilt,
-      groundY + 0.6 + walkBob + hop, // на полу магазина + шаг + прыжок через порог
-      exitZ
-    );
-    player.mesh.rotation.y = Math.PI - ease * Math.PI; // поворачиваем от витрины к дороге
-    player.mesh.rotation.z = Math.sin(t * 7) * 0.06; // лёгкое раскачивание корпуса при шаге
-    player.mesh.scale.setScalar(s);
-    // —— Камера: ВСЯ сцена от 1-го лица (глаза вейпа) ——
-    const camY = groundY + 2.0;
-    const camZ = exitZ + 1.4; // камера чуть позади вейпа (затылок)
-    camera.position.set(sx, camY, camZ);
-    // фаза 1 (<40%): смотрим на полки/витрину, потом голова поворачивается к дороге
-    if (ease < 0.4) {
-      camera.lookAt(0, groundY + 1.0, -10); // полки и витрина
-    } else {
-      const q = (ease - 0.4) / 0.6; // 0..1 плавный поворот головы
-      const lookZ = exitZ + (6 + q * 10); // взгляд уходит вперёд по дороге
-      const lookX = sx + q * 2.5; // чуть в сторону дороги
-      camera.lookAt(lookX, camY - q * 0.6, lookZ);
-    }
-  }
 
-  // Финал вступительной кат-сцены: вернуть игрока на дорогу и убрать магазин (видео или 3D)
+  // Финал вступительной кат-сцены: вернуть игрока на дорогу и убрать магазин (видео)
   function finishIntroCutscene() {
     if (introShop.length) {
       introShop.forEach((o) => { try { scene.remove(o); } catch (e) {} });
@@ -4893,7 +4689,7 @@ for (const h of houses) {
     const dt = now - lastTime;
     lastTime = now;
     if (state === "playing" || state === "chest") {
-       // Во время реально воспроизводимого видео бой на паузе; ошибка/блокировка запуска включает 3D-сцену.
+       // Во время реально воспроизводимого видео бой на паузе.
        if (cutsceneVideoMode && cutsceneVideoStarted) {
          try { updateLivesUI(); } catch (e) {}
          renderer.render(scene, camera);
