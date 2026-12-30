@@ -4382,7 +4382,7 @@ for (const h of houses) {
     crest.innerHTML = "<span class=\"crest-snow\">❄</span><span class=\"crest-present\">🎁</span><span class=\"crest-snow crest-snow-right\">❄</span>";
     overlayInner.appendChild(crest);
     const h1 = document.createElement("h1");
-    h1.textContent = "Sweet Zombie Hunt";
+    h1.textContent = "Sweet Santa Hunt";
     overlayInner.appendChild(h1);
     const sub = document.createElement("p");
     sub.className = "menu-subtitle";
