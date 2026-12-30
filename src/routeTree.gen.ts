@@ -18,6 +18,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as GameTelegramConfigRouteImport } from './routes/game/telegram-config'
 import { Route as GameLeaderboardRouteImport } from './routes/game/leaderboard'
+import { Route as GameEventConfigRouteImport } from './routes/game/event-config'
 import { Route as BSlugRouteImport } from './routes/b/$slug'
 import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as AuthenticatedEventsRouteImport } from './routes/_authenticated/events'
@@ -73,6 +74,11 @@ const GameTelegramConfigRoute = GameTelegramConfigRouteImport.update({
 const GameLeaderboardRoute = GameLeaderboardRouteImport.update({
   id: '/leaderboard',
   path: '/leaderboard',
+  getParentRoute: () => GameRoute,
+} as any)
+const GameEventConfigRoute = GameEventConfigRouteImport.update({
+  id: '/event-config',
+  path: '/event-config',
   getParentRoute: () => GameRoute,
 } as any)
 const BSlugRoute = BSlugRouteImport.update({
@@ -151,6 +157,7 @@ export interface FileRoutesByFullPath {
   '/events': typeof AuthenticatedEventsRoute
   '/admin/login': typeof AdminLoginRoute
   '/b/$slug': typeof BSlugRoute
+  '/game/event-config': typeof GameEventConfigRoute
   '/game/leaderboard': typeof GameLeaderboardRoute
   '/game/telegram-config': typeof GameTelegramConfigRoute
   '/admin/images': typeof AuthenticatedAdminImagesRoute
@@ -172,6 +179,7 @@ export interface FileRoutesByTo {
   '/events': typeof AuthenticatedEventsRoute
   '/admin/login': typeof AdminLoginRoute
   '/b/$slug': typeof BSlugRoute
+  '/game/event-config': typeof GameEventConfigRoute
   '/game/leaderboard': typeof GameLeaderboardRoute
   '/game/telegram-config': typeof GameTelegramConfigRoute
   '/admin/images': typeof AuthenticatedAdminImagesRoute
@@ -196,6 +204,7 @@ export interface FileRoutesById {
   '/_authenticated/events': typeof AuthenticatedEventsRoute
   '/admin/login': typeof AdminLoginRoute
   '/b/$slug': typeof BSlugRoute
+  '/game/event-config': typeof GameEventConfigRoute
   '/game/leaderboard': typeof GameLeaderboardRoute
   '/game/telegram-config': typeof GameTelegramConfigRoute
   '/_authenticated/admin/images': typeof AuthenticatedAdminImagesRoute
@@ -220,6 +229,7 @@ export interface FileRouteTypes {
     | '/events'
     | '/admin/login'
     | '/b/$slug'
+    | '/game/event-config'
     | '/game/leaderboard'
     | '/game/telegram-config'
     | '/admin/images'
@@ -241,6 +251,7 @@ export interface FileRouteTypes {
     | '/events'
     | '/admin/login'
     | '/b/$slug'
+    | '/game/event-config'
     | '/game/leaderboard'
     | '/game/telegram-config'
     | '/admin/images'
@@ -264,6 +275,7 @@ export interface FileRouteTypes {
     | '/_authenticated/events'
     | '/admin/login'
     | '/b/$slug'
+    | '/game/event-config'
     | '/game/leaderboard'
     | '/game/telegram-config'
     | '/_authenticated/admin/images'
@@ -351,6 +363,13 @@ declare module '@tanstack/react-router' {
       path: '/leaderboard'
       fullPath: '/game/leaderboard'
       preLoaderRoute: typeof GameLeaderboardRouteImport
+      parentRoute: typeof GameRoute
+    }
+    '/game/event-config': {
+      id: '/game/event-config'
+      path: '/event-config'
+      fullPath: '/game/event-config'
+      preLoaderRoute: typeof GameEventConfigRouteImport
       parentRoute: typeof GameRoute
     }
     '/b/$slug': {
@@ -479,11 +498,13 @@ const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
 interface GameRouteChildren {
+  GameEventConfigRoute: typeof GameEventConfigRoute
   GameLeaderboardRoute: typeof GameLeaderboardRoute
   GameTelegramConfigRoute: typeof GameTelegramConfigRoute
 }
 
 const GameRouteChildren: GameRouteChildren = {
+  GameEventConfigRoute: GameEventConfigRoute,
   GameLeaderboardRoute: GameLeaderboardRoute,
   GameTelegramConfigRoute: GameTelegramConfigRoute,
 }

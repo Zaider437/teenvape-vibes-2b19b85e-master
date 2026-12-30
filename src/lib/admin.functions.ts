@@ -181,7 +181,7 @@ async function assertAdmin(context: { supabase: any; userId: string }) {
       ).toString();
       const allow = raw
         .split(",")
-        .map((v) => v.trim().toLowerCase())
+        .map((v: string) => v.trim().toLowerCase())
         .filter(Boolean);
       if (email && allow.includes(email)) {
         isAuthorized = true;
@@ -1964,12 +1964,20 @@ export const getNews = createServerFn({ method: "GET" }).handler(async () => {
     return [];
   }
 });
+export type EventPrize = {
+  place: 1 | 2 | 3;
+  title: string;
+  description: string;
+};
+
 export type EventSettings = {
   enabled: boolean;
   name: string;
   start_at: string;
   end_at: string;
   theme: string;
+  /** Призы за 1-е, 2-е и 3-е место в игровом лидерборде */
+  prizes?: EventPrize[];
 };
 
 export const getEventSettings = createServerFn({ method: "GET" }).handler(async () => {
@@ -1979,6 +1987,11 @@ export const getEventSettings = createServerFn({ method: "GET" }).handler(async 
     start_at: "2026-12-25T00:00:00",
     end_at: "2027-01-08T00:00:00",
     theme: "newyear",
+    prizes: [
+      { place: 1, title: "1-е место", description: "" },
+      { place: 2, title: "2-е место", description: "" },
+      { place: 3, title: "3-е место", description: "" },
+    ],
   };
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -2006,15 +2019,31 @@ export const adminUpdateEventSettings = createServerFn({ method: "POST" })
         start_at: z.string().trim().min(1),
         end_at: z.string().trim().min(1),
         theme: z.string().trim().min(1).max(50),
+        prizes: z
+          .array(
+            z.object({
+              place: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+              title: z.string().trim().max(100).default(""),
+              description: z.string().trim().max(500).default(""),
+            }),
+          )
+          .max(3)
+          .optional(),
       })
       .parse(input),
   )
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: existing } = await supabaseAdmin
+      .from("app_settings" as any)
+      .select("value")
+      .eq("key", "event_settings")
+      .maybeSingle() as any;
+    const merged = { ...(existing?.value as any), ...data };
     const { error } = await supabaseAdmin
       .from("app_settings" as any)
-      .upsert({ key: "event_settings", value: data }, { onConflict: "key" });
+      .upsert({ key: "event_settings", value: merged }, { onConflict: "key" });
     if (error) throw error;
     return { ok: true };
   });

@@ -125,12 +125,14 @@ function formatScores(scores: Score[], privileged: boolean): Record<string, unkn
     .sort((a, b) => b.score - a.score)
     .slice(0, 15)
     .map((score, index) => {
-      const isTop3 = index < 3;
+      // Имена показываем всегда — раньше топ-3 маскировались в «Игрок»,
+      // из-за чего после каждой смерти имена в таблице «сбрасывались».
       const item: Record<string, unknown> = {
-        name: isTop3 && !privileged ? "Игрок" : score.name,
+        name: score.name,
         score: score.score,
         date: score.date,
       };
+      const isTop3 = index < 3;
       if (isTop3 && privileged && (score.tg_username || score.tg_id)) {
         item.tg_username = score.tg_username;
         item.tg_id = score.tg_id;

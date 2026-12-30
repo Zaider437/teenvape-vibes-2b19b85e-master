@@ -2117,6 +2117,10 @@ return g;
     renderLeaderboard();
   }
   async function submitScore() {
+    if (!tgUser || score <= 0) {
+      renderLeaderboard();
+      return;
+    }
     try {
       const r = await fetch("/game/leaderboard", {
         method: "POST",
@@ -2135,6 +2139,28 @@ return g;
       bestEl.textContent = best;
     }
     renderLeaderboard();
+  }
+
+  // —— Конфиг ивента (призы, статус) — подтягивается с сервера ——
+  let eventConfig = null; // { enabled, name, ended, prizes: [{place,title,description}] }
+  async function fetchEventConfig() {
+    try {
+      const r = await fetch("/game/event-config", { cache: "no-store" });
+      const j = await r.json();
+      eventConfig = j && typeof j === "object" ? j : null;
+    } catch (e) {
+      eventConfig = null;
+    }
+    renderEventBanner();
+  }
+  function renderEventBanner() {
+    const note = document.querySelector(".seasonal-note");
+    if (!note || !eventConfig || !eventConfig.enabled) return;
+    if (eventConfig.ended) {
+      note.textContent = "🏁 Ивент " + (eventConfig.name || "") + " завершён! Итоги — в таблице ниже";
+    } else {
+      note.textContent = "🎄 " + (eventConfig.name || "Ивент") + " идёт прямо сейчас! Собирай очки — в конце разыграем призы";
+    }
   }
 
   bestEl.textContent = best;
@@ -3072,6 +3098,7 @@ for (const h of houses) {
     lb.id = "leaderboard";
     overlayInner.appendChild(lb);
     renderLeaderboard();
+    renderWinnersBlock(overlayInner);
   }
 
   function makeMeteorite() {
@@ -4449,7 +4476,10 @@ for (const h of houses) {
         e.stopPropagation();
         startGame();
       };
-      overlayInner.appendChild(btn);
+      // Когда ивент закончен — вместо кнопки «Играть» показываем итоги (призы)
+      if (!(eventConfig && eventConfig.enabled && eventConfig.ended)) {
+        overlayInner.appendChild(btn);
+      }
     }
     const lbTitle = document.createElement("h3");
     lbTitle.textContent = "Таблица рекордов";
@@ -4459,33 +4489,46 @@ for (const h of houses) {
     lb.id = "leaderboard";
     overlayInner.appendChild(lb);
     renderLeaderboard();
+    renderWinnersBlock(overlayInner);
   }
 
-  function renderLeaderboard() {
-    const lb = document.getElementById("leaderboard");
-    if (!lb) return;
-    if (!leaderboard.length) {
-      lb.innerHTML =
-        "<div style='color:#888;text-align:center;padding:12px;'>Пока нет рекордов</div>";
-      return;
+  // —— Победители ивента: показываются вместо кнопки «Играть», когда ивент закончился ——
+  function renderWinnersBlock(container) {
+    if (!eventConfig || !eventConfig.enabled || !eventConfig.ended) return;
+    const prizes = Array.isArray(eventConfig.prizes) ? eventConfig.prizes : [];
+    const winners = (leaderboard || []).slice(0, 3);
+    if (!winners.length && !prizes.length) return;
+    const medal = { 1: "🥇", 2: "🥈", 3: "🥉" };
+    const colors = { 1: "#ffd700", 2: "#c0c0c0", 3: "#cd7f32" };
+    const block = document.createElement("div");
+    block.style.cssText = "width:100%;margin:10px 0;padding:12px;background:rgba(255,215,0,0.08);border:1px solid rgba(255,215,0,0.4);border-radius:12px;";
+    const title = document.createElement("h3");
+    title.textContent = "🏆 Итоги ивента" + (eventConfig.name ? " — " + eventConfig.name : "");
+    title.style.color = "#ffd700";
+    block.appendChild(title);
+    for (const place of [1, 2, 3]) {
+      const prize = prizes.find((p) => Number(p.place) === place);
+      const winner = winners[place - 1];
+      const row = document.createElement("div");
+      row.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px solid rgba(255,255,255,0.08);";
+      const left = document.createElement("span");
+      const nameHtml = winner && winner.name ? escapeHtml(winner.name) : "—";
+      const prizeText = prize && prize.title ? escapeHtml(prize.title) : (prize && prize.description ? escapeHtml(prize.description) : "Приз уточняется");
+      left.innerHTML = `<span style="font-size:20px;margin-right:6px;">${medal[place]}</span><b style="color:${colors[place]};">${place}-е место:</b> ${nameHtml}`;
+      const right = document.createElement("span");
+      right.style.cssText = "color:#7dd3fc;font-size:13px;text-align:right;max-width:55%;";
+      right.textContent = prizeText;
+      row.appendChild(left);
+      row.appendChild(right);
+      block.appendChild(row);
+      if (prize && prize.description) {
+        const desc = document.createElement("div");
+        desc.style.cssText = "color:#999;font-size:12px;padding:0 4px 4px;";
+        desc.textContent = prize.description;
+        block.appendChild(desc);
+      }
     }
-    lb.innerHTML = leaderboard
-      .map(
-        (s, i) => {
-          const name = escapeHtml(s.name);
-          const contact = s.contact ? escapeHtml(s.contact) : null;
-          const nameHtml = contact
-            ? `<a href="${contact}" target="_blank" rel="noopener" onclick="if(!window.open('${contact}','_blank')){window.top.location.href='${contact}';}return false;" style="color:#7dd3fc;text-decoration:underline;cursor:pointer;">${name}</a>`
-            : name;
-          return `
-      <div style="display:flex;justify-content:space-between;padding:4px 6px;border-bottom:1px solid rgba(255,255,255,0.08);">
-        <span>${i + 1}. ${nameHtml}</span>
-        <span style="color:#ff7a18;font-weight:700;">${s.score}</span>
-      </div>
-    `;
-        },
-      )
-      .join("");
+    container.appendChild(block);
   }
   function escapeHtml(t) {
     return String(t).replace(
@@ -4621,6 +4664,7 @@ for (const h of houses) {
   bestEl.textContent = best;
   buildMenu();
   fetchLeaderboard();
+  fetchEventConfig();
 
   const backToSiteBtn = document.getElementById("backToSiteBtn");
   if (backToSiteBtn) {
