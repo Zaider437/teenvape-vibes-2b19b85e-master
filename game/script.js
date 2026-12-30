@@ -2215,7 +2215,9 @@ return g;
         spawnTimer = 500;
       } else {
         spawnEnemy();
-        spawnTimer = Math.max(420, 1100 - (planetMode ? Math.max(1, level - 19) : level) * 30);
+        // Плавный рост сложности: после 20-го уровня интервал спавна не «сбрасывается»,
+        // а продолжает уменьшаться с тем же шагом — без резкого скачка на переходах.
+        spawnTimer = Math.max(420, 1100 - level * 30);
       }
     }
     bonusTimer -= dt;

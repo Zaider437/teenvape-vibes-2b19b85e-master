@@ -1,5 +1,15 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { getEventSettings, type EventPrize } from "@/lib/admin.functions";
+
+type PublicWinner = { name: string; score: number; contact: string | null };
+type EventConfigResponse = {
+  enabled: boolean;
+  ended: boolean;
+  name: string;
+  prizes: EventPrize[];
+  winners: PublicWinner[];
+};
 
 export function EventGarland({ top = 0 }: { top?: number }) {
   const bulbs = [
@@ -65,26 +75,117 @@ export function EventCountdown({ target }: { target: number }) {
 }
 
 export function EventPromo() {
-  return (
-    <div className="max-w-5xl mx-auto px-4 mt-4">
-      <div className="relative rounded-xl border border-sky-500/40 bg-gradient-to-r from-sky-500/10 via-emerald-500/10 to-sky-500/10 px-4 py-3 text-center overflow-hidden">
-        <span className="absolute top-0 left-0 text-2xl opacity-30 pointer-events-none select-none">
-          🎄
-        </span>
-        <span className="absolute top-0 right-0 text-2xl opacity-30 pointer-events-none select-none">
-          🎄
-        </span>
-        <div className="font-display text-2xl sm:text-3xl text-sky-200 drop-shadow-[0_0_12px_rgba(120,200,255,0.7)]">
-          ⛄ С Новым годом! ⛄
+  const [config, setConfig] = useState<EventConfigResponse | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/game/event-config", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        if (!cancelled && j && typeof j === "object") setConfig(j);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const eventEnded = !!(config && config.enabled && config.ended);
+  const winners = eventEnded && Array.isArray(config!.winners) ? config!.winners : [];
+  const prizes = eventEnded && Array.isArray(config!.prizes) ? config!.prizes : [];
+  const hasWinners = winners.length > 0 || prizes.some((p) => p.title || p.description);
+
+  // Пока ивент не закончился — обычный промо-блок с кнопкой в игру
+  if (!eventEnded) {
+    return (
+      <div className="max-w-5xl mx-auto px-4 mt-4">
+        <div className="relative rounded-xl border border-sky-500/40 bg-gradient-to-r from-sky-500/10 via-emerald-500/10 to-sky-500/10 px-4 py-3 text-center overflow-hidden">
+          <span className="absolute top-0 left-0 text-2xl opacity-30 pointer-events-none select-none">🎄</span>
+          <span className="absolute top-0 right-0 text-2xl opacity-30 pointer-events-none select-none">🎄</span>
+          <div className="font-display text-2xl sm:text-3xl text-sky-200 drop-shadow-[0_0_12px_rgba(120,200,255,0.7)]">
+            ⛄ С Новым годом! ⛄
+          </div>
+        </div>
+        <div className="mt-3 flex justify-center">
+          <Link
+            to="/game"
+            className="inline-flex items-center gap-2 rounded-full bg-sky-500 px-5 py-2 font-bold text-black shadow-lg shadow-sky-500/30 transition hover:bg-sky-400"
+          >
+            🎮 Играть в новогоднюю игру
+          </Link>
         </div>
       </div>
-      <div className="mt-3 flex justify-center">
-        <Link
-          to="/game"
-          className="inline-flex items-center gap-2 rounded-full bg-sky-500 px-5 py-2 font-bold text-black shadow-lg shadow-sky-500/30 transition hover:bg-sky-400"
-        >
-          🎮 Играть в новогоднюю игру
-        </Link>
+    );
+  }
+
+  // Ивент закончился — показываем призовые места вместо кнопки «Играть»
+  const medal = { 1: "🥇", 2: "🥈", 3: "🥉" } as const;
+  const colors = { 1: "#ffd700", 2: "#c0c0c0", 3: "#cd7f32" } as const;
+  return (
+    <div className="max-w-5xl mx-auto px-4 mt-4">
+      <div className="rounded-xl border border-yellow-500/40 bg-yellow-500/10 px-4 py-5 text-center">
+        <div className="font-display text-2xl sm:text-3xl text-yellow-200 drop-shadow-[0_0_12px_rgba(255,215,0,0.6)]">
+          🏆 Итоги ивента{config!.name ? ` — ${config!.name}` : ""}
+        </div>
+        {hasWinners ? (
+          <div className="mt-4 space-y-3 text-left">
+            {([1, 2, 3] as const).map((place) => {
+              const winner = winners[place - 1];
+              const prize = prizes.find((p) => Number(p.place) === place);
+              if (!winner && !prize) return null;
+              const nameHtml = winner ? (
+                winner.contact ? (
+                  <a
+                    href={winner.contact}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-sky-300 underline underline-offset-2 hover:text-sky-200"
+                  >
+                    {winner.name}
+                  </a>
+                ) : (
+                  <span>{winner.name}</span>
+                )
+              ) : (
+                <span className="text-muted-foreground">—</span>
+              );
+              return (
+                <div
+                  key={place}
+                  className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 border-b border-white/10 pb-2"
+                >
+                  <span className="text-base">
+                    <span className="text-xl mr-2">{medal[place]}</span>
+                    <b style={{ color: colors[place] }}>{place}-е место:</b> {nameHtml}
+                    {winner && (
+                      <span className="text-yellow-300/80 ml-2 font-bold">{winner.score} очк.</span>
+                    )}
+                  </span>
+                  {prize && (prize.title || prize.description) && (
+                    <span className="text-sm text-sky-200 sm:text-right sm:max-w-[55%]">
+                      🎁 {prize.title || prize.description}
+                      {prize.title && prize.description && (
+                        <span className="block text-xs text-muted-foreground">{prize.description}</span>
+                      )}
+                    </span>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <p className="mt-3 text-sky-200/80">
+            Ивент завершён! Победители будут объявлены скоро.
+          </p>
+        )}
+        <div className="mt-4 flex justify-center">
+          <Link
+            to="/game"
+            className="inline-flex items-center gap-2 rounded-full bg-yellow-500/20 border border-yellow-500/50 px-5 py-2 font-bold text-yellow-200 transition hover:bg-yellow-500/30"
+          >
+            📊 Посмотреть таблицу рекордов в игре
+          </Link>
+        </div>
       </div>
     </div>
   );
