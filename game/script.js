@@ -1856,7 +1856,7 @@ return g;
       r = 24;
       mesh = makeSlime();
       label = makeTextSprite("Слизь");
-      speed = Math.max(2.0, 2.2 + (sl - 1) * 0.12);
+      speed = Math.max(2.0, 2.2 + Math.min(sl - 1, 8) * 0.12);
     } else if (spaceMode) {
       if (Math.random() < 0.35) {
         type = "meteor";
@@ -1878,8 +1878,8 @@ return g;
       r = isNun ? 22 : 28;
       mesh = isNun ? makeNun() : makeZombie();
       label = makeTextSprite(isNun ? "Тёмный Санта" : "Злой Санта");
-      // Одинаковая скорость на всех уровнях: повышенная база + рост с уровнем
-      speed = Math.max(1.8, (isNun ? 2.6 : 1.8) + (level - 1) * 0.12);
+      // Одинаковая скорость на всех уровнях: рост только до 19-го уровня, дальше потолок
+      speed = Math.max(1.8, (isNun ? 2.6 : 1.8) + Math.min(level - 1, 18) * 0.12);
     }
     scene.add(label);
     // Злые Санты крупнее — раньше терялись на фоне метеорита/слизи
@@ -2215,9 +2215,9 @@ return g;
         spawnTimer = 500;
       } else {
         spawnEnemy();
-        // Плавный рост сложности: после 20-го уровня интервал спавна не «сбрасывается»,
-        // а продолжает уменьшаться с тем же шагом — без резкого скачка на переходах.
-        spawnTimer = Math.max(420, 1100 - level * 30);
+        // Плавный рост сложности: скорость и спавн перестают расти после 19-го уровня,
+        // поэтому с 20-го враги НЕ становятся быстрее, чем на предыдущих уровнях.
+        spawnTimer = Math.max(560, 1100 - Math.min(level, 19) * 30);
       }
     }
     bonusTimer -= dt;
