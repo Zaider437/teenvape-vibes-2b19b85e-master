@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
   "use strict";
 
   const wrap = document.getElementById("gameWrap");
@@ -31,7 +31,7 @@
 
   // Three.js setup
   const scene = new THREE.Scene();
-  // Освобождаем память видеокарты при удалении объектов (враги, пули, частицы)
+  // РћСЃРІРѕР±РѕР¶РґР°РµРј РїР°РјСЏС‚СЊ РІРёРґРµРѕРєР°СЂС‚С‹ РїСЂРё СѓРґР°Р»РµРЅРёРё РѕР±СЉРµРєС‚РѕРІ (РІСЂР°РіРё, РїСѓР»Рё, С‡Р°СЃС‚РёС†С‹)
   const rawRemove = scene.remove.bind(scene);
   scene.remove = (...objects) => {
     objects.forEach((o) => o && o.traverse((part) => {
@@ -152,8 +152,8 @@
       document.body.appendChild(pulse);
       levelPulseRef.current = pulse;
     }
-    const chapter = activeStage === "space" ? "КОСМИЧЕСКИЙ СЕКТОР" : activeStage === "planet" ? "ЗИМНЯЯ ДЕРЕВНЯ" : activeStage === "field" ? "ЗОЛОТОЕ ПОЛЕ" : activeStage === "city" ? "НЕОН-СИТИ" : "СВИТ-ХОЛЛОУ";
-    pulse.innerHTML = `<span>${chapter}</span><strong>УРОВЕНЬ ${currentLevel}</strong><i>✦ ━━━ ✦</i>`;
+    const chapter = activeStage === "space" ? "РљРћРЎРњРР§Р•РЎРљРР™ РЎР•РљРўРћР " : activeStage === "planet" ? "Р—РРњРќРЇРЇ Р”Р•Р Р•Р’РќРЇ" : activeStage === "field" ? "Р—РћР›РћРўРћР• РџРћР›Р•" : activeStage === "city" ? "РќР•РћРќ-РЎРРўР" : "РЎР’РРў-РҐРћР›Р›РћРЈ";
+    pulse.innerHTML = `<span>${chapter}</span><strong>РЈР РћР’Р•РќР¬ ${currentLevel}</strong><i>вњ¦ в”Ѓв”Ѓв”Ѓ вњ¦</i>`;
     pulse.classList.remove("level-pulse-show");
     void pulse.offsetWidth;
     pulse.classList.add("level-pulse-show");
@@ -180,14 +180,14 @@
     animateStageDecorations,
   };
   const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 500);
-  // Ограничиваем нагрузку на GPU: на Retina/DPR=2 браузер иначе рисует в 4 раза больше пикселей.
-  const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true }); // прозрачный: позади виден 2D-фон
+  // РћРіСЂР°РЅРёС‡РёРІР°РµРј РЅР°РіСЂСѓР·РєСѓ РЅР° GPU: РЅР° Retina/DPR=2 Р±СЂР°СѓР·РµСЂ РёРЅР°С‡Рµ СЂРёСЃСѓРµС‚ РІ 4 СЂР°Р·Р° Р±РѕР»СЊС€Рµ РїРёРєСЃРµР»РµР№.
+  const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true }); // РїСЂРѕР·СЂР°С‡РЅС‹Р№: РїРѕР·Р°РґРё РІРёРґРµРЅ 2D-С„РѕРЅ
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.shadowMap.enabled = false;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  // r128: никакого color management / tone mapping не нужно — оригинальный яркий вид игры
-  // Защита от «белого экрана»: если GPU теряет контекст (перегруз), пробуем восстановить
-  renderer.domElement.addEventListener("webglcontextlost", (e) => { e.preventDefault(); console.warn("WebGL context lost — восстановление..."); });
+  // r128: РЅРёРєР°РєРѕРіРѕ color management / tone mapping РЅРµ РЅСѓР¶РЅРѕ вЂ” РѕСЂРёРіРёРЅР°Р»СЊРЅС‹Р№ СЏСЂРєРёР№ РІРёРґ РёРіСЂС‹
+  // Р—Р°С‰РёС‚Р° РѕС‚ В«Р±РµР»РѕРіРѕ СЌРєСЂР°РЅР°В»: РµСЃР»Рё GPU С‚РµСЂСЏРµС‚ РєРѕРЅС‚РµРєСЃС‚ (РїРµСЂРµРіСЂСѓР·), РїСЂРѕР±СѓРµРј РІРѕСЃСЃС‚Р°РЅРѕРІРёС‚СЊ
+  renderer.domElement.addEventListener("webglcontextlost", (e) => { e.preventDefault(); console.warn("WebGL context lost вЂ” РІРѕСЃСЃС‚Р°РЅРѕРІР»РµРЅРёРµ..."); });
   renderer.domElement.addEventListener("webglcontextrestored", () => { console.warn("WebGL context restored"); });
   wrap.appendChild(renderer.domElement);
 
@@ -279,7 +279,7 @@
     const z = (Math.sin(x * 0.08) * Math.cos(y * 0.07) * 0.4) + (Math.random() - 0.5) * 0.15;
     pos.setZ(i, z);
   }
-  // без vertex colors — убирает «цветные кружки» на земле, остаётся чистая текстура
+  // Р±РµР· vertex colors вЂ” СѓР±РёСЂР°РµС‚ В«С†РІРµС‚РЅС‹Рµ РєСЂСѓР¶РєРёВ» РЅР° Р·РµРјР»Рµ, РѕСЃС‚Р°С‘С‚СЃСЏ С‡РёСЃС‚Р°СЏ С‚РµРєСЃС‚СѓСЂР°
   groundGeo.computeVertexNormals();
   const groundTex = (() => {
     const c = document.createElement("canvas");
@@ -335,7 +335,7 @@ for (let i = 0; i < 6; i++) {
   const cap = new THREE.Mesh(new THREE.ConeGeometry(mw * 0.35, mh * 0.25, 6), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 }));
   cap.position.set(mtn.position.x, mtn.position.y + mh * 0.42, mtn.position.z);
   scene.add(cap);
-  // помечаем как фоновый декор: скрывается на космосе/планете/в городе, иначе закрывает замок и монументы
+  // РїРѕРјРµС‡Р°РµРј РєР°Рє С„РѕРЅРѕРІС‹Р№ РґРµРєРѕСЂ: СЃРєСЂС‹РІР°РµС‚СЃСЏ РЅР° РєРѕСЃРјРѕСЃРµ/РїР»Р°РЅРµС‚Рµ/РІ РіРѕСЂРѕРґРµ, РёРЅР°С‡Рµ Р·Р°РєСЂС‹РІР°РµС‚ Р·Р°РјРѕРє Рё РјРѕРЅСѓРјРµРЅС‚С‹
   mtn.userData.backgroundDecor = true;
   cap.userData.backgroundDecor = true;
 }
@@ -382,23 +382,23 @@ for (let i = 0; i < 30; i++) {
   rock.userData.backgroundDecor = true;
 }
 
-// РАЗБИТЫЕ САНИ САНТЫ на фоне (лер: сани разбились — отсюда злые Санты)
+// Р РђР—Р‘РРўР«Р• РЎРђРќР РЎРђРќРўР« РЅР° С„РѕРЅРµ (Р»РµСЂ: СЃР°РЅРё СЂР°Р·Р±РёР»РёСЃСЊ вЂ” РѕС‚СЃСЋРґР° Р·Р»С‹Рµ РЎР°РЅС‚С‹)
 (function makeCrashedSleigh() {
   const g = new THREE.Group();
   const sledMat = new THREE.MeshStandardMaterial({ color: 0x6a1a1a, roughness: 0.75, metalness: 0.2 });
   const goldMat = new THREE.MeshStandardMaterial({ color: 0xb8a030, metalness: 0.8, roughness: 0.4 });
   const snowMat = new THREE.MeshStandardMaterial({ color: 0xeef4ff, roughness: 0.95 });
-  // корпус — лежит на боку, наклонён
+  // РєРѕСЂРїСѓСЃ вЂ” Р»РµР¶РёС‚ РЅР° Р±РѕРєСѓ, РЅР°РєР»РѕРЅС‘РЅ
   const hull = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.7, 1.1), sledMat);
   hull.rotation.set(0.4, 0.5, 1.2);
   hull.position.y = 0.4; hull.castShadow = true; g.add(hull);
-  // отломанные полозья рядом
+  // РѕС‚Р»РѕРјР°РЅРЅС‹Рµ РїРѕР»РѕР·СЊСЏ СЂСЏРґРѕРј
   for (const rz of [-0.8, 0.9]) {
     const runner = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.05, 8, 20, Math.PI * 0.7), goldMat);
     runner.rotation.set(Math.PI / 2, 0, 0.4);
     runner.position.set(rz, 0.12, 0.6); g.add(runner);
   }
-  // разбросанные подарки
+  // СЂР°Р·Р±СЂРѕСЃР°РЅРЅС‹Рµ РїРѕРґР°СЂРєРё
   const giftMats = [0x2a7a2a, 0x22448a, 0x8a2244];
   for (let i = 0; i < 5; i++) {
     const gift = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.25, 0.28), new THREE.MeshStandardMaterial({ color: giftMats[i % 3], roughness: 0.6 }));
@@ -406,10 +406,10 @@ for (let i = 0; i < 30; i++) {
     gift.rotation.set(Math.random() * 2, Math.random() * 2, Math.random() * 2);
     gift.castShadow = true; g.add(gift);
   }
-  // рог одного оленя торчит
+  // СЂРѕРі РѕРґРЅРѕРіРѕ РѕР»РµРЅСЏ С‚РѕСЂС‡РёС‚
   const antler = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.5, 5), new THREE.MeshStandardMaterial({ color: 0x5a3a18, roughness: 0.9 }));
   antler.position.set(1.4, 0.35, -0.4); antler.rotation.z = -0.7; g.add(antler);
-  // наметённый снег сверху
+  // РЅР°РјРµС‚С‘РЅРЅС‹Р№ СЃРЅРµРі СЃРІРµСЂС…Сѓ
   const snowCap = new THREE.Mesh(new THREE.SphereGeometry(0.5, 12, 8), snowMat);
   snowCap.scale.set(2.4, 0.3, 1.1); snowCap.position.y = 0.75; g.add(snowCap);
   g.position.set(-18, ground.position.y, -34);
@@ -637,7 +637,7 @@ for (let i = 0; i < 6; i++) {
      makeTree(12, -80 + i * 14);
   }
 
-  // Новогодние гирлянды: лёгкие emissive-огоньки на елях (один общий материал на цвет).
+  // РќРѕРІРѕРіРѕРґРЅРёРµ РіРёСЂР»СЏРЅРґС‹: Р»С‘РіРєРёРµ emissive-РѕРіРѕРЅСЊРєРё РЅР° РµР»СЏС… (РѕРґРёРЅ РѕР±С‰РёР№ РјР°С‚РµСЂРёР°Р» РЅР° С†РІРµС‚).
   const garlandMats = [0xff334d, 0xffd166, 0x52e3a4, 0x74c7ff].map((color) =>
     new THREE.MeshBasicMaterial({ color, transparent: true }),
   );
@@ -660,7 +660,7 @@ for (let i = 0; i < 6; i++) {
     }
   });
 
-  // Новогодний подарок у дороги — компактная low-poly 3D-модель.
+  // РќРѕРІРѕРіРѕРґРЅРёР№ РїРѕРґР°СЂРѕРє Сѓ РґРѕСЂРѕРіРё вЂ” РєРѕРјРїР°РєС‚РЅР°СЏ low-poly 3D-РјРѕРґРµР»СЊ.
   const holidayGift = new THREE.Group();
   const giftBox = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.85, 1.0), new THREE.MeshStandardMaterial({ color: 0xb51f3b, roughness: 0.42, metalness: 0.12 }));
   giftBox.position.y = 0.45;
@@ -800,7 +800,7 @@ for (let i = 0; i < 6; i++) {
     }
 
     // Pumpkins
-   // Pumpkins убраны — новогодняя тема (раньше были тыквы у дома)
+   // Pumpkins СѓР±СЂР°РЅС‹ вЂ” РЅРѕРІРѕРіРѕРґРЅСЏСЏ С‚РµРјР° (СЂР°РЅСЊС€Рµ Р±С‹Р»Рё С‚С‹РєРІС‹ Сѓ РґРѕРјР°)
    const pumpkins = [];
    function makePumpkin(x, y) {
     const g = new THREE.Group();
@@ -823,11 +823,11 @@ for (let i = 0; i < 6; i++) {
     return g;
   }
 
-  // —— Ранние объявления игровых флагов (нужны makeZombie/makeNun, вызываемым из makeSleigh ниже) ——
+  // вЂ”вЂ” Р Р°РЅРЅРёРµ РѕР±СЉСЏРІР»РµРЅРёСЏ РёРіСЂРѕРІС‹С… С„Р»Р°РіРѕРІ (РЅСѓР¶РЅС‹ makeZombie/makeNun, РІС‹Р·С‹РІР°РµРјС‹Рј РёР· makeSleigh РЅРёР¶Рµ) вЂ”вЂ”
   let spaceMode = false;
   let planetMode = false;
 
-  // Небольшая, но выразительная 3D-модель доброго Санты для саней.
+  // РќРµР±РѕР»СЊС€Р°СЏ, РЅРѕ РІС‹СЂР°Р·РёС‚РµР»СЊРЅР°СЏ 3D-РјРѕРґРµР»СЊ РґРѕР±СЂРѕРіРѕ РЎР°РЅС‚С‹ РґР»СЏ СЃР°РЅРµР№.
   function makeSantaRider() {
     const santa = new THREE.Group();
     const coat = new THREE.MeshStandardMaterial({ color: 0xc51f32, roughness: 0.72 });
@@ -912,7 +912,7 @@ for (let i = 0; i < 6; i++) {
     return santa;
   }
 
-  // Сани Санты с оленями (вместо летучих мышей — новогодняя тема)
+  // РЎР°РЅРё РЎР°РЅС‚С‹ СЃ РѕР»РµРЅСЏРјРё (РІРјРµСЃС‚Рѕ Р»РµС‚СѓС‡РёС… РјС‹С€РµР№ вЂ” РЅРѕРІРѕРіРѕРґРЅСЏСЏ С‚РµРјР°)
   const bats = [];
   function makeBat(isEvilSanta) {
     const g = new THREE.Group();
@@ -923,27 +923,27 @@ for (let i = 0; i < 6; i++) {
     const giftMat = new THREE.MeshStandardMaterial({ color: 0x2a7a2a, roughness: 0.6 });
     const giftRibbonMat = new THREE.MeshStandardMaterial({ color: 0xdd2222, roughness: 0.5 });
 
-    // корпус саней: изогнутый ковш
+    // РєРѕСЂРїСѓСЃ СЃР°РЅРµР№: РёР·РѕРіРЅСѓС‚С‹Р№ РєРѕРІС€
     const sledBody = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.45, 0.7), sledMat);
     sledBody.position.y = 0.25; g.add(sledBody);
-    // задняя спинка выше
+    // Р·Р°РґРЅСЏСЏ СЃРїРёРЅРєР° РІС‹С€Рµ
     const back = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.6, 0.7), sledMat);
     back.position.set(-0.62, 0.6, 0); g.add(back);
-    // золотые полозья
+    // Р·РѕР»РѕС‚С‹Рµ РїРѕР»РѕР·СЊСЏ
     for (const rz of [-0.3, 0.3]) {
       const runner = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.035, 8, 20, Math.PI), goldMat);
       runner.rotation.set(0, Math.PI / 2, 0); runner.position.set(0, 0.05, rz); g.add(runner);
     }
-    // мешок с подарками
+    // РјРµС€РѕРє СЃ РїРѕРґР°СЂРєР°РјРё
     const sack = new THREE.Mesh(new THREE.SphereGeometry(0.35, 10, 8), new THREE.MeshStandardMaterial({ color: 0x9a7a4a, roughness: 0.95 }));
     sack.scale.set(1, 0.8, 0.9); sack.position.set(-0.2, 0.65, 0); g.add(sack);
-    // пара подарков
+    // РїР°СЂР° РїРѕРґР°СЂРєРѕРІ
     const gift = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.18, 0.2), giftMat);
     gift.position.set(0.3, 0.6, 0); g.add(gift);
     const ribbon = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.05, 0.06), giftRibbonMat);
     ribbon.position.copy(gift.position); g.add(ribbon);
 
-    // олени (3 шт) впереди на упряжке
+    // РѕР»РµРЅРё (3 С€С‚) РІРїРµСЂРµРґРё РЅР° СѓРїСЂСЏР¶РєРµ
     for (let i = 0; i < 3; i++) {
       const deer = new THREE.Group();
       const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.14, 0.35, 4, 10), deerMat);
@@ -952,12 +952,12 @@ for (let i = 0; i < 6; i++) {
       head.position.set(0.32, 0.4, 0); deer.add(head);
       const nose = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 6), new THREE.MeshStandardMaterial({ color: 0xdd2222, emissive: 0xff1111, emissiveIntensity: 1.4 }));
       nose.position.set(0.42, 0.38, 0); deer.add(nose);
-      // рога
+      // СЂРѕРіР°
       for (const ax of [-0.05, 0.05]) {
         const antler = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.2, 5), deerDarkMat);
         antler.position.set(0.3, 0.55, ax); antler.rotation.z = -0.3; deer.add(antler);
       }
-      // ноги (упрощённо, поджаты в полёте)
+      // РЅРѕРіРё (СѓРїСЂРѕС‰С‘РЅРЅРѕ, РїРѕРґР¶Р°С‚С‹ РІ РїРѕР»С‘С‚Рµ)
       for (const lx of [-0.12, 0.12]) {
         const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.03, 0.22, 5), deerDarkMat);
         leg.position.set(lx, 0.08, 0); deer.add(leg);
@@ -967,7 +967,7 @@ for (let i = 0; i < 6; i++) {
       g.add(deer);
       (g.userData.deers = g.userData.deers || []).push(deer);
     }
-    // вожжи
+    // РІРѕР¶Р¶Рё
     const reinMat = new THREE.MeshStandardMaterial({ color: 0x4a2f18, roughness: 0.95 });
     for (let i = 0; i < 3; i++) {
       const rein = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.9 + i * 0.6, 4), reinMat);
@@ -975,8 +975,8 @@ for (let i = 0; i < 6; i++) {
       rein.position.set(0.6 + i * 0.3, 0.4, 0);
       g.add(rein);
     }
-    // Размещаем пассажира выше борта и поворачиваем лицом к камере:
-    // камера в 3D-мире находится перед сценой, по оси +Z.
+    // Р Р°Р·РјРµС‰Р°РµРј РїР°СЃСЃР°Р¶РёСЂР° РІС‹С€Рµ Р±РѕСЂС‚Р° Рё РїРѕРІРѕСЂР°С‡РёРІР°РµРј Р»РёС†РѕРј Рє РєР°РјРµСЂРµ:
+    // РєР°РјРµСЂР° РІ 3D-РјРёСЂРµ РЅР°С…РѕРґРёС‚СЃСЏ РїРµСЂРµРґ СЃС†РµРЅРѕР№, РїРѕ РѕСЃРё +Z.
     const rider = isEvilSanta ? makeDarkSantaRider() : makeSantaRider();
     rider.scale.setScalar(isEvilSanta ? 0.82 : 1.08);
     rider.position.set(-0.12, isEvilSanta ? 0.95 : 0.45, 0);
@@ -1087,11 +1087,11 @@ for (let i = 0; i < 6; i++) {
     playerName = tgUser.first_name || tgUser.username || playerName;
   }
   let leaderboard = [];
-  // —— Перки / рюкзак / сундук / город ——
+  // вЂ”вЂ” РџРµСЂРєРё / СЂСЋРєР·Р°Рє / СЃСѓРЅРґСѓРє / РіРѕСЂРѕРґ вЂ”вЂ”
   let _permPerks = [];
   try { _permPerks = JSON.parse(safeStorage.getItem("szh_perm_perks") || "[]"); } catch (e) { _permPerks = []; }
   let chest = null;
-  let chestTakenThisRun = false; // 1 предмет за забег
+  let chestTakenThisRun = false; // 1 РїСЂРµРґРјРµС‚ Р·Р° Р·Р°Р±РµРі
   let perks = [];
   let extraLives = 0;
   let bulletSpread = 0;
@@ -1101,8 +1101,8 @@ for (let i = 0; i < 6; i++) {
   let cityDecor = [];
   let cityCars = [];
   let cityPedestrians = [];
-  // planetGroundLift удалён: земля планеты теперь на уровне базовой земли
-  const killPhrases = ["Выкуси!", "Теперь будешь знать, каково это — когда тебя сосут!", "Вы скурили мою семью!", "У мамы теперь пососи!", "Это был не картридж... а его голова!"];
+  // planetGroundLift СѓРґР°Р»С‘РЅ: Р·РµРјР»СЏ РїР»Р°РЅРµС‚С‹ С‚РµРїРµСЂСЊ РЅР° СѓСЂРѕРІРЅРµ Р±Р°Р·РѕРІРѕР№ Р·РµРјР»Рё
+  const killPhrases = ["Р’С‹РєСѓСЃРё!", "РўРµРїРµСЂСЊ Р±СѓРґРµС€СЊ Р·РЅР°С‚СЊ, РєР°РєРѕРІРѕ СЌС‚Рѕ вЂ” РєРѕРіРґР° С‚РµР±СЏ СЃРѕСЃСѓС‚!", "Р’С‹ СЃРєСѓСЂРёР»Рё РјРѕСЋ СЃРµРјСЊСЋ!", "РЈ РјР°РјС‹ С‚РµРїРµСЂСЊ РїРѕСЃРѕСЃРё!", "Р­С‚Рѕ Р±С‹Р» РЅРµ РєР°СЂС‚СЂРёРґР¶... Р° РµРіРѕ РіРѕР»РѕРІР°!"];
   let lastPhrase = "";
   let cinematicKind = null;
   let spaceCinematicDone = false;
@@ -1115,27 +1115,27 @@ for (let i = 0; i < 6; i++) {
 
   // Player 3D
   function attachSpeech(g) {
-    const speechPhrases = ["Получайте, твари!", "Ещё раз?", "Больше ни разу!", "Да как вы смеете!", "Да вы чё, серьёзно?", "Бывало и лучше", "А как тебе такое?"];
+    const speechPhrases = ["РџРѕР»СѓС‡Р°Р№С‚Рµ, С‚РІР°СЂРё!", "Р•С‰С‘ СЂР°Р·?", "Р‘РѕР»СЊС€Рµ РЅРё СЂР°Р·Сѓ!", "Р”Р° РєР°Рє РІС‹ СЃРјРµРµС‚Рµ!", "Р”Р° РІС‹ С‡С‘, СЃРµСЂСЊС‘Р·РЅРѕ?", "Р‘С‹РІР°Р»Рѕ Рё Р»СѓС‡С€Рµ", "Рђ РєР°Рє С‚РµР±Рµ С‚Р°РєРѕРµ?"];
     const speechCanvas = document.createElement("canvas");
     speechCanvas.width = 512; speechCanvas.height = 128;
     const speechCtx = speechCanvas.getContext("2d");
     const speechTex = new THREE.CanvasTexture(speechCanvas);
     const speechMat = new THREE.SpriteMaterial({ map: speechTex, transparent: true, depthTest: false });
     const speechSprite = new THREE.Sprite(speechMat);
-    speechSprite.scale.set(5.5, 1.375, 1); // умеренный размер, читается на любом ракурсе
+    speechSprite.scale.set(5.5, 1.375, 1); // СѓРјРµСЂРµРЅРЅС‹Р№ СЂР°Р·РјРµСЂ, С‡РёС‚Р°РµС‚СЃСЏ РЅР° Р»СЋР±РѕРј СЂР°РєСѓСЂСЃРµ
     speechSprite.position.set(0, 3.4, 0);
     speechSprite.visible = false;
     g.add(speechSprite);
     g.userData.speech = { sprite: speechSprite, canvas: speechCanvas, ctx: speechCtx, tex: speechTex, phrases: speechPhrases, active: false, text: "", index: 0, timer: 0, nextTime: performance.now() + 2000 + Math.random() * 3000 };
   }
-  // Предзагрузка GLTF-модели вейпа: к моменту первого запуска vapeTemplate уже готов, фолбэк не мелькает
+  // РџСЂРµРґР·Р°РіСЂСѓР·РєР° GLTF-РјРѕРґРµР»Рё РІРµР№РїР°: Рє РјРѕРјРµРЅС‚Сѓ РїРµСЂРІРѕРіРѕ Р·Р°РїСѓСЃРєР° vapeTemplate СѓР¶Рµ РіРѕС‚РѕРІ, С„РѕР»Р±СЌРє РЅРµ РјРµР»СЊРєР°РµС‚
   if (typeof THREE.GLTFLoader !== "undefined" && !vapeTemplate) {
     new THREE.GLTFLoader().load("geek_pulse.glb", (gltf) => {
       try {
         vapeTemplate = gltf.scene;
         vapeTemplate.scale.set(3.5, 3.5, 3.5);
         vapeTemplate.position.set(0, -0.2, 0);
-        // НЕ перекрашиваем материалы с текстурной картой — иначе вейп становится плоско-синим
+        // РќР• РїРµСЂРµРєСЂР°С€РёРІР°РµРј РјР°С‚РµСЂРёР°Р»С‹ СЃ С‚РµРєСЃС‚СѓСЂРЅРѕР№ РєР°СЂС‚РѕР№ вЂ” РёРЅР°С‡Рµ РІРµР№Рї СЃС‚Р°РЅРѕРІРёС‚СЃСЏ РїР»РѕСЃРєРѕ-СЃРёРЅРёРј
         vapeTemplate.traverse((o) => { if (o.isMesh && o.material && !o.material.map) { if (o.material.color) o.material.color.set(0x2255aa); if (o.material.emissive) o.material.emissive.set(0x113366); } });
       } catch (e) {}
     }, undefined, () => {});
@@ -1168,7 +1168,7 @@ for (let i = 0; i < 6; i++) {
       attachSpeech(g);
       return g;
     }
-    // Fallback-вейп: виден МГНОВЕННО, пока грузится GLTF-модель (иначе моделька «пропадает» при пересоздании игрока)
+    // Fallback-РІРµР№Рї: РІРёРґРµРЅ РњР“РќРћР’Р•РќРќРћ, РїРѕРєР° РіСЂСѓР·РёС‚СЃСЏ GLTF-РјРѕРґРµР»СЊ (РёРЅР°С‡Рµ РјРѕРґРµР»СЊРєР° В«РїСЂРѕРїР°РґР°РµС‚В» РїСЂРё РїРµСЂРµСЃРѕР·РґР°РЅРёРё РёРіСЂРѕРєР°)
     const fbBody = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.2, 0.55), new THREE.MeshStandardMaterial({ color: 0x2255aa, metalness: 0.6, roughness: 0.35 }));
     fbBody.position.y = 0.6; fbBody.castShadow = true; g.add(fbBody);
     const fbTank = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 1.0, 20), new THREE.MeshPhysicalMaterial({ color: 0x99ccff, opacity: 0.7, transparent: true, roughness: 0.1 }));
@@ -1176,12 +1176,12 @@ for (let i = 0; i < 6; i++) {
     const fbMouth = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.16, 0.35, 16), new THREE.MeshStandardMaterial({ color: 0xdddddd, metalness: 0.9 }));
     fbMouth.position.y = 1.85; g.add(fbMouth);
     g.userData.fallback = true;
-    g.userData.fallbackParts = [fbBody, fbTank, fbMouth]; // чтобы удалить ВСЕ части фолбэка, а не только одну
+    g.userData.fallbackParts = [fbBody, fbTank, fbMouth]; // С‡С‚РѕР±С‹ СѓРґР°Р»РёС‚СЊ Р’РЎР• С‡Р°СЃС‚Рё С„РѕР»Р±СЌРєР°, Р° РЅРµ С‚РѕР»СЊРєРѕ РѕРґРЅСѓ
     // load GLTF vape
     if (typeof THREE.GLTFLoader !== "undefined") {
       const loader = new THREE.GLTFLoader();
       loader.load("geek_pulse.glb", (gltf) => {
-        // remove ALL fallback parts (фикс пропадающей модели вейпа при пересоздании)
+        // remove ALL fallback parts (С„РёРєСЃ РїСЂРѕРїР°РґР°СЋС‰РµР№ РјРѕРґРµР»Рё РІРµР№РїР° РїСЂРё РїРµСЂРµСЃРѕР·РґР°РЅРёРё)
         if (g.userData.fallback) {
           (g.userData.fallbackParts || []).forEach((p) => { try { g.remove(p); } catch (e) {} });
           g.userData.fallback = false;
@@ -1216,7 +1216,7 @@ for (let i = 0; i < 6; i++) {
         mouth.position.set(0, 0.45, 1.55);
         g.add(mouth);
         g.userData.mouth = mouth;
-        // кэшируем базовую модель для последующих пересозданий
+        // РєСЌС€РёСЂСѓРµРј Р±Р°Р·РѕРІСѓСЋ РјРѕРґРµР»СЊ РґР»СЏ РїРѕСЃР»РµРґСѓСЋС‰РёС… РїРµСЂРµСЃРѕР·РґР°РЅРёР№
         try { vapeTemplate = model.clone(true); } catch (e) {}
         // phrases
          attachSpeech(g);
@@ -1227,7 +1227,7 @@ for (let i = 0; i < 6; i++) {
     return g;
   }
 
-  // —— ЗЛОЙ САНТА-КЛАУС №1: обычный злой Санта с мешком ——
+  // вЂ”вЂ” Р—Р›РћР™ РЎРђРќРўРђ-РљР›РђРЈРЎ в„–1: РѕР±С‹С‡РЅС‹Р№ Р·Р»РѕР№ РЎР°РЅС‚Р° СЃ РјРµС€РєРѕРј вЂ”вЂ”
   function makeZombie() {
     const g = new THREE.Group();
     const coatMat  = new THREE.MeshStandardMaterial({ color: 0xb01818, roughness: 0.85 });
@@ -1237,22 +1237,22 @@ for (let i = 0; i < 6; i++) {
     const beardMat = new THREE.MeshStandardMaterial({ color: 0xf5f5f5, roughness: 1.0 });
     const bootMat  = new THREE.MeshStandardMaterial({ color: 0x1a1410, roughness: 0.6, metalness: 0.1 });
 
-    // пузо Санты
+    // РїСѓР·Рѕ РЎР°РЅС‚С‹
     const belly = new THREE.Mesh(new THREE.SphereGeometry(0.42, 20, 16), coatMat);
     belly.scale.set(1.1, 1.05, 0.95); belly.position.y = 0.85; belly.castShadow = true; g.add(belly);
-    // опушка-пояс
+    // РѕРїСѓС€РєР°-РїРѕСЏСЃ
     const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.46, 0.12, 20), new THREE.MeshStandardMaterial({ color: 0x18120c, roughness: 0.6 }));
     belt.position.y = 0.72; g.add(belt);
     const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.1, 0.03), new THREE.MeshStandardMaterial({ color: 0xffcc44, metalness: 0.85, roughness: 0.3 }));
     buckle.position.set(0, 0.72, 0.44); g.add(buckle);
-    // грудь
+    // РіСЂСѓРґСЊ
     const chest = new THREE.Mesh(new THREE.SphereGeometry(0.34, 18, 14), coatMat);
     chest.scale.set(1.1, 0.95, 0.85); chest.position.y = 1.3; chest.castShadow = true; g.add(chest);
-    // опушка на груди (вертикальная белая полоса)
+    // РѕРїСѓС€РєР° РЅР° РіСЂСѓРґРё (РІРµСЂС‚РёРєР°Р»СЊРЅР°СЏ Р±РµР»Р°СЏ РїРѕР»РѕСЃР°)
     const placket = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.7, 0.06), trimMat);
     placket.position.set(0, 1.1, 0.38); g.add(placket);
 
-    // ноги
+    // РЅРѕРіРё
     function makeLegS(side) {
       const pivot = new THREE.Group(); pivot.position.set(side * 0.16, 0.42, 0);
       const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.3, 4, 10), pantsMat);
@@ -1266,7 +1266,7 @@ for (let i = 0; i < 6; i++) {
     }
     makeLegS(-1); makeLegS(1);
 
-    // руки: правая несёт МЕШКОМ с подарками, левая вытянута в угрозе
+    // СЂСѓРєРё: РїСЂР°РІР°СЏ РЅРµСЃС‘С‚ РњР•РЁРљРћРњ СЃ РїРѕРґР°СЂРєР°РјРё, Р»РµРІР°СЏ РІС‹С‚СЏРЅСѓС‚Р° РІ СѓРіСЂРѕР·Рµ
     function makeArmS(side) {
       const pivot = new THREE.Group(); pivot.position.set(side * 0.4, 1.32, 0);
       const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.26, 4, 10), coatMat);
@@ -1285,7 +1285,7 @@ for (let i = 0; i < 6; i++) {
     }
     const rightArm = makeArmS(1);
 
-    // МЕШОК с подарками в правой руке
+    // РњР•РЁРћРљ СЃ РїРѕРґР°СЂРєР°РјРё РІ РїСЂР°РІРѕР№ СЂСѓРєРµ
     const sack = new THREE.Group();
     const sackMat = new THREE.MeshStandardMaterial({ color: 0x6a4a2a, roughness: 0.95 });
     const sackBody = new THREE.Mesh(new THREE.SphereGeometry(0.3, 14, 12), sackMat);
@@ -1295,7 +1295,7 @@ for (let i = 0; i < 6; i++) {
     sack.position.set(0.1, -0.4, 0.1);
     rightArm.add(sack);
 
-    // ГОЛОВА: злое лицо, красный нос, нахмуренные брови
+    // Р“РћР›РћР’Рђ: Р·Р»РѕРµ Р»РёС†Рѕ, РєСЂР°СЃРЅС‹Р№ РЅРѕСЃ, РЅР°С…РјСѓСЂРµРЅРЅС‹Рµ Р±СЂРѕРІРё
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 24, 20), skinMat);
     head.scale.set(0.95, 1.05, 0.95); head.position.y = 1.85; head.castShadow = true; g.add(head);
     const nose = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), new THREE.MeshStandardMaterial({ color: 0xd86860, roughness: 0.6 }));
@@ -1305,13 +1305,13 @@ for (let i = 0; i < 6; i++) {
       const eye = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 8), eyeMatE);
       eye.position.set(ex, 1.92, 0.19); g.add(eye);
     }
-    // злые брови (наискось вниз к носу)
+    // Р·Р»С‹Рµ Р±СЂРѕРІРё (РЅР°РёСЃРєРѕСЃСЊ РІРЅРёР· Рє РЅРѕСЃСѓ)
     const browMat = new THREE.MeshStandardMaterial({ color: 0xeeeeee, roughness: 1.0 });
     for (const s of [-1, 1]) {
       const brow = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.025, 0.02), browMat);
       brow.position.set(s * 0.085, 1.99, 0.21); brow.rotation.z = s * -0.5; g.add(brow);
     }
-    // ухмылка с зубами
+    // СѓС…РјС‹Р»РєР° СЃ Р·СѓР±Р°РјРё
     const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.035, 0.02), new THREE.MeshStandardMaterial({ color: 0x5a1210, roughness: 0.7 }));
     mouth.position.set(0, 1.72, 0.22); g.add(mouth);
     const toothMat = new THREE.MeshStandardMaterial({ color: 0xf0e8d0, roughness: 0.4 });
@@ -1320,18 +1320,18 @@ for (let i = 0; i < 6; i++) {
       tooth.position.set(-0.045 + i * 0.03, 1.735, 0.225); g.add(tooth);
     }
 
-    // БОРОДА: пышная, из нескольких сфер
+    // Р‘РћР РћР”Рђ: РїС‹С€РЅР°СЏ, РёР· РЅРµСЃРєРѕР»СЊРєРёС… СЃС„РµСЂ
     const beard = new THREE.Mesh(new THREE.SphereGeometry(0.2, 18, 14), beardMat);
     beard.scale.set(0.95, 1.15, 0.7); beard.position.set(0, 1.72, 0.1); g.add(beard);
     const beardLow = new THREE.Mesh(new THREE.SphereGeometry(0.12, 14, 10), beardMat);
     beardLow.scale.set(1.1, 1.3, 0.6); beardLow.position.set(0, 1.55, 0.16); g.add(beardLow);
-    // усы
+    // СѓСЃС‹
     for (const s of [-1, 1]) {
       const mus = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), beardMat);
       mus.scale.set(1.4, 0.55, 0.6); mus.position.set(s * 0.08, 1.77, 0.2); mus.rotation.z = s * 0.3; g.add(mus);
     }
 
-    // КОЛПАК: красный с белой опушкой и помпоном, съехал набок
+    // РљРћР›РџРђРљ: РєСЂР°СЃРЅС‹Р№ СЃ Р±РµР»РѕР№ РѕРїСѓС€РєРѕР№ Рё РїРѕРјРїРѕРЅРѕРј, СЃСЉРµС…Р°Р» РЅР°Р±РѕРє
     const hat = new THREE.Group();
     const cone = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.42, 18), coatMat);
     cone.position.y = 0.2; cone.castShadow = true; hat.add(cone);
@@ -1341,7 +1341,7 @@ for (let i = 0; i < 6; i++) {
     pompom.position.set(0.12, 0.42, 0); hat.add(pompom);
     hat.position.set(0, 2.02, 0); hat.rotation.z = 0.22; g.add(hat);
 
-    // ВЫРАВНИВАНИЕ: как у старой модели, ступни на y ≈ -2.0 (контакт с землёй)
+    // Р’Р«Р РђР’РќРР’РђРќРР•: РєР°Рє Сѓ СЃС‚Р°СЂРѕР№ РјРѕРґРµР»Рё, СЃС‚СѓРїРЅРё РЅР° y в‰€ -2.0 (РєРѕРЅС‚Р°РєС‚ СЃ Р·РµРјР»С‘Р№)
     g.children.slice().forEach((c) => { c.position.y -= 1.2; });
 if (typeof spaceMode !== "undefined" && spaceMode) {
   const jet = new THREE.Mesh(new THREE.BoxGeometry(0.45,0.8,0.25), new THREE.MeshStandardMaterial({color:0x888888, metalness:0.8, roughness:0.3}));
@@ -1354,7 +1354,7 @@ g.scale.setScalar(1.15);
 scene.add(g);
 return g;
   }
-  // —— ЗЛОЙ САНТА-КЛАУС №2: Тёмный Санта-Босс с ледяным посохом ——
+  // вЂ”вЂ” Р—Р›РћР™ РЎРђРќРўРђ-РљР›РђРЈРЎ в„–2: РўС‘РјРЅС‹Р№ РЎР°РЅС‚Р°-Р‘РѕСЃСЃ СЃ Р»РµРґСЏРЅС‹Рј РїРѕСЃРѕС…РѕРј вЂ”вЂ”
   function makeNun() {
     const g = new THREE.Group();
     const robeMat  = new THREE.MeshStandardMaterial({ color: 0x1a2a4a, roughness: 0.8, metalness: 0.1 });
@@ -1362,20 +1362,20 @@ return g;
     const skinMatN = new THREE.MeshStandardMaterial({ color: 0xd8b490, roughness: 0.6 });
     const iceMat   = new THREE.MeshStandardMaterial({ color: 0x9fd8ff, emissive: 0x4a9fe8, emissiveIntensity: 0.9, roughness: 0.15, metalness: 0.2, transparent: true, opacity: 0.9 });
 
-    // длинная шуба-колокол
+    // РґР»РёРЅРЅР°СЏ С€СѓР±Р°-РєРѕР»РѕРєРѕР»
     const robe = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.66, 1.2, 20), robeMat);
     robe.position.y = 0.6; robe.castShadow = true; g.add(robe);
-    // опушка внизу
+    // РѕРїСѓС€РєР° РІРЅРёР·Сѓ
     const hem = new THREE.Mesh(new THREE.TorusGeometry(0.64, 0.05, 10, 24), trimMat);
     hem.rotation.x = Math.PI / 2; hem.position.y = 0.05; g.add(hem);
-    // торс
+    // С‚РѕСЂСЃ
     const torsoN = new THREE.Mesh(new THREE.CapsuleGeometry(0.28, 0.44, 6, 16), robeMat);
     torsoN.scale.set(1.2, 1, 0.85); torsoN.position.y = 1.5; torsoN.castShadow = true; g.add(torsoN);
-    // серебряный пояс
+    // СЃРµСЂРµР±СЂСЏРЅС‹Р№ РїРѕСЏСЃ
     const beltN = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.35, 0.1, 18), new THREE.MeshStandardMaterial({ color: 0x8898b8, metalness: 0.8, roughness: 0.3 }));
     beltN.position.y = 1.22; g.add(beltN);
 
-    // руки: левая держит ледяной посох, правая творит заклинание
+    // СЂСѓРєРё: Р»РµРІР°СЏ РґРµСЂР¶РёС‚ Р»РµРґСЏРЅРѕР№ РїРѕСЃРѕС…, РїСЂР°РІР°СЏ С‚РІРѕСЂРёС‚ Р·Р°РєР»РёРЅР°РЅРёРµ
     function makeArmN(side) {
       const pivot = new THREE.Group(); pivot.position.set(side * 0.36, 1.62, 0);
       const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.26, 4, 10), robeMat);
@@ -1385,14 +1385,14 @@ return g;
       const hand = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 10), skinMatN);
       hand.position.y = -0.4; pivot.add(hand);
       if (side === -1) { pivot.rotation.z = 0.35; pivot.rotation.x = -0.2; }
-      else { pivot.rotation.z = -0.5; pivot.rotation.x = -1.1; } // правая поднята — колдует
+      else { pivot.rotation.z = -0.5; pivot.rotation.x = -1.1; } // РїСЂР°РІР°СЏ РїРѕРґРЅСЏС‚Р° вЂ” РєРѕР»РґСѓРµС‚
       g.add(pivot);
       return pivot;
     }
     const leftArm = makeArmN(-1);
     makeArmN(1);
 
-    // ЛЕДЯНОЙ ПОСОХ в левой руке: тёмное древко, кристалл сверху, светится
+    // Р›Р•Р”РЇРќРћР™ РџРћРЎРћРҐ РІ Р»РµРІРѕР№ СЂСѓРєРµ: С‚С‘РјРЅРѕРµ РґСЂРµРІРєРѕ, РєСЂРёСЃС‚Р°Р»Р» СЃРІРµСЂС…Сѓ, СЃРІРµС‚РёС‚СЃСЏ
     const staff = new THREE.Group();
     const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.035, 1.9, 10), new THREE.MeshStandardMaterial({ color: 0x2a1a30, roughness: 0.85 }));
     shaft.castShadow = true; staff.add(shaft);
@@ -1400,7 +1400,7 @@ return g;
     crystal.position.y = 1.05; crystal.castShadow = true; staff.add(crystal);
     const crystalGlow = new THREE.PointLight(0x66b8ff, 0.9, 6);
     crystalGlow.position.y = 1.05; staff.add(crystalGlow);
-    // ледяные шипы у навершия
+    // Р»РµРґСЏРЅС‹Рµ С€РёРїС‹ Сѓ РЅР°РІРµСЂС€РёСЏ
     for (let i = 0; i < 4; i++) {
       const spike = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.16, 6), iceMat);
       const a = i * Math.PI / 2;
@@ -1412,30 +1412,30 @@ return g;
     staff.rotation.z = 0.1;
     leftArm.add(staff);
 
-    // ГОЛОВА: злое лицо с ледяными глазами
+    // Р“РћР›РћР’Рђ: Р·Р»РѕРµ Р»РёС†Рѕ СЃ Р»РµРґСЏРЅС‹РјРё РіР»Р°Р·Р°РјРё
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.21, 24, 20), skinMatN);
     head.scale.set(0.92, 1.08, 0.95); head.position.y = 1.98; head.castShadow = true; g.add(head);
     const noseN = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.1, 8), skinMatN);
     noseN.rotation.x = Math.PI / 2; noseN.position.set(0, 1.96, 0.2); g.add(noseN);
-    // ледяные глаза-огни
+    // Р»РµРґСЏРЅС‹Рµ РіР»Р°Р·Р°-РѕРіРЅРё
     const eyeMatN = new THREE.MeshStandardMaterial({ color: 0x66ccff, emissive: 0x3399ff, emissiveIntensity: 1.8 });
     for (const ex of [-0.08, 0.08]) {
       const eye = new THREE.Mesh(new THREE.SphereGeometry(0.033, 10, 8), eyeMatN);
       eye.position.set(ex, 2.04, 0.18); g.add(eye);
     }
-    // злые брови
+    // Р·Р»С‹Рµ Р±СЂРѕРІРё
     const browMatN = new THREE.MeshStandardMaterial({ color: 0xe8ecf5, roughness: 1.0 });
     for (const s of [-1, 1]) {
       const brow = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.022, 0.02), browMatN);
       brow.position.set(s * 0.08, 2.11, 0.2); brow.rotation.z = s * -0.55; g.add(brow);
     }
-    // борода инея
+    // Р±РѕСЂРѕРґР° РёРЅРµСЏ
     const beardN = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 12), trimMat);
     beardN.scale.set(0.9, 1.1, 0.65); beardN.position.set(0, 1.86, 0.1); g.add(beardN);
     const beardLowN = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 10), trimMat);
     beardLowN.scale.set(1.1, 1.25, 0.6); beardLowN.position.set(0, 1.7, 0.15); g.add(beardLowN);
 
-    // КОЛПАК: тёмно-синий с ледяной опушкой
+    // РљРћР›РџРђРљ: С‚С‘РјРЅРѕ-СЃРёРЅРёР№ СЃ Р»РµРґСЏРЅРѕР№ РѕРїСѓС€РєРѕР№
     const hatN = new THREE.Group();
     const coneN = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.4, 18), robeMat);
     coneN.position.y = 0.18; coneN.castShadow = true; hatN.add(coneN);
@@ -1445,7 +1445,7 @@ return g;
     iciclePom.position.set(0.1, 0.4, 0); hatN.add(iciclePom);
     hatN.position.set(0, 2.14, 0); hatN.rotation.z = -0.2; g.add(hatN);
 
-    // ледяные осколки, кружащие вокруг (аура босса)
+    // Р»РµРґСЏРЅС‹Рµ РѕСЃРєРѕР»РєРё, РєСЂСѓР¶Р°С‰РёРµ РІРѕРєСЂСѓРі (Р°СѓСЂР° Р±РѕСЃСЃР°)
     for (let i = 0; i < 5; i++) {
       const shard = new THREE.Mesh(new THREE.OctahedronGeometry(0.045, 0), iceMat);
       const a = i / 5 * Math.PI * 2;
@@ -1485,13 +1485,13 @@ return g;
   }
 
   function initPumpkins() {
-    // Тыквы у домов убраны — это новогодняя тема (было Хэллоуин)
+    // РўС‹РєРІС‹ Сѓ РґРѕРјРѕРІ СѓР±СЂР°РЅС‹ вЂ” СЌС‚Рѕ РЅРѕРІРѕРіРѕРґРЅСЏСЏ С‚РµРјР° (Р±С‹Р»Рѕ РҐСЌР»Р»РѕСѓРёРЅ)
     pumpkins.forEach((p) => scene.remove(p));
     pumpkins.length = 0;
   }
   initPumpkins();
 
-  // snowflake texture for frozen enemies (объявлен ДО initSnowfall, т.к. там он используется)
+  // snowflake texture for frozen enemies (РѕР±СЉСЏРІР»РµРЅ Р”Рћ initSnowfall, С‚.Рє. С‚Р°Рј РѕРЅ РёСЃРїРѕР»СЊР·СѓРµС‚СЃСЏ)
   const snowflakeTexture = (() => {
     const c = document.createElement("canvas");
     c.width = 64; c.height = 64;
@@ -1520,7 +1520,7 @@ return g;
     return new THREE.CanvasTexture(c);
   })();
 
-  // —— СНЕГОПАД: поле снежинок по всему экрану ——
+  // вЂ”вЂ” РЎРќР•Р“РћРџРђР”: РїРѕР»Рµ СЃРЅРµР¶РёРЅРѕРє РїРѕ РІСЃРµРјСѓ СЌРєСЂР°РЅСѓ вЂ”вЂ”
   const snowflakes = [];
   (function initSnowfall() {
     const worldW = W * SCALE + 12;
@@ -1554,7 +1554,7 @@ return g;
   (function enrichWinter() {
     const gY = ground.position.y;
 
-    // СНЕГОВИКИ вдоль дороги
+    // РЎРќР•Р“РћР’РРљР РІРґРѕР»СЊ РґРѕСЂРѕРіРё
     function makeSnowman(x, z, scale) {
       const grp = new THREE.Group();
       const snowMat = new THREE.MeshStandardMaterial({ color: 0xf5f9ff, roughness: 0.85 });
@@ -1564,22 +1564,22 @@ return g;
       mid.position.y = 1.22; mid.castShadow = true; grp.add(mid);
       const head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 12), snowMat);
       head.position.y = 1.8; head.castShadow = true; grp.add(head);
-      // морковка
+      // РјРѕСЂРєРѕРІРєР°
       const carrot = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.22, 8), new THREE.MeshStandardMaterial({ color: 0xff7a18, roughness: 0.6 }));
       carrot.rotation.x = Math.PI / 2; carrot.position.set(0, 1.8, 0.32); grp.add(carrot);
-      // глазки-угольки
+      // РіР»Р°Р·РєРё-СѓРіРѕР»СЊРєРё
       const eyeMat = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.4 });
       for (const ex of [-0.09, 0.09]) {
         const eye = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 8), eyeMat);
         eye.position.set(ex, 1.88, 0.24); grp.add(eye);
       }
-      // ведро на голове
+      // РІРµРґСЂРѕ РЅР° РіРѕР»РѕРІРµ
       const bucket = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.24, 0.28, 12, 1, true), new THREE.MeshStandardMaterial({ color: 0x8a3a3a, roughness: 0.6, metalness: 0.3, side: THREE.DoubleSide }));
       bucket.position.y = 2.1; bucket.rotation.z = 0.25; grp.add(bucket);
-      // шарф
+      // С€Р°СЂС„
       const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.055, 8, 18), new THREE.MeshStandardMaterial({ color: 0xcc2233, roughness: 0.8 }));
       scarf.rotation.x = Math.PI / 2; scarf.position.y = 1.6; grp.add(scarf);
-      // ветки-руки
+      // РІРµС‚РєРё-СЂСѓРєРё
       const twigMat = new THREE.MeshStandardMaterial({ color: 0x4a3020, roughness: 0.95 });
       for (const s of [-1, 1]) {
         const twig = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.035, 0.7, 5), twigMat);
@@ -1595,7 +1595,7 @@ return g;
     makeSnowman(10.5, -110, 1);
     makeSnowman(-11.5, -135, 1);
 
-    // ЁЛКИ в снегу вдоль дороги (вместо мёртвых деревьев)
+    // РЃР›РљР РІ СЃРЅРµРіСѓ РІРґРѕР»СЊ РґРѕСЂРѕРіРё (РІРјРµСЃС‚Рѕ РјС‘СЂС‚РІС‹С… РґРµСЂРµРІСЊРµРІ)
     const xmasTrunkMat = new THREE.MeshStandardMaterial({ color: 0x3a2414, roughness: 0.95 });
     const xmasNeedleMat = new THREE.MeshStandardMaterial({ color: 0x14522a, roughness: 0.85 });
     const xmasSnowMat = new THREE.MeshStandardMaterial({ color: 0xeef4ff, roughness: 0.9 });
@@ -1612,7 +1612,7 @@ return g;
         const snowCap = new THREE.Mesh(new THREE.ConeGeometry((1.5 - c * 0.35) * 0.75, 0.4, 8), xmasSnowMat);
         snowCap.position.y = th + 1.1 + c * 0.9; dt.add(snowCap);
       }
-      // гирлянда-огоньки
+      // РіРёСЂР»СЏРЅРґР°-РѕРіРѕРЅСЊРєРё
       const bulbMat = new THREE.MeshStandardMaterial({ color: 0xffcc44, emissive: 0xffaa22, emissiveIntensity: 1.4 });
       const bulbMat2 = new THREE.MeshStandardMaterial({ color: 0x44aaff, emissive: 0x2288ff, emissiveIntensity: 1.4 });
       for (let b = 0; b < 6; b++) {
@@ -1625,7 +1625,7 @@ return g;
       scene.add(dt);
     }
 
-    // Снежные комья и льдинки (вместо черепов)
+    // РЎРЅРµР¶РЅС‹Рµ РєРѕРјСЊСЏ Рё Р»СЊРґРёРЅРєРё (РІРјРµСЃС‚Рѕ С‡РµСЂРµРїРѕРІ)
     const snowPileMat = new THREE.MeshStandardMaterial({ color: 0xe8f0fa, roughness: 0.92 });
     const iceMat = new THREE.MeshStandardMaterial({ color: 0xaad8ee, roughness: 0.15, metalness: 0.15, transparent: true, opacity: 0.85 });
     for (let i = 0; i < 14; i++) {
@@ -1647,7 +1647,7 @@ return g;
       scene.add(shard);
     }
 
-    // Сугробы-валуны у дороги (вместо каменных булыжников)
+    // РЎСѓРіСЂРѕР±С‹-РІР°Р»СѓРЅС‹ Сѓ РґРѕСЂРѕРіРё (РІРјРµСЃС‚Рѕ РєР°РјРµРЅРЅС‹С… Р±СѓР»С‹Р¶РЅРёРєРѕРІ)
     const driftMat = new THREE.MeshStandardMaterial({ color: 0xe4edf8, roughness: 0.96 });
     for (let i = 0; i < 14; i++) {
       const bx = (Math.random() > 0.5 ? 1 : -1) * (10 + Math.random() * 18);
@@ -1661,7 +1661,7 @@ return g;
       scene.add(drift);
     }
 
-    // Полосы морозной дымки у земли (движущиеся)
+    // РџРѕР»РѕСЃС‹ РјРѕСЂРѕР·РЅРѕР№ РґС‹РјРєРё Сѓ Р·РµРјР»Рё (РґРІРёР¶СѓС‰РёРµСЃСЏ)
     const groundFogStrips = [];
     const fogMat = new THREE.MeshBasicMaterial({ color: 0xcfe4ff, transparent: true, opacity: 0.08, depthWrite: false });
     for (let i = 0; i < 10; i++) {
@@ -1674,7 +1674,7 @@ return g;
         phase: Math.random() * Math.PI * 2,
         baseOpacity: 0.05 + Math.random() * 0.05,
       };
-      strip.userData.backgroundDecor = true; // скрывается в космосе/на планете
+      strip.userData.backgroundDecor = true; // СЃРєСЂС‹РІР°РµС‚СЃСЏ РІ РєРѕСЃРјРѕСЃРµ/РЅР° РїР»Р°РЅРµС‚Рµ
       scene.add(strip);
       groundFogStrips.push(strip);
     }
@@ -1683,7 +1683,7 @@ return g;
   scene.children.slice().forEach((o) => { if (o.userData && o.userData.isShip) scene.remove(o); if (o.children) o.children.slice().forEach((c) => { if (c.userData && c.userData.isShip) o.remove(c); }); });
   if (typeof alienShips !== "undefined") alienShips.forEach((a) => scene.remove(a.g));
   const groundDecor = scene.children.filter((o) => o !== stars && o !== sky && o !== moon && !(o.isLight));
-  // Фоны теперь 2D (backgrounds.js): 3D-декорации убираем из сцены, снегопад оставляем
+  // Р¤РѕРЅС‹ С‚РµРїРµСЂСЊ 2D (backgrounds.js): 3D-РґРµРєРѕСЂР°С†РёРё СѓР±РёСЂР°РµРј РёР· СЃС†РµРЅС‹, СЃРЅРµРіРѕРїР°Рґ РѕСЃС‚Р°РІР»СЏРµРј
   scene.remove(sky, moon);
   for (let i = groundDecor.length - 1; i >= 0; i--) {
     if (!snowflakes.includes(groundDecor[i])) scene.remove(groundDecor.splice(i, 1)[0]);
@@ -1764,8 +1764,8 @@ return g;
   function removeEnemy(e) {
     scene.remove(e.mesh);
     if (e.label) scene.remove(e.label);
-    // Геометрия слизней создаётся заново на каждом спавне. Освобождаем её сразу,
-    // иначе при долгой игре GPU-память постепенно заканчивается и экран пропадает.
+    // Р“РµРѕРјРµС‚СЂРёСЏ СЃР»РёР·РЅРµР№ СЃРѕР·РґР°С‘С‚СЃСЏ Р·Р°РЅРѕРІРѕ РЅР° РєР°Р¶РґРѕРј СЃРїР°РІРЅРµ. РћСЃРІРѕР±РѕР¶РґР°РµРј РµС‘ СЃСЂР°Р·Сѓ,
+    // РёРЅР°С‡Рµ РїСЂРё РґРѕР»РіРѕР№ РёРіСЂРµ GPU-РїР°РјСЏС‚СЊ РїРѕСЃС‚РµРїРµРЅРЅРѕ Р·Р°РєР°РЅС‡РёРІР°РµС‚СЃСЏ Рё СЌРєСЂР°РЅ РїСЂРѕРїР°РґР°РµС‚.
     if (e.type === "slime" && e.mesh) {
       e.mesh.traverse((part) => {
         if (part.geometry) part.geometry.dispose();
@@ -1815,7 +1815,7 @@ return g;
     reloadUntil = 0;
     scoreEl.textContent = 0;
     levelEl.textContent = 1;
-    upgradeLine.textContent = "Улучшения: нет";
+    upgradeLine.textContent = "РЈР»СѓС‡С€РµРЅРёСЏ: РЅРµС‚";
      // reset world
      setActiveStage("planet");
      applyLevelAtmosphere(1);
@@ -1830,9 +1830,9 @@ return g;
      slowUntil = 0;
      buffUntil = 0;
      freezeUntil = 0;
-     // ВАЖНО: возвращаем видимость ВСЕМ наземным объектам (groundDecor),
-     // а не только тем, у кого есть userData.decor — иначе после космоса
-     // навсегда пропадают горы, лес, камни и валуны (баг «исчезающего фона»)
+     // Р’РђР–РќРћ: РІРѕР·РІСЂР°С‰Р°РµРј РІРёРґРёРјРѕСЃС‚СЊ Р’РЎР•Рњ РЅР°Р·РµРјРЅС‹Рј РѕР±СЉРµРєС‚Р°Рј (groundDecor),
+     // Р° РЅРµ С‚РѕР»СЊРєРѕ С‚РµРј, Сѓ РєРѕРіРѕ РµСЃС‚СЊ userData.decor вЂ” РёРЅР°С‡Рµ РїРѕСЃР»Рµ РєРѕСЃРјРѕСЃР°
+     // РЅР°РІСЃРµРіРґР° РїСЂРѕРїР°РґР°СЋС‚ РіРѕСЂС‹, Р»РµСЃ, РєР°РјРЅРё Рё РІР°Р»СѓРЅС‹ (Р±Р°Рі В«РёСЃС‡РµР·Р°СЋС‰РµРіРѕ С„РѕРЅР°В»)
      cityDecor.forEach((object) => {
        if (object.geometry) object.geometry.dispose();
        if (object.material) {
@@ -1855,7 +1855,7 @@ return g;
      groundDecor.forEach((o) => { o.visible = true; });
      scene.children.forEach((o) => { if (o.userData && o.userData.decor) o.visible = true; });
      scene.children.forEach((o) => { if (o.userData && o.userData.backgroundDecor) o.visible = true; });
-     // восстанавливаем освещение и атмосферу ночного Хэллоуина
+     // РІРѕСЃСЃС‚Р°РЅР°РІР»РёРІР°РµРј РѕСЃРІРµС‰РµРЅРёРµ Рё Р°С‚РјРѕСЃС„РµСЂСѓ РЅРѕС‡РЅРѕРіРѕ РҐСЌР»Р»РѕСѓРёРЅР°
      ambient.intensity = stageAmbientRef.current = 0.35;
      ambient.color.set(0x667799);
      playerLight.color.set(0x88ccff);
@@ -1890,21 +1890,21 @@ return g;
       type = "slime";
       r = 24;
       mesh = makeSlime();
-      label = makeTextSprite("Слизь");
+      label = makeTextSprite("РЎР»РёР·СЊ");
       speed = Math.max(2.0, 2.2 + (sl - 1) * 0.12);
     } else if (spaceMode) {
       if (Math.random() < 0.35) {
         type = "meteor";
         r = 20;
         mesh = makeMeteorite();
-        label = makeTextSprite("Метеорит");
+        label = makeTextSprite("РњРµС‚РµРѕСЂРёС‚");
         speed = Math.max(2.4, 2.6 + (sl - 1) * 0.12);
       } else {
         const isNun = Math.random() < 0.35;
         type = isNun ? "nun" : "zombie";
         r = isNun ? 22 : 28;
         mesh = isNun ? makeNun() : makeZombie();
-        label = makeTextSprite(isNun ? "Тёмный Санта" : "Злой Санта");
+        label = makeTextSprite(isNun ? "РўС‘РјРЅС‹Р№ РЎР°РЅС‚Р°" : "Р—Р»РѕР№ РЎР°РЅС‚Р°");
         speed = Math.max(2.2, (isNun ? 2.8 : 2.2) + (sl - 1) * 0.12);
       }
     } else {
@@ -1912,12 +1912,12 @@ return g;
       type = isNun ? "nun" : "zombie";
       r = isNun ? 22 : 28;
       mesh = isNun ? makeNun() : makeZombie();
-      label = makeTextSprite(isNun ? "Тёмный Санта" : "Злой Санта");
-      // Одинаковая скорость на всех уровнях: повышенная база + рост с уровнем
+      label = makeTextSprite(isNun ? "РўС‘РјРЅС‹Р№ РЎР°РЅС‚Р°" : "Р—Р»РѕР№ РЎР°РЅС‚Р°");
+      // РћРґРёРЅР°РєРѕРІР°СЏ СЃРєРѕСЂРѕСЃС‚СЊ РЅР° РІСЃРµС… СѓСЂРѕРІРЅСЏС…: РїРѕРІС‹С€РµРЅРЅР°СЏ Р±Р°Р·Р° + СЂРѕСЃС‚ СЃ СѓСЂРѕРІРЅРµРј
       speed = Math.max(1.8, (isNun ? 2.6 : 1.8) + (level - 1) * 0.12);
     }
     scene.add(label);
-    // Злые Санты крупнее — раньше терялись на фоне метеорита/слизи
+    // Р—Р»С‹Рµ РЎР°РЅС‚С‹ РєСЂСѓРїРЅРµРµ вЂ” СЂР°РЅСЊС€Рµ С‚РµСЂСЏР»РёСЃСЊ РЅР° С„РѕРЅРµ РјРµС‚РµРѕСЂРёС‚Р°/СЃР»РёР·Рё
     if (type === "zombie") mesh.scale.setScalar(1.5);
     if (type === "nun") mesh.scale.setScalar(1.35);
     enemies.push({
@@ -1942,7 +1942,7 @@ return g;
      let mesh, name, flavor = null;
      if (kind === "dynamite") {
        kind = "dynamite";
-       name = "Динамит";
+       name = "Р”РёРЅР°РјРёС‚";
        const g = new THREE.Group();
        const body = new THREE.Mesh(
          new THREE.CylinderGeometry(0.35, 0.35, 1.0, 16),
@@ -1958,7 +1958,7 @@ return g;
        g.add(fuse);
        mesh = g;
      } else if (kind === "freeze") {
-       name = "Заморозка";
+       name = "Р—Р°РјРѕСЂРѕР·РєР°";
        const g = new THREE.Group();
        const core = new THREE.Mesh(
          new THREE.SphereGeometry(0.5, 16, 16),
@@ -1981,12 +1981,12 @@ return g;
      } else {
        kind = "buff";
        const flavors = ["strawberry", "kiwi", "orange"];
-       const names = { strawberry: "Клубника", kiwi: "Киви", orange: "Мандарин" };
+       const names = { strawberry: "РљР»СѓР±РЅРёРєР°", kiwi: "РљРёРІРё", orange: "РњР°РЅРґР°СЂРёРЅ" };
        flavor = flavors[Math.floor(Math.random() * flavors.length)];
        name = names[flavor];
         mesh = new THREE.Group();
         const _buffColor = flavorColorHex(flavor);
-        // Фолбэк-баночка сразу: бонус не должен быть невидимым, пока грузится GLB
+        // Р¤РѕР»Р±СЌРє-Р±Р°РЅРѕС‡РєР° СЃСЂР°Р·Сѓ: Р±РѕРЅСѓСЃ РЅРµ РґРѕР»Р¶РµРЅ Р±С‹С‚СЊ РЅРµРІРёРґРёРјС‹Рј, РїРѕРєР° РіСЂСѓР·РёС‚СЃСЏ GLB
         const _fallbackCan = new THREE.Mesh(
           new THREE.CylinderGeometry(0.3, 0.3, 0.8, 16),
           new THREE.MeshStandardMaterial({ color: _buffColor, emissive: _buffColor, emissiveIntensity: 0.6, roughness: 0.35, metalness: 0.3 }),
@@ -1994,7 +1994,7 @@ return g;
         _fallbackCan.castShadow = true;
         mesh.add(_fallbackCan);
         if (buffCanTemplate) {
-          // модель уже загружена — показываем сразу (фикс пропадающего усиленного пара)
+          // РјРѕРґРµР»СЊ СѓР¶Рµ Р·Р°РіСЂСѓР¶РµРЅР° вЂ” РїРѕРєР°Р·С‹РІР°РµРј СЃСЂР°Р·Сѓ (С„РёРєСЃ РїСЂРѕРїР°РґР°СЋС‰РµРіРѕ СѓСЃРёР»РµРЅРЅРѕРіРѕ РїР°СЂР°)
           const _bm = buffCanTemplate.clone(true);
           _bm.scale.set(0.3, 0.3, 0.3);
           _bm.traverse((o) => { if (o.isMesh && o.material && o.material.emissiveIntensity !== undefined) o.material.emissiveIntensity = 0.9; });
@@ -2002,16 +2002,16 @@ return g;
           mesh.add(_bm);
         } else if (typeof THREE.GLTFLoader !== "undefined") {
           const _bloader = new THREE.GLTFLoader();
-          // если GLB не загрузится (нет файла/ошибка) — fallback-банка ОСТАЁТСЯ видимой
+          // РµСЃР»Рё GLB РЅРµ Р·Р°РіСЂСѓР·РёС‚СЃСЏ (РЅРµС‚ С„Р°Р№Р»Р°/РѕС€РёР±РєР°) вЂ” fallback-Р±Р°РЅРєР° РћРЎРўРђРЃРўРЎРЇ РІРёРґРёРјРѕР№
           _bloader.load("buff_can.glb", (gltf) => {
-            // кэшируем для следующих спавнов
+            // РєСЌС€РёСЂСѓРµРј РґР»СЏ СЃР»РµРґСѓСЋС‰РёС… СЃРїР°РІРЅРѕРІ
             if (!buffCanTemplate) { try { buffCanTemplate = gltf.scene; } catch (e) {} }
             const _bm = gltf.scene;
             _bm.scale.set(0.3, 0.3, 0.3);
             _bm.traverse((o) => { if (o.isMesh && o.material) { if (o.material.emissiveIntensity !== undefined) o.material.emissiveIntensity = 0.9; } });
             mesh.remove(_fallbackCan);
             mesh.add(_bm);
-          }, undefined, () => { /* ошибка загрузки — fallback остаётся */ });
+          }, undefined, () => { /* РѕС€РёР±РєР° Р·Р°РіСЂСѓР·РєРё вЂ” fallback РѕСЃС‚Р°С‘С‚СЃСЏ */ });
         }
         mesh.castShadow = true;
      }
@@ -2023,7 +2023,7 @@ return g;
        kind,
        flavor,
        name,
-       // Скорость падения бонуса растёт с уровнем — на ранних уровнях не ползёт
+       // РЎРєРѕСЂРѕСЃС‚СЊ РїР°РґРµРЅРёСЏ Р±РѕРЅСѓСЃР° СЂР°СЃС‚С‘С‚ СЃ СѓСЂРѕРІРЅРµРј вЂ” РЅР° СЂР°РЅРЅРёС… СѓСЂРѕРІРЅСЏС… РЅРµ РїРѕР»Р·С‘С‚
        speed: 2.2 + Math.min(1.2, Math.floor(level / 5) * 0.2),
        spin: 0,
        mesh,
@@ -2047,8 +2047,8 @@ return g;
 
   function fire() {
     if (state !== "playing") return;
-    if (cinematic) return; // во время кино не стреляем (и не удаляем корабль из кадра!)
-    if (introCinematic) return; // и во время вступительной кат-сцены
+    if (cinematic) return; // РІРѕ РІСЂРµРјСЏ РєРёРЅРѕ РЅРµ СЃС‚СЂРµР»СЏРµРј (Рё РЅРµ СѓРґР°Р»СЏРµРј РєРѕСЂР°Р±Р»СЊ РёР· РєР°РґСЂР°!)
+    if (introCinematic) return; // Рё РІРѕ РІСЂРµРјСЏ РІСЃС‚СѓРїРёС‚РµР»СЊРЅРѕР№ РєР°С‚-СЃС†РµРЅС‹
     if (reloading) return;
     if (ammo <= 0) {
       startReload();
@@ -2101,11 +2101,11 @@ return g;
   }
 
   let buffCanTemplate = null;
-  // предзагрузка бонанки улучшения — иначе на первом уровне модель ещё не готова и пар «пропадает»
+  // РїСЂРµРґР·Р°РіСЂСѓР·РєР° Р±РѕРЅР°РЅРєРё СѓР»СѓС‡С€РµРЅРёСЏ вЂ” РёРЅР°С‡Рµ РЅР° РїРµСЂРІРѕРј СѓСЂРѕРІРЅРµ РјРѕРґРµР»СЊ РµС‰С‘ РЅРµ РіРѕС‚РѕРІР° Рё РїР°СЂ В«РїСЂРѕРїР°РґР°РµС‚В»
   if (typeof THREE.GLTFLoader !== "undefined") {
     new THREE.GLTFLoader().load("buff_can.glb", (gltf) => {
       try { buffCanTemplate = gltf.scene; } catch (e) {}
-    }, undefined, () => { /* ошибка — останется fallback-банку */ });
+    }, undefined, () => { /* РѕС€РёР±РєР° вЂ” РѕСЃС‚Р°РЅРµС‚СЃСЏ fallback-Р±Р°РЅРєСѓ */ });
   }
 
   function addParticles(x, y, colorHex, n = 14) {
@@ -2194,7 +2194,7 @@ return g;
     }
 
     if (introCinematic) {
-      // во время вступительной кат-сцены игрок не двигается сам — но spawnTimer идёт, враги не спавнятся пока
+      // РІРѕ РІСЂРµРјСЏ РІСЃС‚СѓРїРёС‚РµР»СЊРЅРѕР№ РєР°С‚-СЃС†РµРЅС‹ РёРіСЂРѕРє РЅРµ РґРІРёРіР°РµС‚СЃСЏ СЃР°Рј вЂ” РЅРѕ spawnTimer РёРґС‘С‚, РІСЂР°РіРё РЅРµ СЃРїР°РІРЅСЏС‚СЃСЏ РїРѕРєР°
       spawnTimer = Math.max(spawnTimer, 800);
     }
 
@@ -2224,7 +2224,7 @@ return g;
       if (freezeActive && hasFrozen) {
         spawnTimer = 200;
       } else if (enemies.length >= (planetMode ? 8 : 14)) {
-        // Слизни состоят из нескольких мешей: ограничиваем их число, чтобы не терять WebGL-контекст на слабых устройствах.
+        // РЎР»РёР·РЅРё СЃРѕСЃС‚РѕСЏС‚ РёР· РЅРµСЃРєРѕР»СЊРєРёС… РјРµС€РµР№: РѕРіСЂР°РЅРёС‡РёРІР°РµРј РёС… С‡РёСЃР»Рѕ, С‡С‚РѕР±С‹ РЅРµ С‚РµСЂСЏС‚СЊ WebGL-РєРѕРЅС‚РµРєСЃС‚ РЅР° СЃР»Р°Р±С‹С… СѓСЃС‚СЂРѕР№СЃС‚РІР°С….
         spawnTimer = 500;
       } else {
         spawnEnemy();
@@ -2249,7 +2249,7 @@ return g;
          e.x += Math.sin(performance.now() / 600 + e.wobble) * 0.4 * frameScale;
        }
        e.mesh.position.set(screenToWorldX(e.x), screenToWorldY(e.y), 0);
-       // позиция врага
+       // РїРѕР·РёС†РёСЏ РІСЂР°РіР°
        if (e.label) e.label.position.set(screenToWorldX(e.x), screenToWorldY(e.y) + (e.type === "nun" ? 3.0 : e.type === "slime" ? 1.8 : 2.6), 0);
        if (e.frozen && e.snowflakes) {
          e.snowflakes.rotation.y += 0.06;
@@ -2324,13 +2324,13 @@ return g;
     for (let i = bonuses.length - 1; i >= 0; i--) {
       const b = bonuses[i];
       b.y += b.speed * frameScale;
-      const dtSec = dt / 1000; // dt в секундах — стабильная скорость на любом FPS
-      // Вращение как в играх: полный оборот 360° вокруг вертикальной оси мира (Y)
-      // Полный оборот за ~4.2 сек (2*PI/1.5), только вокруг Y — как пикапы в UE5/Mario
+      const dtSec = dt / 1000; // dt РІ СЃРµРєСѓРЅРґР°С… вЂ” СЃС‚Р°Р±РёР»СЊРЅР°СЏ СЃРєРѕСЂРѕСЃС‚СЊ РЅР° Р»СЋР±РѕРј FPS
+      // Р’СЂР°С‰РµРЅРёРµ РєР°Рє РІ РёРіСЂР°С…: РїРѕР»РЅС‹Р№ РѕР±РѕСЂРѕС‚ 360В° РІРѕРєСЂСѓРі РІРµСЂС‚РёРєР°Р»СЊРЅРѕР№ РѕСЃРё РјРёСЂР° (Y)
+      // РџРѕР»РЅС‹Р№ РѕР±РѕСЂРѕС‚ Р·Р° ~4.2 СЃРµРє (2*PI/1.5), С‚РѕР»СЊРєРѕ РІРѕРєСЂСѓРі Y вЂ” РєР°Рє РїРёРєР°РїС‹ РІ UE5/Mario
       b.spin += dtSec;
       b.mesh.position.set(screenToWorldX(b.x), screenToWorldY(b.y), 0);
-      b.mesh.rotation.set(0, 0, 0); // сброс наклонов
-      b.mesh.rotation.y = (b.spin * 1.5) % (Math.PI * 2); // чистый Yaw: 360° вокруг вертикали
+      b.mesh.rotation.set(0, 0, 0); // СЃР±СЂРѕСЃ РЅР°РєР»РѕРЅРѕРІ
+      b.mesh.rotation.y = (b.spin * 1.5) % (Math.PI * 2); // С‡РёСЃС‚С‹Р№ Yaw: 360В° РІРѕРєСЂСѓРі РІРµСЂС‚РёРєР°Р»Рё
       const px = player.x,
         py = player.y;
        if (Math.abs(b.x - px) < player.w / 2 + b.r && Math.abs(b.y - py) < player.h / 2 + b.r) {
@@ -2362,7 +2362,7 @@ return g;
            }
            addParticles(b.x, b.y, 0xff6600, 45);
            beep(120, 0.4, "sawtooth", 0.15);
-           upgradeLine.textContent = "Бонус: Динамит! 💥";
+           upgradeLine.textContent = "Р‘РѕРЅСѓСЃ: Р”РёРЅР°РјРёС‚! рџ’Ґ";
          } else if (b.kind === "freeze") {
            freezeUntil = performance.now() + 15000;
            for (let j = enemies.length - 1; j >= 0; j--) {
@@ -2375,11 +2375,11 @@ return g;
            }
            addParticles(b.x, b.y, 0x66ccff, 35);
            beep(880, 0.2, "sine", 0.1);
-           upgradeLine.textContent = "Бонус: Заморозка! ❄️";
+           upgradeLine.textContent = "Р‘РѕРЅСѓСЃ: Р—Р°РјРѕСЂРѕР·РєР°! вќ„пёЏ";
          } else {
            buffUntil = performance.now() + 6000;
-           if (spaceMode && !planetMode) { slowUntil = performance.now() + 20000; upgradeLine.textContent = "Улучшения: замедление врагов 20с"; }
-           upgradeLine.textContent = `Улучшения: Усиленный пар (${b.name}) — площадь +100%`;
+           if (spaceMode && !planetMode) { slowUntil = performance.now() + 20000; upgradeLine.textContent = "РЈР»СѓС‡С€РµРЅРёСЏ: Р·Р°РјРµРґР»РµРЅРёРµ РІСЂР°РіРѕРІ 20СЃ"; }
+           upgradeLine.textContent = `РЈР»СѓС‡С€РµРЅРёСЏ: РЈСЃРёР»РµРЅРЅС‹Р№ РїР°СЂ (${b.name}) вЂ” РїР»РѕС‰Р°РґСЊ +100%`;
            addParticles(b.x, b.y, flavorColorHex(b.flavor), 22);
            beep(680, 0.14, "triangle", 0.09);
          }
@@ -2421,24 +2421,24 @@ return g;
     }
 
      if (cityMode) updateCity(frameScale);
-    // движущийся туман у земли (только на начальных уровнях — полосы скрыты в космосе/на планете вместе с decor)
+    // РґРІРёР¶СѓС‰РёР№СЃСЏ С‚СѓРјР°РЅ Сѓ Р·РµРјР»Рё (С‚РѕР»СЊРєРѕ РЅР° РЅР°С‡Р°Р»СЊРЅС‹С… СѓСЂРѕРІРЅСЏС… вЂ” РїРѕР»РѕСЃС‹ СЃРєСЂС‹С‚С‹ РІ РєРѕСЃРјРѕСЃРµ/РЅР° РїР»Р°РЅРµС‚Рµ РІРјРµСЃС‚Рµ СЃ decor)
     if (window.__groundFogStrips) {
       const nowF = performance.now();
       for (const strip of window.__groundFogStrips) {
         strip.visible = activeStage === "winter";
         if (!strip.visible) continue;
         const u = strip.userData;
-        // дрейф по X с плавным возвратом-гулянием вокруг базовой позиции
+        // РґСЂРµР№С„ РїРѕ X СЃ РїР»Р°РІРЅС‹Рј РІРѕР·РІСЂР°С‚РѕРј-РіСѓР»СЏРЅРёРµРј РІРѕРєСЂСѓРі Р±Р°Р·РѕРІРѕР№ РїРѕР·РёС†РёРё
         strip.position.x = u.baseX + Math.sin(nowF / 4000 + u.phase) * 6 + Math.sin(nowF / 1700 + u.phase * 2) * 1.5;
-        // колыхание плотности (туман «дышит»)
+        // РєРѕР»С‹С…Р°РЅРёРµ РїР»РѕС‚РЅРѕСЃС‚Рё (С‚СѓРјР°РЅ В«РґС‹С€РёС‚В»)
         strip.material.opacity = u.baseOpacity * (0.7 + 0.3 * Math.sin(nowF / 2500 + u.phase * 3));
-        // лёгкое вертикальное парение
+        // Р»С‘РіРєРѕРµ РІРµСЂС‚РёРєР°Р»СЊРЅРѕРµ РїР°СЂРµРЅРёРµ
         strip.position.y = u.baseY + Math.sin(nowF / 3000 + u.phase) * 0.08;
         strip.rotation.z = Math.sin(nowF / 5000 + u.phase) * 0.03;
       }
     }
 
-    // Сани Санты — плавный полёт: покачивание, крен в повороте, олени «перебирают» ногами
+    // РЎР°РЅРё РЎР°РЅС‚С‹ вЂ” РїР»Р°РІРЅС‹Р№ РїРѕР»С‘С‚: РїРѕРєР°С‡РёРІР°РЅРёРµ, РєСЂРµРЅ РІ РїРѕРІРѕСЂРѕС‚Рµ, РѕР»РµРЅРё В«РїРµСЂРµР±РёСЂР°СЋС‚В» РЅРѕРіР°РјРё
     for (const b of bats) {
       b.x += b.vx * frameScale;
       if (b.x < -40) b.x = W + 40;
@@ -2446,15 +2446,15 @@ return g;
       const now = performance.now();
       const wy = b.y + Math.sin(now / 900 + b.phase) * 8;
       b.g.position.set(screenToWorldX(b.x), screenToWorldY(wy), 0.5);
-      // Не разворачиваем упряжку от камеры: иначе пассажиры скрываются за бортом.
-      // Для полёта влево используем отражение по X, сохраняя лица к зрителю.
+      // РќРµ СЂР°Р·РІРѕСЂР°С‡РёРІР°РµРј СѓРїСЂСЏР¶РєСѓ РѕС‚ РєР°РјРµСЂС‹: РёРЅР°С‡Рµ РїР°СЃСЃР°Р¶РёСЂС‹ СЃРєСЂС‹РІР°СЋС‚СЃСЏ Р·Р° Р±РѕСЂС‚РѕРј.
+      // Р”Р»СЏ РїРѕР»С‘С‚Р° РІР»РµРІРѕ РёСЃРїРѕР»СЊР·СѓРµРј РѕС‚СЂР°Р¶РµРЅРёРµ РїРѕ X, СЃРѕС…СЂР°РЅСЏСЏ Р»РёС†Р° Рє Р·СЂРёС‚РµР»СЋ.
       b.g.rotation.set(
         Math.sin(now / 1100 + b.phase) * 0.025,
         0,
         (b.vx > 0 ? -0.035 : 0.035) + Math.sin(now / 700 + b.phase) * 0.025,
       );
       b.g.scale.x = b.vx > 0 ? 1 : -1;
-      // Всадники покачиваются вместе с санями; добрый Санта приветственно машет.
+      // Р’СЃР°РґРЅРёРєРё РїРѕРєР°С‡РёРІР°СЋС‚СЃСЏ РІРјРµСЃС‚Рµ СЃ СЃР°РЅСЏРјРё; РґРѕР±СЂС‹Р№ РЎР°РЅС‚Р° РїСЂРёРІРµС‚СЃС‚РІРµРЅРЅРѕ РјР°С€РµС‚.
       const rider = b.g.userData.rider;
       if (rider) {
         rider.position.y = b.g.userData.riderBaseY + Math.sin(now / 240 + b.phase) * 0.045;
@@ -2470,7 +2470,7 @@ return g;
         sparkle.rotation.y += 0.035;
         sparkle.material.opacity = 0.4 + pulse * 0.5;
       }
-      // олени семенят ногами
+      // РѕР»РµРЅРё СЃРµРјРµРЅСЏС‚ РЅРѕРіР°РјРё
       if (b.g.userData.deers) {
         for (const d of b.g.userData.deers) {
           const lp = d.userData.legPhase || 0;
@@ -2480,7 +2480,7 @@ return g;
       }
     }
 
-    // —— СНЕГОПАД: падающие снежинки с дрейфом и вращением ——
+    // вЂ”вЂ” РЎРќР•Р“РћРџРђР”: РїР°РґР°СЋС‰РёРµ СЃРЅРµР¶РёРЅРєРё СЃ РґСЂРµР№С„РѕРј Рё РІСЂР°С‰РµРЅРёРµРј вЂ”вЂ”
     {
       const nowS = performance.now();
       const camH = (H * SCALE) / 2 + 2;
@@ -2498,7 +2498,7 @@ return g;
           u.baseX = (Math.random() - 0.5) * (W * SCALE + 10);
         }
       }
-      // Плавное мерцание гирлянд без новых источников света и тяжёлых постэффектов.
+      // РџР»Р°РІРЅРѕРµ РјРµСЂС†Р°РЅРёРµ РіРёСЂР»СЏРЅРґ Р±РµР· РЅРѕРІС‹С… РёСЃС‚РѕС‡РЅРёРєРѕРІ СЃРІРµС‚Р° Рё С‚СЏР¶С‘Р»С‹С… РїРѕСЃС‚СЌС„С„РµРєС‚РѕРІ.
       for (const tree of garlandTrees) {
         if (!winterVisible) continue;
         for (const bulb of tree.children) {
@@ -2530,7 +2530,7 @@ return g;
       player.mesh.position.set(screenToWorldX(player.x), screenToWorldY(player.y), 0);
       player.mesh.scale.setScalar(spaceMode ? 0.6 : 1);
     }
-// визуальный ореол усиленного пара (чтобы игрок видел активный бафф, а не только цифру в HUD)
+// РІРёР·СѓР°Р»СЊРЅС‹Р№ РѕСЂРµРѕР» СѓСЃРёР»РµРЅРЅРѕРіРѕ РїР°СЂР° (С‡С‚РѕР±С‹ РёРіСЂРѕРє РІРёРґРµР» Р°РєС‚РёРІРЅС‹Р№ Р±Р°С„С„, Р° РЅРµ С‚РѕР»СЊРєРѕ С†РёС„СЂСѓ РІ HUD)
 {
   let aura = player.mesh.userData.buffAura;
   if (buffUntil > performance.now()) {
@@ -2614,34 +2614,34 @@ for (const h of houses) {
      const nowT = performance.now();
      if (nowT < freezeUntil) {
        const rem = Math.ceil((freezeUntil - nowT) / 1000);
-       upgradeLine.textContent = `Заморозка: ${rem}с ❄️`;
+       upgradeLine.textContent = `Р—Р°РјРѕСЂРѕР·РєР°: ${rem}СЃ вќ„пёЏ`;
      } else if (nowT < buffUntil) {
        const rem = Math.ceil((buffUntil - nowT) / 1000);
-       upgradeLine.textContent = `Улучшения: Усиленный пар (${rem}с)`;
+       upgradeLine.textContent = `РЈР»СѓС‡С€РµРЅРёСЏ: РЈСЃРёР»РµРЅРЅС‹Р№ РїР°СЂ (${rem}СЃ)`;
      } else {
-       upgradeLine.textContent = "Улучшения: нет";
+       upgradeLine.textContent = "РЈР»СѓС‡С€РµРЅРёСЏ: РЅРµС‚";
      }
   }
 
-  // ================= СУНДУК УЛУЧШЕНИЙ (35+ уровень) =================
+  // ================= РЎРЈРќР”РЈРљ РЈР›РЈР§РЁР•РќРР™ (35+ СѓСЂРѕРІРµРЅСЊ) =================
   function makeChest() {
-    // Реалистичный сундук: деревянный корпус с металлической оковкой, полукруглая крышка,
-    // петли, замок с ключевой скважиной, золотое свечение из щели
+    // Р РµР°Р»РёСЃС‚РёС‡РЅС‹Р№ СЃСѓРЅРґСѓРє: РґРµСЂРµРІСЏРЅРЅС‹Р№ РєРѕСЂРїСѓСЃ СЃ РјРµС‚Р°Р»Р»РёС‡РµСЃРєРѕР№ РѕРєРѕРІРєРѕР№, РїРѕР»СѓРєСЂСѓРіР»Р°СЏ РєСЂС‹С€РєР°,
+    // РїРµС‚Р»Рё, Р·Р°РјРѕРє СЃ РєР»СЋС‡РµРІРѕР№ СЃРєРІР°Р¶РёРЅРѕР№, Р·РѕР»РѕС‚РѕРµ СЃРІРµС‡РµРЅРёРµ РёР· С‰РµР»Рё
     const g = new THREE.Group();
     const woodMat = new THREE.MeshStandardMaterial({ color: 0x6a4423, roughness: 0.8, metalness: 0.05 });
     const woodDarkMat = new THREE.MeshStandardMaterial({ color: 0x54341a, roughness: 0.85, metalness: 0.05 });
     const metalMat = new THREE.MeshStandardMaterial({ color: 0x8a8a92, metalness: 0.9, roughness: 0.3 });
     const goldMat = new THREE.MeshStandardMaterial({ color: 0xffd700, metalness: 1.0, roughness: 0.25, emissive: 0xaa8800, emissiveIntensity: 0.35 });
 
-    // корпус: деревянный бокс из досок
+    // РєРѕСЂРїСѓСЃ: РґРµСЂРµРІСЏРЅРЅС‹Р№ Р±РѕРєСЃ РёР· РґРѕСЃРѕРє
     const bodyBox = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.85, 1.0), woodMat);
     bodyBox.position.y = 0.43; bodyBox.castShadow = true; bodyBox.receiveShadow = true; g.add(bodyBox);
-    // доски: тонкие тёмные полосы на корпусе
+    // РґРѕСЃРєРё: С‚РѕРЅРєРёРµ С‚С‘РјРЅС‹Рµ РїРѕР»РѕСЃС‹ РЅР° РєРѕСЂРїСѓСЃРµ
     for (let i = 0; i < 3; i++) {
       const plank = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.03, 1.02), woodDarkMat);
       plank.position.y = 0.15 + i * 0.28; g.add(plank);
     }
-    // оковка: металлические уголки по вертикальным рёбрам и низ/верх
+    // РѕРєРѕРІРєР°: РјРµС‚Р°Р»Р»РёС‡РµСЃРєРёРµ СѓРіРѕР»РєРё РїРѕ РІРµСЂС‚РёРєР°Р»СЊРЅС‹Рј СЂС‘Р±СЂР°Рј Рё РЅРёР·/РІРµСЂС…
     const bandMat = metalMat;
     for (const sx of [-0.81, 0.81]) {
       const band = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.9, 1.04), bandMat);
@@ -2652,24 +2652,24 @@ for (const h of houses) {
     const bandBottom = new THREE.Mesh(new THREE.BoxGeometry(1.66, 0.08, 1.04), bandMat);
     bandBottom.position.y = 0.02; g.add(bandBottom);
 
-    // ПОЛУКРУГЛАЯ КРЫШКА: полукруг выдавлен вдоль Z — ровная симметричная форма
+    // РџРћР›РЈРљР РЈР“Р›РђРЇ РљР Р«РЁРљРђ: РїРѕР»СѓРєСЂСѓРі РІС‹РґР°РІР»РµРЅ РІРґРѕР»СЊ Z вЂ” СЂРѕРІРЅР°СЏ СЃРёРјРјРµС‚СЂРёС‡РЅР°СЏ С„РѕСЂРјР°
     const lidShape = new THREE.Shape();
     lidShape.absarc(0, 0, 0.8, 0, Math.PI, false);
     lidShape.closePath();
     const lid = new THREE.Mesh(new THREE.ExtrudeGeometry(lidShape, { depth: 1.0, bevelEnabled: false }), woodMat);
     lid.position.set(0, 0.85, -0.5); lid.castShadow = true; g.add(lid);
-    // оковка крышки — два металлических полукольца в плоскости сечения
+    // РѕРєРѕРІРєР° РєСЂС‹С€РєРё вЂ” РґРІР° РјРµС‚Р°Р»Р»РёС‡РµСЃРєРёС… РїРѕР»СѓРєРѕР»СЊС†Р° РІ РїР»РѕСЃРєРѕСЃС‚Рё СЃРµС‡РµРЅРёСЏ
     for (const lz of [-0.45, 0.45]) {
       const ring = new THREE.Mesh(new THREE.TorusGeometry(0.82, 0.045, 8, 24, Math.PI), bandMat);
       ring.position.set(0, 0.85, lz); g.add(ring);
     }
 
-    // ПЕТЛИ сзади
+    // РџР•РўР›Р СЃР·Р°РґРё
     for (const hz of [-0.35, 0.35]) {
       const hinge = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.06, 0.18), bandMat);
       hinge.position.set(0, 0.78, hz); g.add(hinge);
     }
-    // ЗАМОК: золотая пластина спереди с ключевой скважиной
+    // Р—РђРњРћРљ: Р·РѕР»РѕС‚Р°СЏ РїР»Р°СЃС‚РёРЅР° СЃРїРµСЂРµРґРё СЃ РєР»СЋС‡РµРІРѕР№ СЃРєРІР°Р¶РёРЅРѕР№
     const lockPlate = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.36, 0.06), goldMat);
     lockPlate.position.set(0, 0.82, 0.53); g.add(lockPlate);
     const keyhole = new THREE.Mesh(new THREE.CircleGeometry(0.05, 12), new THREE.MeshStandardMaterial({ color: 0x1a1208, roughness: 0.9 }));
@@ -2677,11 +2677,11 @@ for (const h of houses) {
     const keyholeTail = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.09, 0.01), new THREE.MeshStandardMaterial({ color: 0x1a1208, roughness: 0.9 }));
     keyholeTail.position.set(0, 0.79, 0.565); g.add(keyholeTail);
 
-    // свечение из-под крышки (щель между крышкой и корпусом)
+    // СЃРІРµС‡РµРЅРёРµ РёР·-РїРѕРґ РєСЂС‹С€РєРё (С‰РµР»СЊ РјРµР¶РґСѓ РєСЂС‹С€РєРѕР№ Рё РєРѕСЂРїСѓСЃРѕРј)
     const glow = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.1, 0.9),
       new THREE.MeshStandardMaterial({ color: 0xffd700, emissive: 0xffd700, emissiveIntensity: 2.0 }));
     glow.position.y = 0.92; g.add(glow);
-    // золотые лучи-частицы над сундуком
+    // Р·РѕР»РѕС‚С‹Рµ Р»СѓС‡Рё-С‡Р°СЃС‚РёС†С‹ РЅР°Рґ СЃСѓРЅРґСѓРєРѕРј
     const sparkle = new THREE.Mesh(new THREE.OctahedronGeometry(0.09), goldMat);
     sparkle.position.y = 1.95; g.add(sparkle);
     g.userData.chestSparkle = sparkle;
@@ -2693,8 +2693,8 @@ for (const h of houses) {
     g.position.set(0, screenToWorldY(H / 2) + 4, 2);
     scene.add(g);
     chest = { mesh: g, glow };
-    chestTakenThisRun = true; // один сундук за забег
-    state = "chest"; // ПАУЗА
+    chestTakenThisRun = true; // РѕРґРёРЅ СЃСѓРЅРґСѓРє Р·Р° Р·Р°Р±РµРі
+    state = "chest"; // РџРђРЈР—Рђ
     showChestChoice();
     beep(700, 0.3, "triangle", 0.1);
   }
@@ -2703,25 +2703,25 @@ for (const h of houses) {
     overlay.classList.remove("hidden");
     overlayInner.innerHTML = "";
     const h1 = document.createElement("h1");
-    h1.textContent = "🎁 Сундук улучшений!";
+    h1.textContent = "рџЋЃ РЎСѓРЅРґСѓРє СѓР»СѓС‡С€РµРЅРёР№!";
     overlayInner.appendChild(h1);
     const p = document.createElement("p");
-    p.textContent = "Выбери ОДИН предмет — он будет работать НАВСЕГДА:";
+    p.textContent = "Р’С‹Р±РµСЂРё РћР”РРќ РїСЂРµРґРјРµС‚ вЂ” РѕРЅ Р±СѓРґРµС‚ СЂР°Р±РѕС‚Р°С‚СЊ РќРђР’РЎР•Р“Р”Рђ:";
     overlayInner.appendChild(p);
     const allOptions = [
-      { key: "lives", title: "❤️ 4 жизни навсегда", desc: "Базовое здоровье увеличено до 4" },
-      { key: "bullets", title: "🔫 +2 пули к залпу", desc: "Выстрел рассыпается на 5 пуль вместо 3" },
-      { key: "score", title: "💰 20 очков за монстра", desc: "НО: монстры отнимают сразу 2 жизни!" },
+      { key: "lives", title: "вќ¤пёЏ 4 Р¶РёР·РЅРё РЅР°РІСЃРµРіРґР°", desc: "Р‘Р°Р·РѕРІРѕРµ Р·РґРѕСЂРѕРІСЊРµ СѓРІРµР»РёС‡РµРЅРѕ РґРѕ 4" },
+      { key: "bullets", title: "рџ”« +2 РїСѓР»Рё Рє Р·Р°Р»РїСѓ", desc: "Р’С‹СЃС‚СЂРµР» СЂР°СЃСЃС‹РїР°РµС‚СЃСЏ РЅР° 5 РїСѓР»СЊ РІРјРµСЃС‚Рѕ 3" },
+      { key: "score", title: "рџ’° 20 РѕС‡РєРѕРІ Р·Р° РјРѕРЅСЃС‚СЂР°", desc: "РќРћ: РјРѕРЅСЃС‚СЂС‹ РѕС‚РЅРёРјР°СЋС‚ СЃСЂР°Р·Сѓ 2 Р¶РёР·РЅРё!" },
     ];
-    // в сундуке только предметы, которых ещё НЕТ в рюкзаке — прошлые исчезают навсегда
+    // РІ СЃСѓРЅРґСѓРєРµ С‚РѕР»СЊРєРѕ РїСЂРµРґРјРµС‚С‹, РєРѕС‚РѕСЂС‹С… РµС‰С‘ РќР•Рў РІ СЂСЋРєР·Р°РєРµ вЂ” РїСЂРѕС€Р»С‹Рµ РёСЃС‡РµР·Р°СЋС‚ РЅР°РІСЃРµРіРґР°
     const options = allOptions.filter((o) => !_permPerks.includes(o.key));
     if (!options.length) {
       const all = document.createElement("p");
-      all.textContent = "Все предметы уже собраны! 🎉";
+      all.textContent = "Р’СЃРµ РїСЂРµРґРјРµС‚С‹ СѓР¶Рµ СЃРѕР±СЂР°РЅС‹! рџЋ‰";
       all.style.color = "#ffd700";
       overlayInner.appendChild(all);
       const btn = document.createElement("button");
-      btn.textContent = "Продолжить";
+      btn.textContent = "РџСЂРѕРґРѕР»Р¶РёС‚СЊ";
       btn.onclick = (e) => {
         e.stopPropagation();
         if (chest) { scene.remove(chest.mesh); chest = null; }
@@ -2751,7 +2751,7 @@ for (const h of houses) {
   function chooseChestPerk(key) {
     let perms = [];
     try { perms = JSON.parse(safeStorage.getItem("szh_perm_perks") || "[]"); } catch (e) {}
-    if (!perms.includes(key)) perms.push(key); // только 1 предмет за раз
+    if (!perms.includes(key)) perms.push(key); // С‚РѕР»СЊРєРѕ 1 РїСЂРµРґРјРµС‚ Р·Р° СЂР°Р·
     safeStorage.setItem("szh_perm_perks", JSON.stringify(perms));
     _permPerks = perms;
     perks = perms.slice(0, 3);
@@ -2763,11 +2763,11 @@ for (const h of houses) {
     overlay.classList.add("hidden");
     overlayInner.innerHTML = "";
     state = "playing";
-    upgradeLine.textContent = "Рюкзак: " + perks.length + "/3 — " + key;
+    upgradeLine.textContent = "Р СЋРєР·Р°Рє: " + perks.length + "/3 вЂ” " + key;
     beep(880, 0.2, "triangle", 0.1);
   }
 
-  // ================= УРОВЕНЬ: ЗОЛОТОЕ ПОЛЕ =================
+  // ================= РЈР РћР’Р•РќР¬: Р—РћР›РћРўРћР• РџРћР›Р• =================
   function enterFieldMode() {
     setActiveStage("field");
     stageAmbientRef.current = 0.6;
@@ -2791,19 +2791,19 @@ for (const h of houses) {
     hemi.intensity = stageHemiRef.current = 0.5;
     dir.color.set(0xf5e78a);
     dir.intensity = 0.8;
-    upgradeLine.textContent = "Золотое поле: путь к замку! 🌾";
+    upgradeLine.textContent = "Р—РѕР»РѕС‚РѕРµ РїРѕР»Рµ: РїСѓС‚СЊ Рє Р·Р°РјРєСѓ! рџЊѕ";
 
-    // Земля: золотое пшеничное поле
-    // декорации нарисованы в backgrounds.js
+    // Р—РµРјР»СЏ: Р·РѕР»РѕС‚РѕРµ РїС€РµРЅРёС‡РЅРѕРµ РїРѕР»Рµ
+    // РґРµРєРѕСЂР°С†РёРё РЅР°СЂРёСЃРѕРІР°РЅС‹ РІ backgrounds.js
   }
 
   function makePedestrian(shirtColor) {
-    // Реалистичный прохожий: шарнирные конечности, голова с лицом, куртка и штаны
+    // Р РµР°Р»РёСЃС‚РёС‡РЅС‹Р№ РїСЂРѕС…РѕР¶РёР№: С€Р°СЂРЅРёСЂРЅС‹Рµ РєРѕРЅРµС‡РЅРѕСЃС‚Рё, РіРѕР»РѕРІР° СЃ Р»РёС†РѕРј, РєСѓСЂС‚РєР° Рё С€С‚Р°РЅС‹
     const g = new THREE.Group();
     const skin = new THREE.MeshStandardMaterial({ color: 0xeecfae, roughness: 0.55 });
     const shirt = new THREE.Mesh(new THREE.CapsuleGeometry(0.19, 0.45, 6, 16), new THREE.MeshStandardMaterial({ color: shirtColor, roughness: 0.85 }));
     shirt.scale.set(1.15, 1, 0.8); shirt.position.y = 1.15; shirt.castShadow = true; g.add(shirt);
-    // куртка — нижняя часть торса, чуть шире
+    // РєСѓСЂС‚РєР° вЂ” РЅРёР¶РЅСЏСЏ С‡Р°СЃС‚СЊ С‚РѕСЂСЃР°, С‡СѓС‚СЊ С€РёСЂРµ
     const jacket = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.24, 0.35, 14), new THREE.MeshStandardMaterial({ color: shirtColor, roughness: 0.9 }));
     jacket.position.y = 0.95; jacket.castShadow = true; g.add(jacket);
     const pants = new THREE.MeshStandardMaterial({ color: 0x2a3040, roughness: 0.95 });
@@ -2826,12 +2826,12 @@ for (const h of houses) {
     neck.position.y = 1.49; g.add(neck);
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.19, 24, 20), skin);
     head.scale.set(0.92, 1.1, 0.98); head.position.y = 1.68; head.castShadow = true; g.add(head);
-    // волосы: полусфера + короткая чёлка
+    // РІРѕР»РѕСЃС‹: РїРѕР»СѓСЃС„РµСЂР° + РєРѕСЂРѕС‚РєР°СЏ С‡С‘Р»РєР°
     const hair = new THREE.Mesh(new THREE.SphereGeometry(0.2, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x2e2018, roughness: 0.95 }));
     hair.position.y = 1.72; hair.scale.set(1.02, 1, 1.02); g.add(hair);
     const fringe = new THREE.Mesh(new THREE.SphereGeometry(0.2, 18, 8, 0, Math.PI, Math.PI * 0.25, Math.PI * 0.3), new THREE.MeshStandardMaterial({ color: 0x2e2018, roughness: 0.95 }));
     fringe.position.y = 1.7; fringe.rotation.z = Math.PI; g.add(fringe);
-    // нос, глаза с бликом, рот
+    // РЅРѕСЃ, РіР»Р°Р·Р° СЃ Р±Р»РёРєРѕРј, СЂРѕС‚
     const nose = new THREE.Mesh(new THREE.ConeGeometry(0.028, 0.06, 8), skin);
     nose.rotation.x = Math.PI / 2; nose.position.set(0, 1.67, 0.185); g.add(nose);
     const eyeMat = new THREE.MeshStandardMaterial({ color: 0x241a12, roughness: 0.3 });
@@ -2909,20 +2909,20 @@ for (const h of houses) {
     overlay.classList.remove("hidden");
     overlayInner.innerHTML = "";
     const h1 = document.createElement("h1");
-    h1.textContent = "Игра окончена";
+    h1.textContent = "РРіСЂР° РѕРєРѕРЅС‡РµРЅР°";
     overlayInner.appendChild(h1);
     const p = document.createElement("p");
-    p.textContent = `Ваш счёт: ${score}. Рекорд: ${best}.`;
+    p.textContent = `Р’Р°С€ СЃС‡С‘С‚: ${score}. Р РµРєРѕСЂРґ: ${best}.`;
     overlayInner.appendChild(p);
     const btn = document.createElement("button");
-    btn.textContent = "Играть снова";
+    btn.textContent = "РРіСЂР°С‚СЊ СЃРЅРѕРІР°";
     btn.onclick = (e) => {
       e.stopPropagation();
       startGame();
     };
     overlayInner.appendChild(btn);
     const lbTitle = document.createElement("h3");
-    lbTitle.textContent = "Таблица рекордов";
+    lbTitle.textContent = "РўР°Р±Р»РёС†Р° СЂРµРєРѕСЂРґРѕРІ";
     lbTitle.style.color = "#ff7a18";
     overlayInner.appendChild(lbTitle);
     const lb = document.createElement("div");
@@ -2932,13 +2932,13 @@ for (const h of houses) {
   }
 
   function makeMeteorite() {
-    // Реалистичный метеорит: неровный оплавленный камень, кратеры, тлеющие трещины
+    // Р РµР°Р»РёСЃС‚РёС‡РЅС‹Р№ РјРµС‚РµРѕСЂРёС‚: РЅРµСЂРѕРІРЅС‹Р№ РѕРїР»Р°РІР»РµРЅРЅС‹Р№ РєР°РјРµРЅСЊ, РєСЂР°С‚РµСЂС‹, С‚Р»РµСЋС‰РёРµ С‚СЂРµС‰РёРЅС‹
     const g = new THREE.Group();
     const rock = new THREE.Mesh(
       new THREE.IcosahedronGeometry(0.95, 2),
       new THREE.MeshStandardMaterial({ color: 0x4a3a30, roughness: 0.95, metalness: 0.05, flatShading: true })
     );
-    // неровность: случайные смещения вершин (обтекаемый неровный камень)
+    // РЅРµСЂРѕРІРЅРѕСЃС‚СЊ: СЃР»СѓС‡Р°Р№РЅС‹Рµ СЃРјРµС‰РµРЅРёСЏ РІРµСЂС€РёРЅ (РѕР±С‚РµРєР°РµРјС‹Р№ РЅРµСЂРѕРІРЅС‹Р№ РєР°РјРµРЅСЊ)
     const pos = rock.geometry.attributes.position;
     for (let i = 0; i < pos.count; i++) {
       const n = 1 + (Math.sin(i * 12.9898) * 0.5 + 0.5) * 0.28;
@@ -2948,7 +2948,7 @@ for (const h of houses) {
     rock.geometry.computeVertexNormals();
     rock.castShadow = true;
     g.add(rock);
-    // кратеры (тёмные вдавленности)
+    // РєСЂР°С‚РµСЂС‹ (С‚С‘РјРЅС‹Рµ РІРґР°РІР»РµРЅРЅРѕСЃС‚Рё)
     const craterMat = new THREE.MeshStandardMaterial({ color: 0x2e241d, roughness: 1.0 });
     for (let i = 0; i < 4; i++) {
       const a = i * 1.7, el = 0.5 + (i % 2) * 0.6;
@@ -2957,7 +2957,7 @@ for (const h of houses) {
       crater.scale.set(1, 0.35, 1);
       g.add(crater);
     }
-    // тлеющие трещины: маленькие светящиеся полосы на поверхности
+    // С‚Р»РµСЋС‰РёРµ С‚СЂРµС‰РёРЅС‹: РјР°Р»РµРЅСЊРєРёРµ СЃРІРµС‚СЏС‰РёРµСЃСЏ РїРѕР»РѕСЃС‹ РЅР° РїРѕРІРµСЂС…РЅРѕСЃС‚Рё
     const lavaMat = new THREE.MeshStandardMaterial({ color: 0xff5a00, emissive: 0xff4400, emissiveIntensity: 2.2, roughness: 0.7 });
     for (let i = 0; i < 5; i++) {
       const a = i * 1.25;
@@ -2966,15 +2966,15 @@ for (const h of houses) {
       crack.rotation.set(Math.random() * 2, a, Math.random() * 2);
       g.add(crack);
     }
-    // жар-ореол вокруг (слабое свечение, а не шар)
+    // Р¶Р°СЂ-РѕСЂРµРѕР» РІРѕРєСЂСѓРі (СЃР»Р°Р±РѕРµ СЃРІРµС‡РµРЅРёРµ, Р° РЅРµ С€Р°СЂ)
     const glow = new THREE.Mesh(new THREE.SphereGeometry(1.35, 16, 16), new THREE.MeshBasicMaterial({ color: 0xff5500, transparent: true, opacity: 0.10, side: THREE.BackSide }));
     g.add(glow);
     scene.add(g);
     return g;
   }
   function makeSlime() {
-    // Реалистичная слизь: полупрозрачное желеобразное тело с внутренним ядром,
-    // капли по краю, влажный блеск, глаза внутри тела
+    // Р РµР°Р»РёСЃС‚РёС‡РЅР°СЏ СЃР»РёР·СЊ: РїРѕР»СѓРїСЂРѕР·СЂР°С‡РЅРѕРµ Р¶РµР»РµРѕР±СЂР°Р·РЅРѕРµ С‚РµР»Рѕ СЃ РІРЅСѓС‚СЂРµРЅРЅРёРј СЏРґСЂРѕРј,
+    // РєР°РїР»Рё РїРѕ РєСЂР°СЋ, РІР»Р°Р¶РЅС‹Р№ Р±Р»РµСЃРє, РіР»Р°Р·Р° РІРЅСѓС‚СЂРё С‚РµР»Р°
     const g = new THREE.Group();
     const bodyMat = new THREE.MeshStandardMaterial({
       color: 0x2fbf62, emissive: 0x0d5c2a, emissiveIntensity: 0.45,
@@ -2982,13 +2982,13 @@ for (const h of houses) {
     });
     const blob = new THREE.Mesh(new THREE.SphereGeometry(0.92, 16, 12), bodyMat);
     blob.scale.set(1, 0.68, 1); blob.castShadow = true; g.add(blob);
-    // «пузико» — упрощённая нижняя часть, чтобы сидело на земле
+    // В«РїСѓР·РёРєРѕВ» вЂ” СѓРїСЂРѕС‰С‘РЅРЅР°СЏ РЅРёР¶РЅСЏСЏ С‡Р°СЃС‚СЊ, С‡С‚РѕР±С‹ СЃРёРґРµР»Рѕ РЅР° Р·РµРјР»Рµ
     const baseBlob = new THREE.Mesh(new THREE.SphereGeometry(0.85, 14, 10), bodyMat);
     baseBlob.scale.set(1.05, 0.35, 1.05); baseBlob.position.y = -0.35; g.add(baseBlob);
-    // внутреннее ядро (как у реальной слизи с «сердцем»)
+    // РІРЅСѓС‚СЂРµРЅРЅРµРµ СЏРґСЂРѕ (РєР°Рє Сѓ СЂРµР°Р»СЊРЅРѕР№ СЃР»РёР·Рё СЃ В«СЃРµСЂРґС†РµРјВ»)
     const core = new THREE.Mesh(new THREE.SphereGeometry(0.35, 12, 10), new THREE.MeshStandardMaterial({ color: 0x8affaa, emissive: 0x44cc66, emissiveIntensity: 1.4, transparent: true, opacity: 0.5, roughness: 0.2 }));
     core.position.y = 0.05; core.scale.set(1, 0.75, 1); g.add(core);
-    // глаза: белки + зрачки, чуть утоплены
+    // РіР»Р°Р·Р°: Р±РµР»РєРё + Р·СЂР°С‡РєРё, С‡СѓС‚СЊ СѓС‚РѕРїР»РµРЅС‹
     const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf5fff5, roughness: 0.25 });
     const pupilMat = new THREE.MeshStandardMaterial({ color: 0x0a2412, roughness: 0.2 });
     for (const ex of [-0.26, 0.26]) {
@@ -2999,7 +2999,7 @@ for (const h of houses) {
       const shine = new THREE.Mesh(new THREE.SphereGeometry(0.02, 6, 6), new THREE.MeshBasicMaterial({ color: 0xffffff }));
       shine.position.set(ex + 0.03, 0.2, 0.83); g.add(shine);
     }
-    // маленькие бугорки-блики на поверхности
+    // РјР°Р»РµРЅСЊРєРёРµ Р±СѓРіРѕСЂРєРё-Р±Р»РёРєРё РЅР° РїРѕРІРµСЂС…РЅРѕСЃС‚Рё
     const dripMat = bodyMat;
     for (let i = 0; i < 3; i++) {
       const a = i * 2.2;
@@ -3011,52 +3011,52 @@ for (const h of houses) {
     return g;
   }
   function makeSpaceship() {
-    // Реалистичный шаттл: обтекаемый фюзеляж, кабина со стеклом, стреловидные крылья,
-    // двигатели-гондолы, шасси, заклёпочные панели
+    // Р РµР°Р»РёСЃС‚РёС‡РЅС‹Р№ С€Р°С‚С‚Р»: РѕР±С‚РµРєР°РµРјС‹Р№ С„СЋР·РµР»СЏР¶, РєР°Р±РёРЅР° СЃРѕ СЃС‚РµРєР»РѕРј, СЃС‚СЂРµР»РѕРІРёРґРЅС‹Рµ РєСЂС‹Р»СЊСЏ,
+    // РґРІРёРіР°С‚РµР»Рё-РіРѕРЅРґРѕР»С‹, С€Р°СЃСЃРё, Р·Р°РєР»С‘РїРѕС‡РЅС‹Рµ РїР°РЅРµР»Рё
     const g = new THREE.Group();
     const hullMat = new THREE.MeshStandardMaterial({ color: 0xcfd3d8, metalness: 0.85, roughness: 0.32 });
     const darkMat = new THREE.MeshStandardMaterial({ color: 0x2b2f36, metalness: 0.7, roughness: 0.45 });
     const accentMat = new THREE.MeshStandardMaterial({ color: 0xff7a18, metalness: 0.4, roughness: 0.4, emissive: 0xff3d00, emissiveIntensity: 0.25 });
     const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x88ccff, metalness: 0.1, roughness: 0.05, transparent: true, opacity: 0.55, clearcoat: 1.0 });
 
-    // фюзеляж: вытянутое веретено
+    // С„СЋР·РµР»СЏР¶: РІС‹С‚СЏРЅСѓС‚РѕРµ РІРµСЂРµС‚РµРЅРѕ
     const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.75, 3.0, 8, 24), hullMat);
     body.rotation.x = Math.PI / 2; body.scale.set(1, 1, 0.72); body.castShadow = true; g.add(body);
-    // брюхо/панель — тёмная нижняя часть
+    // Р±СЂСЋС…Рѕ/РїР°РЅРµР»СЊ вЂ” С‚С‘РјРЅР°СЏ РЅРёР¶РЅСЏСЏ С‡Р°СЃС‚СЊ
     const belly = new THREE.Mesh(new THREE.CapsuleGeometry(0.7, 2.8, 6, 16), darkMat);
     belly.rotation.x = Math.PI / 2; belly.scale.set(1, 1, 0.5); belly.position.y = -0.28; g.add(belly);
-    // кабина со стеклом (спереди, +Z)
+    // РєР°Р±РёРЅР° СЃРѕ СЃС‚РµРєР»РѕРј (СЃРїРµСЂРµРґРё, +Z)
     const cockpit = new THREE.Mesh(new THREE.SphereGeometry(0.52, 20, 16, 0, Math.PI * 2, 0, Math.PI / 2), glassMat);
     cockpit.rotation.x = Math.PI / 2; cockpit.position.set(0, 0.25, 1.35); cockpit.scale.set(1, 1, 1.3); g.add(cockpit);
     const cockpitRim = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.06, 10, 24), darkMat);
     cockpitRim.position.set(0, 0.22, 1.5); cockpitRim.rotation.x = Math.PI / 2 + 0.5; g.add(cockpitRim);
-    // носовой конус с антенной
+    // РЅРѕСЃРѕРІРѕР№ РєРѕРЅСѓСЃ СЃ Р°РЅС‚РµРЅРЅРѕР№
     const nose = new THREE.Mesh(new THREE.ConeGeometry(0.55, 1.5, 20), accentMat);
     nose.rotation.x = -Math.PI / 2; nose.position.z = 2.5; nose.castShadow = true; g.add(nose);
     const antenna = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.01, 0.5, 6), darkMat);
     antenna.position.set(0, 0.45, 2.2); antenna.rotation.x = -0.5; g.add(antenna);
 
-    // стреловидные крылья (скошенные боксы, закреплены под углом)
+    // СЃС‚СЂРµР»РѕРІРёРґРЅС‹Рµ РєСЂС‹Р»СЊСЏ (СЃРєРѕС€РµРЅРЅС‹Рµ Р±РѕРєСЃС‹, Р·Р°РєСЂРµРїР»РµРЅС‹ РїРѕРґ СѓРіР»РѕРј)
     function makeWing(side) {
       const pivot = new THREE.Group(); pivot.position.set(side * 0.7, 0, -0.3);
       const shape = new THREE.Shape();
       shape.moveTo(0, 0.55); shape.lineTo(side * 1.5, -0.55); shape.lineTo(side * 1.5, -0.85); shape.lineTo(0, -0.35); shape.closePath();
       const wing = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: 0.09, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.04, bevelSegments: 2 }), hullMat);
       wing.rotation.x = -Math.PI / 2 + 0.08; wing.castShadow = true; pivot.add(wing);
-      // законцовка-огонёк
+      // Р·Р°РєРѕРЅС†РѕРІРєР°-РѕРіРѕРЅС‘Рє
       const tip = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), new THREE.MeshStandardMaterial({ color: 0xff3333, emissive: 0xff2222, emissiveIntensity: 1.5 }));
       tip.position.set(side * 1.45, 0.1, -0.95); pivot.add(tip);
       g.add(pivot);
       return pivot;
     }
     makeWing(-1); makeWing(1);
-    // вертикальный киль
+    // РІРµСЂС‚РёРєР°Р»СЊРЅС‹Р№ РєРёР»СЊ
     const finShape = new THREE.Shape();
     finShape.moveTo(0, 0); finShape.lineTo(-0.75, 0); finShape.lineTo(-0.85, 0.85); finShape.lineTo(-0.45, 0.85); finShape.closePath();
     const fin = new THREE.Mesh(new THREE.ExtrudeGeometry(finShape, { depth: 0.07, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.03, bevelSegments: 2 }), accentMat);
     fin.rotation.y = Math.PI / 2; fin.position.set(0.035, 0.35, -1.15); fin.castShadow = true; g.add(fin);
 
-    // двигатели: две гондолы под крыльями + центральный блок, сопла с внутренним свечением
+    // РґРІРёРіР°С‚РµР»Рё: РґРІРµ РіРѕРЅРґРѕР»С‹ РїРѕРґ РєСЂС‹Р»СЊСЏРјРё + С†РµРЅС‚СЂР°Р»СЊРЅС‹Р№ Р±Р»РѕРє, СЃРѕРїР»Р° СЃ РІРЅСѓС‚СЂРµРЅРЅРёРј СЃРІРµС‡РµРЅРёРµРј
     const glowInnerMat = new THREE.MeshBasicMaterial({ color: 0x99ddff });
     function makeEngine(x) {
       const pod = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 1.3, 16), darkMat);
@@ -3071,7 +3071,7 @@ for (const h of houses) {
     }
     const engL = makeEngine(-0.95), engR = makeEngine(0.95);
     g.userData.engines = [engL, engR];
-    // шасси: три опоры
+    // С€Р°СЃСЃРё: С‚СЂРё РѕРїРѕСЂС‹
     const gearMat = darkMat;
     for (const gp of [[-0.55, -0.5, 1.1], [0.55, -0.5, 1.1], [0, -0.5, -1.4]]) {
       const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.45, 8), gearMat);
@@ -3120,9 +3120,9 @@ function enterSpaceMode() {
     hemi.intensity = stageHemiRef.current = 0.05;
     dir.color.set(0xffffff);
     dir.intensity = 0.7;
-    upgradeLine.textContent = "Космос: планеты, астероиды и звёзды! 🚀";
+    upgradeLine.textContent = "РљРѕСЃРјРѕСЃ: РїР»Р°РЅРµС‚С‹, Р°СЃС‚РµСЂРѕРёРґС‹ Рё Р·РІС‘Р·РґС‹! рџљЂ";
 
-    // декорации нарисованы в backgrounds.js
+    // РґРµРєРѕСЂР°С†РёРё РЅР°СЂРёСЃРѕРІР°РЅС‹ РІ backgrounds.js
   }
 
 function enterPlanetMode() {
@@ -3150,9 +3150,9 @@ function enterPlanetMode() {
     hemi.intensity = stageHemiRef.current = 0.45;
     dir.color.set(0xffffff);
     dir.intensity = 0.6;
-    upgradeLine.textContent = "Зимняя деревня: Санты и подарки! ❄️";
+    upgradeLine.textContent = "Р—РёРјРЅСЏСЏ РґРµСЂРµРІРЅСЏ: РЎР°РЅС‚С‹ Рё РїРѕРґР°СЂРєРё! вќ„пёЏ";
 
-    // Земля: заснеженное поле
+    // Р—РµРјР»СЏ: Р·Р°СЃРЅРµР¶РµРЅРЅРѕРµ РїРѕР»Рµ
     const snowTex = (() => {
       const c = document.createElement("canvas");
       c.width = 256; c.height = 256;
@@ -3175,7 +3175,7 @@ function enterPlanetMode() {
     snowGround.userData.planetDecor = true;
     scene.add(snowGround);
 
-    // Дорожка к центру
+    // Р”РѕСЂРѕР¶РєР° Рє С†РµРЅС‚СЂСѓ
     const path = new THREE.Mesh(new THREE.PlaneGeometry(12, 420), new THREE.MeshStandardMaterial({ color: 0xcfd8ec, roughness: 0.9 }));
     path.rotation.x = -Math.PI / 2;
     path.position.set(0, ground.position.y + 0.06, -40);
@@ -3183,7 +3183,7 @@ function enterPlanetMode() {
     path.userData.planetDecor = true;
     scene.add(path);
 
-    // Елки (InstancedMesh)
+    // Р•Р»РєРё (InstancedMesh)
     const treeGeo = new THREE.ConeGeometry(1, 2.5, 8);
     const treeMat = new THREE.MeshStandardMaterial({ color: 0x1a5a1a, roughness: 0.9 });
     const trees = new THREE.InstancedMesh(treeGeo, treeMat, 40);
@@ -3202,7 +3202,7 @@ function enterPlanetMode() {
     trees.userData.planetDecor = true;
     scene.add(trees);
 
-    // Дома (как на картинке 2)
+    // Р”РѕРјР° (РєР°Рє РЅР° РєР°СЂС‚РёРЅРєРµ 2)
     const wallMat = new THREE.MeshStandardMaterial({ color: 0x8b7355, roughness: 0.8 });
     const roofMat = new THREE.MeshStandardMaterial({ color: 0x4a3a2a, roughness: 0.9 });
     const windowMat = new THREE.MeshBasicMaterial({ color: 0xffeb99 });
@@ -3235,7 +3235,7 @@ function enterPlanetMode() {
       registerStageAnimation(h, { bobAmount: 0.05, rotationSpeed: 0.005 });
     }
 
-    // Елка с украшениями (центр, как на картинке)
+    // Р•Р»РєР° СЃ СѓРєСЂР°С€РµРЅРёСЏРјРё (С†РµРЅС‚СЂ, РєР°Рє РЅР° РєР°СЂС‚РёРЅРєРµ)
     const bigTree = new THREE.Group();
     const bigTreeBody = new THREE.Mesh(new THREE.ConeGeometry(4, 10, 12), new THREE.MeshStandardMaterial({ color: 0x0f4d0f, roughness: 0.9 }));
     bigTreeBody.position.y = 5;
@@ -3249,7 +3249,7 @@ function enterPlanetMode() {
     scene.add(bigTree);
     registerStageAnimation(bigTree, { rotationSpeed: 0.01 });
 
-    // Снеговик (как на картинке 2)
+    // РЎРЅРµРіРѕРІРёРє (РєР°Рє РЅР° РєР°СЂС‚РёРЅРєРµ 2)
     const snowman = new THREE.Group();
     const bottom = new THREE.Mesh(new THREE.SphereGeometry(1.4, 16, 12), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 }));
     bottom.position.y = 1.4;
@@ -3275,7 +3275,7 @@ function enterPlanetMode() {
     scene.add(snowman);
     registerStageAnimation(snowman, { bobAmount: 0.15, bobSpeed: 1.2 });
 
-    // Подарок (розовый, как на картинке)
+    // РџРѕРґР°СЂРѕРє (СЂРѕР·РѕРІС‹Р№, РєР°Рє РЅР° РєР°СЂС‚РёРЅРєРµ)
     const gift = new THREE.Group();
     const box = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.2, 1.2), new THREE.MeshStandardMaterial({ color: 0xff69b4, roughness: 0.4 }));
     box.position.y = 0.6;
@@ -3289,7 +3289,7 @@ function enterPlanetMode() {
     scene.add(gift);
     registerStageAnimation(gift, { bobAmount: 0.25, bobSpeed: 1.5 });
 
-    // Луна
+    // Р›СѓРЅР°
     const moon = new THREE.Mesh(new THREE.SphereGeometry(6, 20, 20), new THREE.MeshStandardMaterial({ color: 0xffeaa7, emissive: 0xffdd8a, emissiveIntensity: 0.8 }));
     moon.position.set(40, 35, -60);
     moon.userData.planetDecor = true;
@@ -3301,7 +3301,7 @@ function enterPlanetMode() {
 
   }
 function enterCityMode() {
-    // убираем декорации поля, иначе они остаются внутри города
+    // СѓР±РёСЂР°РµРј РґРµРєРѕСЂР°С†РёРё РїРѕР»СЏ, РёРЅР°С‡Рµ РѕРЅРё РѕСЃС‚Р°СЋС‚СЃСЏ РІРЅСѓС‚СЂРё РіРѕСЂРѕРґР°
     scene.children.slice().forEach((o) => { if (o.userData && o.userData.cityDecor) scene.remove(o); });
     cityDecor = []; cityCars = []; cityPedestrians = [];
     setActiveStage("city");
@@ -3326,16 +3326,16 @@ function enterCityMode() {
     hemi.intensity = stageHemiRef.current = 0.3;
     dir.color.set(0xff44cc);
     dir.intensity = 0.6;
-    upgradeLine.textContent = "Неон-сити: башни и рекламные огни! 🏙️";
+    upgradeLine.textContent = "РќРµРѕРЅ-СЃРёС‚Рё: Р±Р°С€РЅРё Рё СЂРµРєР»Р°РјРЅС‹Рµ РѕРіРЅРё! рџЏ™пёЏ";
 
-    // декорации нарисованы в backgrounds.js
+    // РґРµРєРѕСЂР°С†РёРё РЅР°СЂРёСЃРѕРІР°РЅС‹ РІ backgrounds.js
   }
 
 
-  // Финализация переходной кат-сцены: чистим декор старого мира и входим в новый (видео)
+  // Р¤РёРЅР°Р»РёР·Р°С†РёСЏ РїРµСЂРµС…РѕРґРЅРѕР№ РєР°С‚-СЃС†РµРЅС‹: С‡РёСЃС‚РёРј РґРµРєРѕСЂ СЃС‚Р°СЂРѕРіРѕ РјРёСЂР° Рё РІС…РѕРґРёРј РІ РЅРѕРІС‹Р№ (РІРёРґРµРѕ)
   function finishCinematic(kind) {
     if (!new Set(["space", "planet", "field", "city"]).has(kind)) return;
-    const chainToPlanet = false; // при прыжке через уровни сразу запускается перелёт
+    const chainToPlanet = false; // РїСЂРё РїСЂС‹Р¶РєРµ С‡РµСЂРµР· СѓСЂРѕРІРЅРё СЃСЂР°Р·Сѓ Р·Р°РїСѓСЃРєР°РµС‚СЃСЏ РїРµСЂРµР»С‘С‚
     if (kind === "planet") {
       planetSceneObjects.filter((object) => !object.userData.planetRoadDetail).forEach((object) => {
         scene.remove(object);
@@ -3372,7 +3372,7 @@ function enterCityMode() {
       startCinematic("planet");
       return;
     }
-    // чистим декор старого мира и ВСЕ корабли, ПОТОМ входим в новый
+    // С‡РёСЃС‚РёРј РґРµРєРѕСЂ СЃС‚Р°СЂРѕРіРѕ РјРёСЂР° Рё Р’РЎР• РєРѕСЂР°Р±Р»Рё, РџРћРўРћРњ РІС…РѕРґРёРј РІ РЅРѕРІС‹Р№
     scene.children.slice().forEach((o) => {
       if (o.userData && (o.userData.planetDecor || o.userData.castleDetail || o.userData.stageDecoration)) {
         scene.remove(o);
@@ -3386,32 +3386,32 @@ function enterCityMode() {
     clearStageAnimations();
     planetSceneObjects = [];
     planetGround = null;
-    scene.children.slice().forEach((o) => { if (o.userData && o.userData.isShip) scene.remove(o); }); // фикс: убираем старый корабль
-    spaceship = null; // старый корабль больше не «висит в фоне»
-    if (kind === "planet") { planetCinematicDone = true; spaceCinematicDone = true; enterFieldMode(); }
+    scene.children.slice().forEach((o) => { if (o.userData && o.userData.isShip) scene.remove(o); }); // С„РёРєСЃ: СѓР±РёСЂР°РµРј СЃС‚Р°СЂС‹Р№ РєРѕСЂР°Р±Р»СЊ
+    spaceship = null; // СЃС‚Р°СЂС‹Р№ РєРѕСЂР°Р±Р»СЊ Р±РѕР»СЊС€Рµ РЅРµ В«РІРёСЃРёС‚ РІ С„РѕРЅРµВ»
+    if (kind === "planet") { planetCinematicDone = true; spaceCinematicDone = true; enterPlanetMode(); }
      else if (kind === "field") { enterFieldMode(); }
      else if (kind === "city") { cityCinematicDone = true; enterCityMode(); }
      else { spaceCinematicDone = true; enterSpaceMode(); }
     cinematicKind = null;
     cinematic = null;
     cinematicStarted = false;
-    hideLoreCaption(); // текст исчезает вместе с кат-сценой
+    hideLoreCaption(); // С‚РµРєСЃС‚ РёСЃС‡РµР·Р°РµС‚ РІРјРµСЃС‚Рµ СЃ РєР°С‚-СЃС†РµРЅРѕР№
     camera.position.set(0, Math.sin((25 * Math.PI) / 180) * baseCameraZ, Math.cos((25 * Math.PI) / 180) * baseCameraZ);
     camera.lookAt(0, 0, 0);
   }
 
-  // Переходы только на уровнях 5 (космос), 20 (поле) и 50 (город).
+  // РџРµСЂРµС…РѕРґС‹ С‚РѕР»СЊРєРѕ РЅР° СѓСЂРѕРІРЅСЏС… 5 (РєРѕСЃРјРѕСЃ), 20 (РїРѕР»Рµ) Рё 50 (РіРѕСЂРѕРґ).
   function checkStageTransition() {
     if (cinematicStarted || cinematic) return;
-    const rank = { space: 1, field: 2, city: 3 }; // стартовая сцена в коде называется "planet"
+    const rank = { space: 1, field: 2, city: 3 }; // СЃС‚Р°СЂС‚РѕРІР°СЏ СЃС†РµРЅР° РІ РєРѕРґРµ РЅР°Р·С‹РІР°РµС‚СЃСЏ "planet"
     const next = level >= 50 ? "city" : level >= 20 ? "planet" : level >= 5 ? "space" : null;
-    if (next && rank[next === "planet" ? "field" : next] > (rank[activeStage] || 0)) startCinematic(next); // "planet" = перелёт на поле
+    if (next && rank[next === "planet" ? "field" : next] > (rank[activeStage] || 0)) startCinematic(next); // "planet" = РїРµСЂРµР»С‘С‚ РЅР° РїРѕР»Рµ
   }
   function startCinematic(kind) {
     if (!new Set(["space", "planet", "field", "city"]).has(kind)) return;
     if (cinematic) return;
-    cinematicStarted = true; // сразу, чтобы переход не запустился дважды за время затемнения
-    // —— ЗАТЕМНЕНИЕ ЭКРАНА (переход) ——
+    cinematicStarted = true; // СЃСЂР°Р·Сѓ, С‡С‚РѕР±С‹ РїРµСЂРµС…РѕРґ РЅРµ Р·Р°РїСѓСЃС‚РёР»СЃСЏ РґРІР°Р¶РґС‹ Р·Р° РІСЂРµРјСЏ Р·Р°С‚РµРјРЅРµРЅРёСЏ
+    // вЂ”вЂ” Р—РђРўР•РњРќР•РќРР• Р­РљР РђРќРђ (РїРµСЂРµС…РѕРґ) вЂ”вЂ”
     startFadeTransition(() => {
       const started = startCinematicInner(kind);
       if (!started) {
@@ -3434,12 +3434,12 @@ function enterCityMode() {
     spawnTimer = 1200;
     bonusTimer = 5000;
     cinematicStarted = true;
-    upgradeLine.textContent = kind === "planet" ? "Уровень 20: новый мир! 🪐" : kind === "city" ? "Уровень 50: въезжаем в город! 🏙️" : "Уровень 5: запуск! 🚀";
+    upgradeLine.textContent = kind === "planet" ? "РЈСЂРѕРІРµРЅСЊ 20: РЅРѕРІС‹Р№ РјРёСЂ! рџЄђ" : kind === "city" ? "РЈСЂРѕРІРµРЅСЊ 50: РІСЉРµР·Р¶Р°РµРј РІ РіРѕСЂРѕРґ! рџЏ™пёЏ" : "РЈСЂРѕРІРµРЅСЊ 5: Р·Р°РїСѓСЃРє! рџљЂ";
     if (!playCutsceneVideo(kind, () => finishCinematic(kind))) finishCinematic(kind);
     return true;
   }
 
-  // ================= ЗАТЕМНЕНИЕ ЭКРАНА (переход между сценами) =================
+  // ================= Р—РђРўР•РњРќР•РќРР• Р­РљР РђРќРђ (РїРµСЂРµС…РѕРґ РјРµР¶РґСѓ СЃС†РµРЅР°РјРё) =================
   let fadeEl = null;
   function startFadeTransition(midway, done, totalMs) {
     totalMs = totalMs || 900;
@@ -3449,12 +3449,12 @@ function enterCityMode() {
       fadeEl.style.cssText = "position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:900;transition:opacity 0.45s ease;";
       document.body.appendChild(fadeEl);
     }
-    // принудительный reflow, чтобы transition сработал
+    // РїСЂРёРЅСѓРґРёС‚РµР»СЊРЅС‹Р№ reflow, С‡С‚РѕР±С‹ transition СЃСЂР°Р±РѕС‚Р°Р»
     void fadeEl.offsetWidth;
     fadeEl.style.opacity = "1";
     setTimeout(() => {
       if (typeof midway === "function") { try { midway(); } catch (e) { console.error(e); } }
-      // — держим чуть дольше, потом плавно открываем
+      // вЂ” РґРµСЂР¶РёРј С‡СѓС‚СЊ РґРѕР»СЊС€Рµ, РїРѕС‚РѕРј РїР»Р°РІРЅРѕ РѕС‚РєСЂС‹РІР°РµРј
       setTimeout(() => {
         fadeEl.style.opacity = "0";
         if (typeof done === "function") setTimeout(done, 480);
@@ -3462,8 +3462,8 @@ function enterCityMode() {
     }, totalMs);
   }
 
-  // ================= ЛОР-ТЕКСТ ВНУТРИ КАТ-СЦЕНЫ =================
-  // Текст живёт вместе со сценой: появляется с ней и исчезает при её конце.
+  // ================= Р›РћР -РўР•РљРЎРў Р’РќРЈРўР Р РљРђРў-РЎР¦Р•РќР« =================
+  // РўРµРєСЃС‚ Р¶РёРІС‘С‚ РІРјРµСЃС‚Рµ СЃРѕ СЃС†РµРЅРѕР№: РїРѕСЏРІР»СЏРµС‚СЃСЏ СЃ РЅРµР№ Рё РёСЃС‡РµР·Р°РµС‚ РїСЂРё РµС‘ РєРѕРЅС†Рµ.
   let loreEl = null;
   function ensureLoreEl() {
     if (loreEl) return loreEl;
@@ -3478,7 +3478,7 @@ function enterCityMode() {
     el.textContent = text;
     void el.offsetWidth;
     el.style.opacity = "1";
-    // если задан ms — авто-скрытие (для игровых моментов); для кат-сцен скрывает hideLoreCaption()
+    // РµСЃР»Рё Р·Р°РґР°РЅ ms вЂ” Р°РІС‚Рѕ-СЃРєСЂС‹С‚РёРµ (РґР»СЏ РёРіСЂРѕРІС‹С… РјРѕРјРµРЅС‚РѕРІ); РґР»СЏ РєР°С‚-СЃС†РµРЅ СЃРєСЂС‹РІР°РµС‚ hideLoreCaption()
     if (ms) {
       if (loreHideTO) clearTimeout(loreHideTO);
       loreHideTO = setTimeout(() => { el.style.opacity = "0"; }, ms);
@@ -3490,7 +3490,7 @@ function enterCityMode() {
     loreEl.style.opacity = "0";
   }
   let loreHideTO = null;
-  // Отладочные переходы сцен через window.__qa для ручного/автоматизированного QA.
+  // РћС‚Р»Р°РґРѕС‡РЅС‹Рµ РїРµСЂРµС…РѕРґС‹ СЃС†РµРЅ С‡РµСЂРµР· window.__qa РґР»СЏ СЂСѓС‡РЅРѕРіРѕ/Р°РІС‚РѕРјР°С‚РёР·РёСЂРѕРІР°РЅРЅРѕРіРѕ QA.
   window.__qa = {
     enterPlanet: () => enterPlanetMode(),
     enterSpace: () => enterSpaceMode(),
@@ -3561,25 +3561,25 @@ function enterCityMode() {
     if (state === "playing" || state === "chest") return;
     ensureAudio();
     if (tgUser) {
-      playerName = tgUser.first_name || tgUser.username || playerName || "Игрок";
+      playerName = tgUser.first_name || tgUser.username || playerName || "РРіСЂРѕРє";
     } else {
-      playerName = playerName || "Игрок";
+      playerName = playerName || "РРіСЂРѕРє";
     }
     safeStorage.setItem("szh_name", playerName);
     if (player && player.mesh) scene.remove(player.mesh);
     resetGame();
     state = "playing";
     overlay.classList.add("hidden");
-    // —— ВСТУПИТЕЛЬНАЯ КАТ-СЦЕНА: вейп выходит из магазина и занимает позицию ——
+    // вЂ”вЂ” Р’РЎРўРЈРџРРўР•Р›Р¬РќРђРЇ РљРђРў-РЎР¦Р•РќРђ: РІРµР№Рї РІС‹С…РѕРґРёС‚ РёР· РјР°РіР°Р·РёРЅР° Рё Р·Р°РЅРёРјР°РµС‚ РїРѕР·РёС†РёСЋ вЂ”вЂ”
     startIntroCutscene();
   }
 
-  // ================= ВСТУПИТЕЛЬНАЯ КАТ-СЦЕНА (старт забега) =================
+  // ================= Р’РЎРўРЈРџРРўР•Р›Р¬РќРђРЇ РљРђРў-РЎР¦Р•РќРђ (СЃС‚Р°СЂС‚ Р·Р°Р±РµРіР°) =================
   let introCinematic = null; // { start }
-  let introShop = []; // объекты витрин магазина для уборки после кат-сцены
-  const INTRO_GROUND_Y = -(H / 2) * SCALE - 0.6; // уровень земли магазина (общий для setup и update)
-  // ================= КАТ-СЦЕНЫ = ВИДЕО (MP4 из /game/cutscenes) =================
-  // Кат-сцены рендерятся как видео: вступление, взлёт, полёт к планете, Неон-Сити.
+  let introShop = []; // РѕР±СЉРµРєС‚С‹ РІРёС‚СЂРёРЅ РјР°РіР°Р·РёРЅР° РґР»СЏ СѓР±РѕСЂРєРё РїРѕСЃР»Рµ РєР°С‚-СЃС†РµРЅС‹
+  const INTRO_GROUND_Y = -(H / 2) * SCALE - 0.6; // СѓСЂРѕРІРµРЅСЊ Р·РµРјР»Рё РјР°РіР°Р·РёРЅР° (РѕР±С‰РёР№ РґР»СЏ setup Рё update)
+  // ================= РљРђРў-РЎР¦Р•РќР« = Р’РР”Р•Рћ (MP4 РёР· /game/cutscenes) =================
+  // РљР°С‚-СЃС†РµРЅС‹ СЂРµРЅРґРµСЂСЏС‚СЃСЏ РєР°Рє РІРёРґРµРѕ: РІСЃС‚СѓРїР»РµРЅРёРµ, РІР·Р»С‘С‚, РїРѕР»С‘С‚ Рє РїР»Р°РЅРµС‚Рµ, РќРµРѕРЅ-РЎРёС‚Рё.
   const CUTSCENE_VIDEOS = {
     intro: "cutscenes/cutscene_0_intro.mp4",
     space: "cutscenes/cutscene_5_launch.mp4",
@@ -3588,7 +3588,7 @@ function enterCityMode() {
   };
   let cutsceneVideoEl = null;
   let cutsceneVideoMode = null; // "intro" | "space" | "planet" | "city" | null
-  let cutsceneVideoDone = null; // callback после конца видео
+  let cutsceneVideoDone = null; // callback РїРѕСЃР»Рµ РєРѕРЅС†Р° РІРёРґРµРѕ
   let cutsceneVideoStarted = false;
 
   function ensureCutsceneVideoEl() {
@@ -3597,7 +3597,7 @@ function enterCityMode() {
     cutsceneVideoEl.id = "cutsceneVideo";
     cutsceneVideoEl.style.cssText = "position:fixed;inset:0;width:100%;height:100%;object-fit:contain;z-index:870;background:#000;display:none;";
     cutsceneVideoEl.playsInline = true;
-    cutsceneVideoEl.muted = false; // звук видео как в кат-сценах
+    cutsceneVideoEl.muted = false; // Р·РІСѓРє РІРёРґРµРѕ РєР°Рє РІ РєР°С‚-СЃС†РµРЅР°С…
     document.body.appendChild(cutsceneVideoEl);
     return cutsceneVideoEl;
   }
@@ -3662,7 +3662,7 @@ function enterCityMode() {
   }
 
 
-  // Финал вступительной кат-сцены: вернуть игрока на дорогу и убрать магазин (видео)
+  // Р¤РёРЅР°Р» РІСЃС‚СѓРїРёС‚РµР»СЊРЅРѕР№ РєР°С‚-СЃС†РµРЅС‹: РІРµСЂРЅСѓС‚СЊ РёРіСЂРѕРєР° РЅР° РґРѕСЂРѕРіСѓ Рё СѓР±СЂР°С‚СЊ РјР°РіР°Р·РёРЅ (РІРёРґРµРѕ)
   function finishIntroCutscene() {
     if (introShop.length) {
       introShop.forEach((o) => { try { scene.remove(o); } catch (e) {} });
@@ -3679,33 +3679,33 @@ function enterCityMode() {
     hideLoreCaption();
   }
 
-  // ================= БЕСТИАРИЙ / ЛОР (иконка ℹ️ в меню) — 3D-версия =================
-  // 3D-витрина: своя камера/сцена на overlay-канвасе, модель крутится на 360° как пикап-бонус.
+  // ================= Р‘Р•РЎРўРРђР РР™ / Р›РћР  (РёРєРѕРЅРєР° в„№пёЏ РІ РјРµРЅСЋ) вЂ” 3D-РІРµСЂСЃРёСЏ =================
+  // 3D-РІРёС‚СЂРёРЅР°: СЃРІРѕСЏ РєР°РјРµСЂР°/СЃС†РµРЅР° РЅР° overlay-РєР°РЅРІР°СЃРµ, РјРѕРґРµР»СЊ РєСЂСѓС‚РёС‚СЃСЏ РЅР° 360В° РєР°Рє РїРёРєР°Рї-Р±РѕРЅСѓСЃ.
   let bestiaryViewer = null; // { scene, camera, renderer, current, turntable }
   const BESTIARY_ENTRIES = [
-    { key: "vape", title: "Вейп (ты)", color: "#7dd3fc", make: () => {
-        // реальная модель игрока (GLTF) или фолбэк
+    { key: "vape", title: "Р’РµР№Рї (С‚С‹)", color: "#7dd3fc", make: () => {
+        // СЂРµР°Р»СЊРЅР°СЏ РјРѕРґРµР»СЊ РёРіСЂРѕРєР° (GLTF) РёР»Рё С„РѕР»Р±СЌРє
         if (vapeTemplate) return vapeTemplate.clone(true);
         const g = new THREE.Group();
         const body = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.2, 0.55), new THREE.MeshStandardMaterial({ color: 0x2255aa, metalness: 0.6, roughness: 0.35 }));
         g.add(body);
         return g;
       } },
-    { key: "zombie", title: "Злой Санта", color: "#ff6b6b", make: () => makeZombie() },
-    { key: "nun", title: "Тёмный Санта", color: "#74c0fc", make: () => makeNun() },
-    { key: "meteor", title: "Метеорит", color: "#ffa94d", make: () => makeMeteorite() },
-    { key: "slime", title: "Слизь", color: "#51cf66", make: () => makeSlime() },
-    { key: "pedestrian", title: "Прохожий", color: "#ff8787", make: () => makePedestrian(0xdd4444) },
-    { key: "ship", title: "Корабль", color: "#99e9f2", make: () => makeSpaceship() },
+    { key: "zombie", title: "Р—Р»РѕР№ РЎР°РЅС‚Р°", color: "#ff6b6b", make: () => makeZombie() },
+    { key: "nun", title: "РўС‘РјРЅС‹Р№ РЎР°РЅС‚Р°", color: "#74c0fc", make: () => makeNun() },
+    { key: "meteor", title: "РњРµС‚РµРѕСЂРёС‚", color: "#ffa94d", make: () => makeMeteorite() },
+    { key: "slime", title: "РЎР»РёР·СЊ", color: "#51cf66", make: () => makeSlime() },
+    { key: "pedestrian", title: "РџСЂРѕС…РѕР¶РёР№", color: "#ff8787", make: () => makePedestrian(0xdd4444) },
+    { key: "ship", title: "РљРѕСЂР°Р±Р»СЊ", color: "#99e9f2", make: () => makeSpaceship() },
   ];
   const BESTIARY_LORE = {
-    vape: "Последний живой вейп в городке Свит-Холлоу. Когда-то он был обычным клубничным подом с полки магазина, но однажды ночью призрак основателя завода вдохнул в него жизнь. Теперь он пара-дышащий герой, который стреляет ароматным паром и защищает свой магазин от нежити.",
-    zombie: "Санта-Клаусы, которым не заплатили за overtime в канун Нового года. Теперь они злые: воруют подарки из витрин магазина и несут их в мешках обратно в свою пещеру на Северном полюсе. Медленные, но их много. Появляются с 1 уровня, ночью на заснеженном шоссе.",
-    nun: "Тёмный Санта — самый могучий из злых Санта-Клаусов. Его ледяной посох замораживает пар, а глаза горят синим огнём. Быстрее обычных Санта и наглее: идёт по центру дороги и колдует прямо на ходу. Появляется с 1 уровня.",
-    meteor: "Обломок астероида, который упал вместе с кораблём инопланетян. Горячий, злой и пахнет горелым картриджем. В космосе (с 5 уровня) метеориты летят прямо на тебя — их приносит магнитная буря.",
-    slime: "Живая слизь с планеты Вейп-Прайм. Съедает всё, что пахнет фруктами. Появляется на планете (с 20 уровня) из древних раскопок рядом со Стоунхенджем.",
-    pedestrian: "Обычные жители города Неон-Сити (с 50 уровня). Они ни в чём не виноваты! Если задеть их паром — теряешь очки, а они кричат всякое. Машины ездят сами по себе — у них автопилот от Sweethollow Motors.",
-    ship: "Корабль инопланетян, который забрал тебя на космический уровень (5+), а на 20-м улетел в сторону планеты Вейп-Прайм. Гражданский транспорт Sweethollow Motors, модель «Пион-7».",
+    vape: "РџРѕСЃР»РµРґРЅРёР№ Р¶РёРІРѕР№ РІРµР№Рї РІ РіРѕСЂРѕРґРєРµ РЎРІРёС‚-РҐРѕР»Р»РѕСѓ. РљРѕРіРґР°-С‚Рѕ РѕРЅ Р±С‹Р» РѕР±С‹С‡РЅС‹Рј РєР»СѓР±РЅРёС‡РЅС‹Рј РїРѕРґРѕРј СЃ РїРѕР»РєРё РјР°РіР°Р·РёРЅР°, РЅРѕ РѕРґРЅР°Р¶РґС‹ РЅРѕС‡СЊСЋ РїСЂРёР·СЂР°Рє РѕСЃРЅРѕРІР°С‚РµР»СЏ Р·Р°РІРѕРґР° РІРґРѕС…РЅСѓР» РІ РЅРµРіРѕ Р¶РёР·РЅСЊ. РўРµРїРµСЂСЊ РѕРЅ РїР°СЂР°-РґС‹С€Р°С‰РёР№ РіРµСЂРѕР№, РєРѕС‚РѕСЂС‹Р№ СЃС‚СЂРµР»СЏРµС‚ Р°СЂРѕРјР°С‚РЅС‹Рј РїР°СЂРѕРј Рё Р·Р°С‰РёС‰Р°РµС‚ СЃРІРѕР№ РјР°РіР°Р·РёРЅ РѕС‚ РЅРµР¶РёС‚Рё.",
+    zombie: "РЎР°РЅС‚Р°-РљР»Р°СѓСЃС‹, РєРѕС‚РѕСЂС‹Рј РЅРµ Р·Р°РїР»Р°С‚РёР»Рё Р·Р° overtime РІ РєР°РЅСѓРЅ РќРѕРІРѕРіРѕ РіРѕРґР°. РўРµРїРµСЂСЊ РѕРЅРё Р·Р»С‹Рµ: РІРѕСЂСѓСЋС‚ РїРѕРґР°СЂРєРё РёР· РІРёС‚СЂРёРЅ РјР°РіР°Р·РёРЅР° Рё РЅРµСЃСѓС‚ РёС… РІ РјРµС€РєР°С… РѕР±СЂР°С‚РЅРѕ РІ СЃРІРѕСЋ РїРµС‰РµСЂСѓ РЅР° РЎРµРІРµСЂРЅРѕРј РїРѕР»СЋСЃРµ. РњРµРґР»РµРЅРЅС‹Рµ, РЅРѕ РёС… РјРЅРѕРіРѕ. РџРѕСЏРІР»СЏСЋС‚СЃСЏ СЃ 1 СѓСЂРѕРІРЅСЏ, РЅРѕС‡СЊСЋ РЅР° Р·Р°СЃРЅРµР¶РµРЅРЅРѕРј С€РѕСЃСЃРµ.",
+    nun: "РўС‘РјРЅС‹Р№ РЎР°РЅС‚Р° вЂ” СЃР°РјС‹Р№ РјРѕРіСѓС‡РёР№ РёР· Р·Р»С‹С… РЎР°РЅС‚Р°-РљР»Р°СѓСЃРѕРІ. Р•РіРѕ Р»РµРґСЏРЅРѕР№ РїРѕСЃРѕС… Р·Р°РјРѕСЂР°Р¶РёРІР°РµС‚ РїР°СЂ, Р° РіР»Р°Р·Р° РіРѕСЂСЏС‚ СЃРёРЅРёРј РѕРіРЅС‘Рј. Р‘С‹СЃС‚СЂРµРµ РѕР±С‹С‡РЅС‹С… РЎР°РЅС‚Р° Рё РЅР°РіР»РµРµ: РёРґС‘С‚ РїРѕ С†РµРЅС‚СЂСѓ РґРѕСЂРѕРіРё Рё РєРѕР»РґСѓРµС‚ РїСЂСЏРјРѕ РЅР° С…РѕРґСѓ. РџРѕСЏРІР»СЏРµС‚СЃСЏ СЃ 1 СѓСЂРѕРІРЅСЏ.",
+    meteor: "РћР±Р»РѕРјРѕРє Р°СЃС‚РµСЂРѕРёРґР°, РєРѕС‚РѕСЂС‹Р№ СѓРїР°Р» РІРјРµСЃС‚Рµ СЃ РєРѕСЂР°Р±Р»С‘Рј РёРЅРѕРїР»Р°РЅРµС‚СЏРЅ. Р“РѕСЂСЏС‡РёР№, Р·Р»РѕР№ Рё РїР°С…РЅРµС‚ РіРѕСЂРµР»С‹Рј РєР°СЂС‚СЂРёРґР¶РµРј. Р’ РєРѕСЃРјРѕСЃРµ (СЃ 5 СѓСЂРѕРІРЅСЏ) РјРµС‚РµРѕСЂРёС‚С‹ Р»РµС‚СЏС‚ РїСЂСЏРјРѕ РЅР° С‚РµР±СЏ вЂ” РёС… РїСЂРёРЅРѕСЃРёС‚ РјР°РіРЅРёС‚РЅР°СЏ Р±СѓСЂСЏ.",
+    slime: "Р–РёРІР°СЏ СЃР»РёР·СЊ СЃ РїР»Р°РЅРµС‚С‹ Р’РµР№Рї-РџСЂР°Р№Рј. РЎСЉРµРґР°РµС‚ РІСЃС‘, С‡С‚Рѕ РїР°С…РЅРµС‚ С„СЂСѓРєС‚Р°РјРё. РџРѕСЏРІР»СЏРµС‚СЃСЏ РЅР° РїР»Р°РЅРµС‚Рµ (СЃ 20 СѓСЂРѕРІРЅСЏ) РёР· РґСЂРµРІРЅРёС… СЂР°СЃРєРѕРїРѕРє СЂСЏРґРѕРј СЃРѕ РЎС‚РѕСѓРЅС…РµРЅРґР¶РµРј.",
+    pedestrian: "РћР±С‹С‡РЅС‹Рµ Р¶РёС‚РµР»Рё РіРѕСЂРѕРґР° РќРµРѕРЅ-РЎРёС‚Рё (СЃ 50 СѓСЂРѕРІРЅСЏ). РћРЅРё РЅРё РІ С‡С‘Рј РЅРµ РІРёРЅРѕРІР°С‚С‹! Р•СЃР»Рё Р·Р°РґРµС‚СЊ РёС… РїР°СЂРѕРј вЂ” С‚РµСЂСЏРµС€СЊ РѕС‡РєРё, Р° РѕРЅРё РєСЂРёС‡Р°С‚ РІСЃСЏРєРѕРµ. РњР°С€РёРЅС‹ РµР·РґСЏС‚ СЃР°РјРё РїРѕ СЃРµР±Рµ вЂ” Сѓ РЅРёС… Р°РІС‚РѕРїРёР»РѕС‚ РѕС‚ Sweethollow Motors.",
+    ship: "РљРѕСЂР°Р±Р»СЊ РёРЅРѕРїР»Р°РЅРµС‚СЏРЅ, РєРѕС‚РѕСЂС‹Р№ Р·Р°Р±СЂР°Р» С‚РµР±СЏ РЅР° РєРѕСЃРјРёС‡РµСЃРєРёР№ СѓСЂРѕРІРµРЅСЊ (5+), Р° РЅР° 20-Рј СѓР»РµС‚РµР» РІ СЃС‚РѕСЂРѕРЅСѓ РїР»Р°РЅРµС‚С‹ Р’РµР№Рї-РџСЂР°Р№Рј. Р“СЂР°Р¶РґР°РЅСЃРєРёР№ С‚СЂР°РЅСЃРїРѕСЂС‚ Sweethollow Motors, РјРѕРґРµР»СЊ В«РџРёРѕРЅ-7В».",
   };
 
   function ensureBestiaryViewer() {
@@ -3726,7 +3726,7 @@ function enterCityMode() {
     const rim = new THREE.PointLight(0x6699ff, 1.0, 30);
     rim.position.set(-4, 2, -4);
     sc.add(rim);
-    // подиум
+    // РїРѕРґРёСѓРј
     const podium = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.6, 0.25, 40), new THREE.MeshStandardMaterial({ color: 0x2a2a3a, metalness: 0.5, roughness: 0.4 }));
     podium.position.y = -0.12;
     sc.add(podium);
@@ -3739,33 +3739,33 @@ function enterCityMode() {
     const entry = BESTIARY_ENTRIES[index];
     if (v.current) { v.scene.remove(v.current); v.current = null; }
     const model = entry.make();
-    // нормализация размера: вписываем модель в ~2 юнита
+    // РЅРѕСЂРјР°Р»РёР·Р°С†РёСЏ СЂР°Р·РјРµСЂР°: РІРїРёСЃС‹РІР°РµРј РјРѕРґРµР»СЊ РІ ~2 СЋРЅРёС‚Р°
     const box = new THREE.Box3().setFromObject(model);
     const size = box.getSize(new THREE.Vector3());
     const maxDim = Math.max(size.x, size.y, size.z) || 1;
     const scale = 2.2 / maxDim;
     model.scale.setScalar(scale);
-    // центрируем по X/Z и ставим НИЗ модели ровно на подиум (не проваливается)
+    // С†РµРЅС‚СЂРёСЂСѓРµРј РїРѕ X/Z Рё СЃС‚Р°РІРёРј РќРР— РјРѕРґРµР»Рё СЂРѕРІРЅРѕ РЅР° РїРѕРґРёСѓРј (РЅРµ РїСЂРѕРІР°Р»РёРІР°РµС‚СЃСЏ)
     const box2 = new THREE.Box3().setFromObject(model);
     const center = box2.getCenter(new THREE.Vector3());
     const halfH = (box2.max.y - box2.min.y) / 2;
     model.position.x -= center.x;
     model.position.z -= center.z;
-    model.position.y -= center.y - halfH; // низ = 0 (верх подиума)
-    // обёртка: вращаем её, а не саму модель — у некоторых моделей (корабль) запечён
-    // собственный rotation.x, и вращение по Y давало странный «кувырок» вместо ровного оборота
+    model.position.y -= center.y - halfH; // РЅРёР· = 0 (РІРµСЂС… РїРѕРґРёСѓРјР°)
+    // РѕР±С‘СЂС‚РєР°: РІСЂР°С‰Р°РµРј РµС‘, Р° РЅРµ СЃР°РјСѓ РјРѕРґРµР»СЊ вЂ” Сѓ РЅРµРєРѕС‚РѕСЂС‹С… РјРѕРґРµР»РµР№ (РєРѕСЂР°Р±Р»СЊ) Р·Р°РїРµС‡С‘РЅ
+    // СЃРѕР±СЃС‚РІРµРЅРЅС‹Р№ rotation.x, Рё РІСЂР°С‰РµРЅРёРµ РїРѕ Y РґР°РІР°Р»Рѕ СЃС‚СЂР°РЅРЅС‹Р№ В«РєСѓРІС‹СЂРѕРєВ» РІРјРµСЃС‚Рѕ СЂРѕРІРЅРѕРіРѕ РѕР±РѕСЂРѕС‚Р°
     const wrap = new THREE.Group();
     wrap.add(model);
     v.scene.add(wrap);
     v.current = wrap;
     v.turntable = wrap;
-    // лор и заголовок
-    document.getElementById("bestiaryTitle").innerHTML = entry.title + " <span style='color:" + entry.color + "'>●</span>";
+    // Р»РѕСЂ Рё Р·Р°РіРѕР»РѕРІРѕРє
+    document.getElementById("bestiaryTitle").innerHTML = entry.title + " <span style='color:" + entry.color + "'>в—Џ</span>";
     document.getElementById("bestiaryLore").textContent = BESTIARY_LORE[entry.key] || "";
-    // подсветка активной кнопки
+    // РїРѕРґСЃРІРµС‚РєР° Р°РєС‚РёРІРЅРѕР№ РєРЅРѕРїРєРё
     const tabs = document.querySelectorAll(".bestiary-tab");
     tabs.forEach((b, i) => { b.style.borderColor = i === index ? entry.color : "rgba(255,255,255,0.15)"; b.style.background = i === index ? "rgba(255,122,24,0.25)" : "rgba(255,255,255,0.05)"; });
-    // запоминаем активный индекс для перезапуска анимации
+    // Р·Р°РїРѕРјРёРЅР°РµРј Р°РєС‚РёРІРЅС‹Р№ РёРЅРґРµРєСЃ РґР»СЏ РїРµСЂРµР·Р°РїСѓСЃРєР° Р°РЅРёРјР°С†РёРё
     v.activeIndex = index;
   }
 
@@ -3773,7 +3773,7 @@ function enterCityMode() {
     const v = bestiaryViewer;
     if (!v) return;
     const now = performance.now();
-    // крутится как пикап-бонус: полный оборот за ~4 сек вокруг вертикали
+    // РєСЂСѓС‚РёС‚СЃСЏ РєР°Рє РїРёРєР°Рї-Р±РѕРЅСѓСЃ: РїРѕР»РЅС‹Р№ РѕР±РѕСЂРѕС‚ Р·Р° ~4 СЃРµРє РІРѕРєСЂСѓРі РІРµСЂС‚РёРєР°Р»Рё
     if (v.turntable) v.turntable.rotation.y = (now / 1000) * 1.5 % (Math.PI * 2);
     const cw = v.canvas.clientWidth || 300, ch = v.canvas.clientHeight || 260;
     if (v.canvas.width !== cw * v.renderer.getPixelRatio() || v.canvas.height !== ch * v.renderer.getPixelRatio()) {
@@ -3797,10 +3797,10 @@ function enterCityMode() {
     overlay.classList.remove("hidden");
     overlayInner.innerHTML = "";
     const h1 = document.createElement("h1");
-    h1.textContent = "📖 Бестиарий и лор";
-    h1.style.cssText = "font-size:20px;margin-bottom:0;"; // компактный заголовок (обычный h1 40px не влезает)
+    h1.textContent = "рџ“– Р‘РµСЃС‚РёР°СЂРёР№ Рё Р»РѕСЂ";
+    h1.style.cssText = "font-size:20px;margin-bottom:0;"; // РєРѕРјРїР°РєС‚РЅС‹Р№ Р·Р°РіРѕР»РѕРІРѕРє (РѕР±С‹С‡РЅС‹Р№ h1 40px РЅРµ РІР»РµР·Р°РµС‚)
     overlayInner.appendChild(h1);
-    // 3D-витрина
+    // 3D-РІРёС‚СЂРёРЅР°
     const v = ensureBestiaryViewer();
     overlayInner.appendChild(v.canvas);
     const title = document.createElement("div");
@@ -3811,14 +3811,14 @@ function enterCityMode() {
     lore.id = "bestiaryLore";
     lore.style.cssText = "font-size:13px;color:#bbb;line-height:1.45;max-width:100%;";
     overlayInner.appendChild(lore);
-    // табы-персонажи
+    // С‚Р°Р±С‹-РїРµСЂСЃРѕРЅР°Р¶Рё
     const tabs = document.createElement("div");
     tabs.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0;";
-    const icons = { vape: "🥎", zombie: "🎅", nun: "🧙", meteor: "☄️", slime: "🟢", pedestrian: "🏙️", ship: "🚀" };
+    const icons = { vape: "рџҐЋ", zombie: "рџЋ…", nun: "рџ§™", meteor: "в„пёЏ", slime: "рџџў", pedestrian: "рџЏ™пёЏ", ship: "рџљЂ" };
     BESTIARY_ENTRIES.forEach((e, i) => {
       const b = document.createElement("button");
       b.className = "bestiary-tab";
-      b.textContent = icons[e.key] || "•";
+      b.textContent = icons[e.key] || "вЂў";
       b.title = e.title;
       b.style.cssText = "width:40px;height:40px;font-size:19px;border-radius:10px;cursor:pointer;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.15);";
       b.onclick = (ev) => { ev.stopPropagation(); bestiaryShow(i); };
@@ -3826,7 +3826,7 @@ function enterCityMode() {
     });
     overlayInner.appendChild(tabs);
     const btn = document.createElement("button");
-    btn.textContent = "← Назад в меню";
+    btn.textContent = "в†ђ РќР°Р·Р°Рґ РІ РјРµРЅСЋ";
     btn.onclick = (e) => { e.stopPropagation(); stopBestiaryViewer(); buildMenu(); };
     overlayInner.appendChild(btn);
     bestiaryShow(0);
@@ -3839,63 +3839,63 @@ function enterCityMode() {
     const crest = document.createElement("div");
     crest.className = "holiday-crest";
     crest.setAttribute("aria-hidden", "true");
-    crest.innerHTML = "<span class=\"crest-snow\">❄</span><span class=\"crest-present\">🎁</span><span class=\"crest-snow crest-snow-right\">❄</span>";
+    crest.innerHTML = "<span class=\"crest-snow\">вќ„</span><span class=\"crest-present\">рџЋЃ</span><span class=\"crest-snow crest-snow-right\">вќ„</span>";
     overlayInner.appendChild(crest);
     const h1 = document.createElement("h1");
     h1.textContent = "Sweet Zombie Hunt";
     overlayInner.appendChild(h1);
     const sub = document.createElement("p");
     sub.className = "menu-subtitle";
-    sub.textContent = "НОВОГОДНИЙ 3D-ЗАБЕГ · СЕЗОН 2026";
+    sub.textContent = "РќРћР’РћР“РћР”РќРР™ 3D-Р—РђР‘Р•Р“ В· РЎР•Р—РћРќ 2026";
     overlayInner.appendChild(sub);
     const seasonalNote = document.createElement("div");
     seasonalNote.className = "seasonal-note";
-    seasonalNote.textContent = "🎄 Заснеженный Sweet Hollow ждёт защитника · Собирай подарки и отбейся от злых Сант";
+    seasonalNote.textContent = "рџЋ„ Р—Р°СЃРЅРµР¶РµРЅРЅС‹Р№ Sweet Hollow Р¶РґС‘С‚ Р·Р°С‰РёС‚РЅРёРєР° В· РЎРѕР±РёСЂР°Р№ РїРѕРґР°СЂРєРё Рё РѕС‚Р±РµР№СЃСЏ РѕС‚ Р·Р»С‹С… РЎР°РЅС‚";
     overlayInner.appendChild(seasonalNote);
-    // —— РЮКЗАК (3 слота, предметы НАВСЕГДА) ——
+    // вЂ”вЂ” Р Р®РљР—РђРљ (3 СЃР»РѕС‚Р°, РїСЂРµРґРјРµС‚С‹ РќРђР’РЎР•Р“Р”Рђ) вЂ”вЂ”
     let _menuPerks = [];
     try { _menuPerks = JSON.parse(safeStorage.getItem("szh_perm_perks") || "[]"); } catch (e) {}
     const bpWrap = document.createElement("div");
     bpWrap.style.cssText = "display:flex;align-items:center;gap:10px;margin:10px 0;padding:10px;background:rgba(255,122,24,0.08);border:1px solid rgba(255,122,24,0.4);border-radius:12px;";
     const bpIcon = document.createElement("div");
-    bpIcon.textContent = "🎒";
+    bpIcon.textContent = "рџЋ’";
     bpIcon.style.cssText = "font-size:34px;";
     bpWrap.appendChild(bpIcon);
     const bpLabel = document.createElement("div");
-    bpLabel.textContent = "Рюкзак перков:";
+    bpLabel.textContent = "Р СЋРєР·Р°Рє РїРµСЂРєРѕРІ:";
     bpLabel.style.cssText = "font-size:13px;color:#ccc;";
     bpWrap.appendChild(bpLabel);
     const bpSlots = document.createElement("div");
     bpSlots.style.cssText = "display:flex;gap:6px;";
-  const perkIcons = { lives: "❤️", bullets: "🔫", score: "💰" };
-    const perkNames = { lives: "4 жизни навсегда", bullets: "+2 пули к залпу", score: "20 очков (2 урона)" };
+  const perkIcons = { lives: "вќ¤пёЏ", bullets: "рџ”«", score: "рџ’°" };
+    const perkNames = { lives: "4 Р¶РёР·РЅРё РЅР°РІСЃРµРіРґР°", bullets: "+2 РїСѓР»Рё Рє Р·Р°Р»РїСѓ", score: "20 РѕС‡РєРѕРІ (2 СѓСЂРѕРЅР°)" };
     for (let i = 0; i < 3; i++) {
       const slot = document.createElement("div");
       const perk = _menuPerks[i];
-      slot.textContent = perk ? perkIcons[perk] : "➕";
-      slot.title = perk ? perkNames[perk] : "Пустой слот — получи предмет из сундука на 35 уровне";
+      slot.textContent = perk ? perkIcons[perk] : "вћ•";
+      slot.title = perk ? perkNames[perk] : "РџСѓСЃС‚РѕР№ СЃР»РѕС‚ вЂ” РїРѕР»СѓС‡Рё РїСЂРµРґРјРµС‚ РёР· СЃСѓРЅРґСѓРєР° РЅР° 35 СѓСЂРѕРІРЅРµ";
       slot.style.cssText = "width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-size:20px;background:" + (perk ? "rgba(255,122,24,0.35)" : "rgba(255,255,255,0.06)") + ";border:1px dashed " + (perk ? "#ff7a18" : "#555") + ";border-radius:8px;";
       bpSlots.appendChild(slot);
     }
     bpWrap.appendChild(bpSlots);
-    // —— ИКОНКА ИНФО (справа от рюкзака) ——
+    // вЂ”вЂ” РРљРћРќРљРђ РРќР¤Рћ (СЃРїСЂР°РІР° РѕС‚ СЂСЋРєР·Р°РєР°) вЂ”вЂ”
     const infoBtn = document.createElement("button");
-    infoBtn.textContent = "ℹ️";
-    infoBtn.title = "Бестиарий и лор игры";
+    infoBtn.textContent = "в„№пёЏ";
+    infoBtn.title = "Р‘РµСЃС‚РёР°СЂРёР№ Рё Р»РѕСЂ РёРіСЂС‹";
     infoBtn.style.cssText = "margin-left:auto;width:44px;height:44px;font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;background:rgba(122,162,255,0.15);border:1px solid rgba(122,162,255,0.5);border-radius:12px;cursor:pointer;flex-shrink:0;";
     infoBtn.onclick = (e) => { e.stopPropagation(); showBestiary(); };
     bpWrap.appendChild(infoBtn);
     overlayInner.appendChild(bpWrap);
     const info = document.createElement("p");
     info.textContent =
-      "Стрелки/мышь — движение, пробел/клик — выстрел, R — перезарядка. Телефон: свайп — движение, тап — выстрел.";
+      "РЎС‚СЂРµР»РєРё/РјС‹С€СЊ вЂ” РґРІРёР¶РµРЅРёРµ, РїСЂРѕР±РµР»/РєР»РёРє вЂ” РІС‹СЃС‚СЂРµР», R вЂ” РїРµСЂРµР·Р°СЂСЏРґРєР°. РўРµР»РµС„РѕРЅ: СЃРІР°Р№Рї вЂ” РґРІРёР¶РµРЅРёРµ, С‚Р°Рї вЂ” РІС‹СЃС‚СЂРµР».";
     overlayInner.appendChild(info);
     const tgWrap = document.createElement("div");
     tgWrap.style.cssText = "width:100%;margin:8px 0;text-align:center;";
     overlayInner.appendChild(tgWrap);
     {
       const btn = document.createElement("button");
-      btn.textContent = "Играть";
+      btn.textContent = "РРіСЂР°С‚СЊ";
       btn.onclick = (e) => {
         e.stopPropagation();
         startGame();
@@ -3906,8 +3906,8 @@ function enterCityMode() {
     const tgHint = document.createElement("p");
     tgHint.style.cssText = "font-size:12px;color:#888;margin:4px 0;";
     tgHint.textContent = tgUser
-      ? `Вы вошли как ${tgUser.first_name || tgUser.username} — рекорд сохранится в таблицу`
-      : "Войти через Telegram (необязательно) — чтобы сохранить рекорд в таблице:";
+      ? `Р’С‹ РІРѕС€Р»Рё РєР°Рє ${tgUser.first_name || tgUser.username} вЂ” СЂРµРєРѕСЂРґ СЃРѕС…СЂР°РЅРёС‚СЃСЏ РІ С‚Р°Р±Р»РёС†Сѓ`
+      : "Р’РѕР№С‚Рё С‡РµСЂРµР· Telegram (РЅРµРѕР±СЏР·Р°С‚РµР»СЊРЅРѕ) вЂ” С‡С‚РѕР±С‹ СЃРѕС…СЂР°РЅРёС‚СЊ СЂРµРєРѕСЂРґ РІ С‚Р°Р±Р»РёС†Рµ:";
     overlayInner.appendChild(tgHint);
 
     if (!tgUser) {
@@ -3918,7 +3918,7 @@ function enterCityMode() {
       loadTelegramWidget(tgWrap);
     } else {
       const logout = document.createElement("button");
-      logout.textContent = "Выйти из Telegram";
+      logout.textContent = "Р’С‹Р№С‚Рё РёР· Telegram";
       logout.style.cssText = "margin-top:6px;padding:8px 14px;font-size:12px;border:1px solid rgba(255,255,255,0.2);border-radius:8px;background:transparent;color:#ccc;cursor:pointer;";
       logout.onclick = (e) => {
         e.stopPropagation();
@@ -3930,7 +3930,7 @@ function enterCityMode() {
       overlayInner.appendChild(logout);
     }
     const lbTitle = document.createElement("h3");
-    lbTitle.textContent = "Таблица рекордов";
+    lbTitle.textContent = "РўР°Р±Р»РёС†Р° СЂРµРєРѕСЂРґРѕРІ";
     lbTitle.style.color = "#ff7a18";
     overlayInner.appendChild(lbTitle);
     const lb = document.createElement("div");
@@ -3944,7 +3944,7 @@ function enterCityMode() {
     if (!lb) return;
     if (!leaderboard.length) {
       lb.innerHTML =
-        "<div style='color:#888;text-align:center;padding:12px;'>Пока нет рекордов</div>";
+        "<div style='color:#888;text-align:center;padding:12px;'>РџРѕРєР° РЅРµС‚ СЂРµРєРѕСЂРґРѕРІ</div>";
       return;
     }
     lb.innerHTML = leaderboard
@@ -4012,7 +4012,7 @@ function enterCityMode() {
           hash: user.hash,
         };
         safeStorage.setItem("szh_tg", JSON.stringify(tgUser));
-        playerName = tgUser.first_name || tgUser.username || playerName || "Игрок";
+        playerName = tgUser.first_name || tgUser.username || playerName || "РРіСЂРѕРє";
         safeStorage.setItem("szh_name", playerName);
         location.reload();
       } catch (e) {
@@ -4090,7 +4090,7 @@ function enterCityMode() {
     "touchend",
     (e) => {
       e.preventDefault();
-      // Выстрел — только по тапу (палец не двигался); движение пальцем не стреляет
+      // Р’С‹СЃС‚СЂРµР» вЂ” С‚РѕР»СЊРєРѕ РїРѕ С‚Р°РїСѓ (РїР°Р»РµС† РЅРµ РґРІРёРіР°Р»СЃСЏ); РґРІРёР¶РµРЅРёРµ РїР°Р»СЊС†РµРј РЅРµ СЃС‚СЂРµР»СЏРµС‚
       if (state === "playing" && !touchMoved) fire();
       touchStartX = null;
     },
@@ -4111,7 +4111,7 @@ function enterCityMode() {
     });
   }
   const fireBtn = document.getElementById("fireBtn");
-  if (fireBtn) fireBtn.remove(); // стрельба по удержанию пальца — кнопка не нужна
+  if (fireBtn) fireBtn.remove(); // СЃС‚СЂРµР»СЊР±Р° РїРѕ СѓРґРµСЂР¶Р°РЅРёСЋ РїР°Р»СЊС†Р° вЂ” РєРЅРѕРїРєР° РЅРµ РЅСѓР¶РЅР°
   const timeChallenge = new URLSearchParams(window.location.search).get("qa") === "1";
   if (timeChallenge) {
     tgUser = { id: "qa-player", first_name: "QA Player", username: "qa_player" };
@@ -4150,8 +4150,8 @@ function enterCityMode() {
   document.getElementById("hud").appendChild(ammoEl);
   // update lives in loop
   function updateLivesUI() {
-    livesEl.textContent = "❤".repeat(Math.max(0, lives));
-    ammoEl.textContent = reloading ? "Перезарядка..." : `Патроны: ${ammo}/${MAX_AMMO}` + (perks.length ? ` | Рюкзак: ${perks.length}/3` : "");
+    livesEl.textContent = "вќ¤".repeat(Math.max(0, lives));
+    ammoEl.textContent = reloading ? "РџРµСЂРµР·Р°СЂСЏРґРєР°..." : `РџР°С‚СЂРѕРЅС‹: ${ammo}/${MAX_AMMO}` + (perks.length ? ` | Р СЋРєР·Р°Рє: ${perks.length}/3` : "");
   }
 
   let lastTime = performance.now();
@@ -4181,7 +4181,7 @@ function enterCityMode() {
       return;
     }
     if (state === "playing" || state === "chest") {
-       // Во время реально воспроизводимого видео бой на паузе.
+       // Р’Рѕ РІСЂРµРјСЏ СЂРµР°Р»СЊРЅРѕ РІРѕСЃРїСЂРѕРёР·РІРѕРґРёРјРѕРіРѕ РІРёРґРµРѕ Р±РѕР№ РЅР° РїР°СѓР·Рµ.
        if (cutsceneVideoMode && cutsceneVideoStarted) {
          try { updateLivesUI(); } catch (e) {}
          renderer.render(scene, camera);
