@@ -1,15 +1,16 @@
 export default async function run(page, ui) {
-  const res = {};
-  await page.waitForTimeout(1500);
-  res.videoEl = await page.evaluate(() => {
-    const v = document.getElementById("cutsceneVideo");
-    if (!v) return null;
-    return { src: v.currentSrc || v.src, readyState: v.readyState, paused: v.paused, visible: v.style.display, error: v.error ? v.error.code : null };
-  });
-  res.overlay = await page.evaluate(() => {
-    const o = document.getElementById("overlay");
-    return o ? { display: getComputedStyle(o).display, inner: o.innerText.slice(0, 200) } : null;
-  });
-  await page.screenshot({ path: "qa-cutscene.png" });
-  return res;
+  await page.getByRole("button", { name: "Играть" }).click();
+  await page.waitForTimeout(1200);
+  const state = await page.evaluate(() => ({
+    stage: document.body.dataset.gameStage,
+    canvases: [...document.querySelectorAll("#gameWrap canvas")].map((canvas) => ({
+      id: canvas.id || "webgl",
+      alpha: canvas.getContext("webgl")?.getContextAttributes()?.alpha ?? null,
+      zIndex: getComputedStyle(canvas).zIndex,
+      visible: getComputedStyle(canvas).display !== "none",
+    })),
+    overlay: document.getElementById("overlay")?.className,
+  }));
+  await page.screenshot({ path: "game-camera-background-play.png" });
+  return state;
 }
