@@ -167,9 +167,9 @@
     finishCinematic: (stage) => finishCinematic(stage),
     animateStageDecorations,
   };
-  const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 500);
+  const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 500);
   // Ограничиваем нагрузку на GPU: на Retina/DPR=2 браузер иначе рисует в 4 раза больше пикселей.
-  const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false });
+  const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true }); // прозрачный: позади виден 2D-фон
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.shadowMap.enabled = false;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -178,6 +178,7 @@
   renderer.domElement.addEventListener("webglcontextlost", (e) => { e.preventDefault(); console.warn("WebGL context lost — восстановление..."); });
   renderer.domElement.addEventListener("webglcontextrestored", () => { console.warn("WebGL context restored"); });
   wrap.appendChild(renderer.domElement);
+  document.body.style.zIndex = '200';
 
   let W = window.innerWidth,
     H = window.innerHeight;
