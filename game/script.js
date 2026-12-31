@@ -167,7 +167,8 @@
     finishCinematic: (stage) => finishCinematic(stage),
     animateStageDecorations,
   };
-  const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 500);
+   const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 500);
+   let origCameraZ = camera.position.z;
   // Ограничиваем нагрузку на GPU: на Retina/DPR=2 браузер иначе рисует в 4 раза больше пикселей.
   const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
@@ -1840,7 +1841,7 @@ return g;
      moon.material.emissiveIntensity = 1.2;
      moon.scale.setScalar(1);
      moon.position.set(40, 50, -80);
-     camera.position.set(0, 0, baseCameraZ);
+   camera.position.set(0, 0, origCameraZ);
      camera.lookAt(0, 0, 0);
      sky.material.color.set(0x0a0a2a);
      scene.fog.color.set(0x050510);
