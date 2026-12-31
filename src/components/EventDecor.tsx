@@ -95,7 +95,7 @@ export function EventPromo() {
   const prizes = eventEnded && Array.isArray(config!.prizes) ? config!.prizes : [];
   const hasWinners = winners.length > 0 || prizes.some((p) => p.title || p.description);
 
-  // Пока ивент не закончился — обычный промо-блок с кнопкой в игру
+  // Пока ивент не закончился — промо-плашка без кнопки
   if (!eventEnded) {
     return (
       <div className="max-w-5xl mx-auto px-4 mt-4">
@@ -105,14 +105,6 @@ export function EventPromo() {
           <div className="font-display text-2xl sm:text-3xl text-sky-200 drop-shadow-[0_0_12px_rgba(120,200,255,0.7)]">
             ⛄ С Новым годом! ⛄
           </div>
-        </div>
-        <div className="mt-3 flex justify-center">
-          <Link
-            to="/game"
-            className="inline-flex items-center gap-2 rounded-full bg-sky-500 px-5 py-2 font-bold text-black shadow-lg shadow-sky-500/30 transition hover:bg-sky-400"
-          >
-            🎮 Играть в новогоднюю игру
-          </Link>
         </div>
       </div>
     );
