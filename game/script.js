@@ -167,7 +167,8 @@
     finishCinematic: (stage) => finishCinematic(stage),
     animateStageDecorations,
   };
-  const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 500);
+   const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 500);
+   let origCameraZ = camera.position.z;
   // Ограничиваем нагрузку на GPU: на Retina/DPR=2 браузер иначе рисует в 4 раза больше пикселей.
   const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
@@ -1840,7 +1841,7 @@ return g;
      moon.material.emissiveIntensity = 1.2;
      moon.scale.setScalar(1);
      moon.position.set(40, 50, -80);
-     camera.position.set(0, 0, baseCameraZ);
+   camera.position.set(0, 0, origCameraZ);
      camera.lookAt(0, 0, 0);
      sky.material.color.set(0x0a0a2a);
      scene.fog.color.set(0x050510);
@@ -2115,6 +2116,35 @@ return g;
       leaderboard = [];
     }
     renderLeaderboard();
+  }
+  function renderLeaderboard() {
+    const lb = document.getElementById("leaderboard");
+    if (!lb) return;
+    if (!leaderboard.length) {
+      lb.innerHTML =
+        "<div style='color:#888;text-align:center;padding:12px;'>Пока нет рекордов</div>";
+      return;
+    }
+    lb.innerHTML = leaderboard
+      .map(
+        (s, i) => {
+          const name = escapeHtml(s.name);
+          const contact = s.contact ? escapeHtml(s.contact) : null;
+          const nameHtml = contact
+            ? `<a href="${contact}" target="_blank" rel="noopener" 
+onclick="if(!window.open('${contact}','_blank')){window.top.location.href='${contact}';}return false;" 
+style="color:#7dd3fc;text-decoration:underline;cursor:pointer;">${name}</a>`
+            : name;
+          return `
+        <div style="display:flex;justify-content:space-between;padding:4px 6px;border-bottom:1px solid 
+rgba(255,255,255,0.08);">
+          <span>${i + 1}. ${nameHtml}</span>
+          <span style="color:#ff7a18;font-weight:700;">${s.score}</span>
+        </div>
+      `;
+        },
+      )
+      .join("");
   }
   async function submitScore() {
     if (!tgUser || score <= 0) {
@@ -4145,7 +4175,16 @@ for (const h of houses) {
       el.style.display = "block";
       el.onended = () => endCutsceneVideo();
       el.onerror = () => endCutsceneVideo();
-      let playAttempt;
+      const markStarted = () => { if (cutsceneVideoMode === kind) cutsceneVideoStarted = true; };
+    const scheduleUnstick = () => {
+      setTimeout(() => {
+        if (cutsceneVideoMode !== kind || cutsceneVideoStarted) return;
+        if (el.readyState >= 2 || el.currentTime > 0.05) { markStarted(); return; }
+        console.warn("Cutscene video stalled before playback; skipping.", { kind, src, readyState: el.readyState });
+        endCutsceneVideo(true);
+      }, 3500);
+    };
+    let playAttempt;
       try {
         playAttempt = el.play();
       } catch (error) {
@@ -4155,18 +4194,19 @@ for (const h of houses) {
       }
       if (playAttempt && typeof playAttempt.then === "function") {
         playAttempt.then(() => {
-          if (cutsceneVideoMode === kind) cutsceneVideoStarted = true;
+          markStarted();
         }).catch((error) => {
           if (cutsceneVideoMode !== kind) return;
           console.warn("Cutscene audio was blocked; retrying muted.", error);
           el.muted = true;
           el.play().then(() => {
-            if (cutsceneVideoMode === kind) cutsceneVideoStarted = true;
-          }).catch(() => endCutsceneVideo());
+            markStarted();
+          }).catch(() => endCutsceneVideo(true));
         });
       } else {
-        cutsceneVideoStarted = true;
+        markStarted();
       }
+      scheduleUnstick();
       return true;
     } catch (e) {
       cutsceneVideoDone = null;
@@ -4382,7 +4422,7 @@ for (const h of houses) {
     crest.innerHTML = "<span class=\"crest-snow\">❄</span><span class=\"crest-present\">🎁</span><span class=\"crest-snow crest-snow-right\">❄</span>";
     overlayInner.appendChild(crest);
     const h1 = document.createElement("h1");
-    h1.textContent = "Sweet Zombie Hunt";
+    h1.textContent = "Sweet Santa Hunt";
     overlayInner.appendChild(h1);
     const sub = document.createElement("p");
     sub.className = "menu-subtitle";

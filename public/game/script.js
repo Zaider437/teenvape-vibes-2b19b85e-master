@@ -31,18 +31,6 @@
 
   // Three.js setup
   const scene = new THREE.Scene();
-  // Освобождаем память видеокарты при удалении объектов (враги, пули, частицы)
-  const rawRemove = scene.remove.bind(scene);
-  scene.remove = (...objects) => {
-    objects.forEach((o) => o && o.traverse((part) => {
-      if (part.geometry) part.geometry.dispose();
-      [].concat(part.material || []).forEach((material) => {
-        if (part.isSprite && material.map) material.map.dispose();
-        material.dispose();
-      });
-    }));
-    return rawRemove(...objects);
-  };
   scene.fog = new THREE.Fog(0x0a1226, 30, 400);
   const stageAnimations = [];
   let activeStage = "winter";
@@ -133,9 +121,9 @@
 
   function applyLevelAtmosphere(currentLevel) {
     if (currentLevel < 1 || !playerLight || !rimLight || !ambient || !hemi) return;
-    const levelColor = activeStage === "space" ? 0x85baff : activeStage === "planet" ? 0xddeeff : activeStage === "field" ? 0xe8d88a : activeStage === "city" ? 0xff44cc : 0x91edff;
+    const levelColor = activeStage === "space" ? 0x85baff : activeStage === "planet" ? 0xa8ffba : activeStage === "city" ? 0xff67df : 0x91edff;
     playerLight.color.setHex(levelColor);
-    rimLight.color.setHex(activeStage === "city" ? 0xff44cc : activeStage === "field" ? 0xe8d88a : activeStage === "planet" ? 0x88ccff : activeStage === "space" ? 0x9d80ff : 0x79dfff);
+    rimLight.color.setHex(activeStage === "city" ? 0xff44cc : activeStage === "planet" ? 0x88ff9d : activeStage === "space" ? 0x9d80ff : 0x79dfff);
     rimLight.intensity = 0.55 + Math.min(0.45, currentLevel * 0.006);
     if (stageAmbientRef.current !== null) ambient.intensity = stageAmbientRef.current * (1 + Math.min(0.24, currentLevel * 0.003));
     if (stageHemiRef.current !== null) hemi.intensity = stageHemiRef.current * (1 + Math.min(0.12, currentLevel * 0.0015));
@@ -152,7 +140,7 @@
       document.body.appendChild(pulse);
       levelPulseRef.current = pulse;
     }
-    const chapter = activeStage === "space" ? "КОСМИЧЕСКИЙ СЕКТОР" : activeStage === "planet" ? "ЗИМНЯЯ ДЕРЕВНЯ" : activeStage === "field" ? "ЗОЛОТОЕ ПОЛЕ" : activeStage === "city" ? "НЕОН-СИТИ" : "СВИТ-ХОЛЛОУ";
+    const chapter = activeStage === "space" ? "КОСМИЧЕСКИЙ СЕКТОР" : activeStage === "planet" ? "ПЛАНЕТА ВЕЙП-ПРАЙМ" : activeStage === "city" ? "НЕОН-СИТИ" : "СВИТ-ХОЛЛОУ";
     pulse.innerHTML = `<span>${chapter}</span><strong>УРОВЕНЬ ${currentLevel}</strong><i>✦ ━━━ ✦</i>`;
     pulse.classList.remove("level-pulse-show");
     void pulse.offsetWidth;
@@ -181,7 +169,7 @@
   };
   const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 500);
   // Ограничиваем нагрузку на GPU: на Retina/DPR=2 браузер иначе рисует в 4 раза больше пикселей.
-  const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true }); // прозрачный: позади виден 2D-фон
+  const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.shadowMap.enabled = false;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -206,10 +194,10 @@
     H = window.innerHeight;
     renderer.setSize(W, H);
     camera.aspect = W / H;
-    const cameraZ = (H * SCALE) / (2 * Math.tan((60 * Math.PI) / 180 / 2));
+    const cameraZ = (W * SCALE) / (2 * Math.tan((60 * Math.PI) / 180 / 2));
     try { baseCameraZ = cameraZ; } catch (e) {}
-    const camAngle = (25 * Math.PI) / 180;
-    try { if (!cinematic) { camera.position.set(0, Math.sin(camAngle) * cameraZ, Math.cos(camAngle) * cameraZ); camera.lookAt(0, 0, 0); } } catch (e) { camera.position.set(0, Math.sin(camAngle) * cameraZ, Math.cos(camAngle) * cameraZ); camera.lookAt(0, 0, 0); }
+    // Старый угол обзора: камера строго по центру, без наклона вниз (как было до коммита 11e506d)
+    try { if (!cinematic) { camera.position.set(0, 0, cameraZ); camera.lookAt(0, 0, 0); } } catch (e) { camera.position.set(0, 0, cameraZ); camera.lookAt(0, 0, 0); }
     camera.updateProjectionMatrix();
   }
   window.addEventListener("resize", resize);
@@ -870,48 +858,6 @@ for (let i = 0; i < 6; i++) {
     return santa;
   }
 
-  function makeDarkSantaRider() {
-    const santa = new THREE.Group();
-    const coat = new THREE.MeshStandardMaterial({ color: 0x1a1212, roughness: 0.9 });
-    const trim = new THREE.MeshStandardMaterial({ color: 0x4a2f2f, roughness: 0.86 });
-    const skin = new THREE.MeshStandardMaterial({ color: 0xccbbbb, roughness: 0.7 });
-    const dark = new THREE.MeshStandardMaterial({ color: 0x0d0808, roughness: 0.8 });
-    const gold = new THREE.MeshStandardMaterial({ color: 0x664422, metalness: 0.55, roughness: 0.3 });
-    const eyeGlow = new THREE.MeshStandardMaterial({ color: 0x66ccff, emissive: 0x3399ff, emissiveIntensity: 2.0 });
-
-    const torso = new THREE.Mesh(new THREE.SphereGeometry(0.34, 16, 12), coat);
-    torso.scale.set(1.05, 1.25, 0.9); torso.position.y = 0.48; torso.castShadow = true; santa.add(torso);
-    const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.34, 0.09, 16), dark);
-    belt.position.y = 0.35; santa.add(belt);
-    const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.04), gold);
-    buckle.position.set(0, 0.35, 0.3); santa.add(buckle);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 12), skin);
-    head.position.y = 0.98; head.castShadow = true; santa.add(head);
-    const eyeMat = eyeGlow;
-    for (const ex of [-0.08, 0.08]) {
-      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 6), eyeMat);
-      eye.position.set(ex, 1.02, 0.215); santa.add(eye);
-    }
-    const hat = new THREE.Mesh(new THREE.ConeGeometry(0.19, 0.38, 12), coat);
-    hat.position.set(0, 1.27, 0); hat.rotation.z = -0.12; santa.add(hat);
-    const brim = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.045, 8, 16), trim);
-    brim.rotation.x = Math.PI / 2; brim.position.y = 1.12; santa.add(brim);
-    const pom = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), trim);
-    pom.position.set(-0.08, 1.47, 0); santa.add(pom);
-    const wavingArm = new THREE.Group();
-    wavingArm.position.set(0.32, 0.7, 0);
-    const sleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.22, 4, 8), coat);
-    sleeve.position.y = 0.08; wavingArm.add(sleeve);
-    const cuff = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), trim);
-    cuff.position.y = 0.24; wavingArm.add(cuff);
-    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 6), skin);
-    hand.position.y = 0.34; wavingArm.add(hand);
-    santa.add(wavingArm);
-    const otherArm = wavingArm.clone(); otherArm.position.x = -0.32; otherArm.rotation.z = 0.5; santa.add(otherArm);
-    santa.userData.wavingArm = wavingArm;
-    return santa;
-  }
-
   // Сани Санты с оленями (вместо летучих мышей — новогодняя тема)
   const bats = [];
   function makeBat(isEvilSanta) {
@@ -977,9 +923,9 @@ for (let i = 0; i < 6; i++) {
     }
     // Размещаем пассажира выше борта и поворачиваем лицом к камере:
     // камера в 3D-мире находится перед сценой, по оси +Z.
-    const rider = isEvilSanta ? makeDarkSantaRider() : makeSantaRider();
+    const rider = isEvilSanta ? makeZombie() : makeSantaRider();
     rider.scale.setScalar(isEvilSanta ? 0.82 : 1.08);
-    rider.position.set(-0.12, isEvilSanta ? 0.95 : 0.45, 0);
+    rider.position.set(-0.12, isEvilSanta ? 1.02 : 0.58, 0.72);
     rider.rotation.y = 0;
     rider.traverse((part) => {
       if (part.isMesh) {
@@ -995,11 +941,23 @@ for (let i = 0; i < 6; i++) {
       new THREE.SphereGeometry(0.035, 8, 8),
       new THREE.MeshBasicMaterial({ color: isEvilSanta ? 0xaa55ff : 0xffdf7a, transparent: true, opacity: 0.9 }),
     );
-    seatGlow.position.set(-0.12, isEvilSanta ? 1.15 : 0.7, 0);
+    seatGlow.position.set(-0.12, isEvilSanta ? 1.05 : 0.92, 0.78);
     seatGlow.scale.set(1, 0.8, 0.45);
     g.add(seatGlow);
     g.userData.seatGlow = seatGlow;
     g.userData.isEvilSanta = isEvilSanta;
+    // Искорки за санями добавляют ощущение волшебного полёта.
+    const trailMat = new THREE.MeshBasicMaterial({ color: isEvilSanta ? 0x9b63ff : 0xffd166, transparent: true, opacity: 0.8 });
+    const trail = [];
+    for (let i = 0; i < 5; i++) {
+      const sparkle = new THREE.Mesh(new THREE.OctahedronGeometry(0.055 + (i % 2) * 0.025, 0), trailMat);
+      sparkle.position.set(-0.95 - i * 0.22, 0.18 + Math.sin(i * 2) * 0.12, (i % 2 ? 0.18 : -0.18));
+      sparkle.userData.phase = i * 1.3;
+      g.add(sparkle);
+      trail.push(sparkle);
+    }
+    g.userData.trail = trail;
+
     scene.add(g);
     return {
       g,
@@ -1010,6 +968,7 @@ for (let i = 0; i < 6; i++) {
       flapSpeed: 0.4,
     };
   }
+  for (let i = 0; i < 4; i++) bats.push(makeBat(i % 2 === 1));
   const alienShips = [];
   function makeAlienShip() {
     const g = new THREE.Group();
@@ -1683,11 +1642,6 @@ return g;
   scene.children.slice().forEach((o) => { if (o.userData && o.userData.isShip) scene.remove(o); if (o.children) o.children.slice().forEach((c) => { if (c.userData && c.userData.isShip) o.remove(c); }); });
   if (typeof alienShips !== "undefined") alienShips.forEach((a) => scene.remove(a.g));
   const groundDecor = scene.children.filter((o) => o !== stars && o !== sky && o !== moon && !(o.isLight));
-  // Фоны теперь 2D (backgrounds.js): 3D-декорации убираем из сцены, снегопад оставляем
-  scene.remove(sky, moon);
-  for (let i = groundDecor.length - 1; i >= 0; i--) {
-    if (!snowflakes.includes(groundDecor[i])) scene.remove(groundDecor.splice(i, 1)[0]);
-  }
 
   function rand(a, b) {
     return a + Math.random() * (b - a);
@@ -1817,7 +1771,17 @@ return g;
     levelEl.textContent = 1;
     upgradeLine.textContent = "Улучшения: нет";
      // reset world
-     setActiveStage("planet");
+     setActiveStage("winter");
+     scene.children.slice().forEach((o) => { if (o.userData && o.userData.backgroundImage) scene.remove(o); });
+     {
+       const tex = new THREE.TextureLoader().load("bg_start.jpg");
+       const mat = new THREE.SpriteMaterial({ map: tex, depthTest: false, depthWrite: false });
+       const sp = new THREE.Sprite(mat);
+       sp.scale.set(300, 300, 1);
+       sp.position.set(0, 0, -120);
+       sp.userData.backgroundImage = true;
+       scene.add(sp);
+     }
      applyLevelAtmosphere(1);
      cityMode = false;
      spaceMode = false;
@@ -1870,13 +1834,14 @@ return g;
      moonLight.position.copy(moon.position);
      scene.children.slice().forEach((o) => { if (o.userData && o.userData.planetDecor) scene.remove(o); });
      scene.children.slice().forEach((o) => { if (o.userData && o.userData.spaceDecor) scene.remove(o); });
+     scene.children.slice().forEach((o) => { if (o.userData && o.userData.backgroundImage) scene.remove(o); });
      moon.material.color.set(0xfff5cc);
      moon.material.emissive.set(0xfff5cc);
      moon.material.emissiveIntensity = 1.2;
      moon.scale.setScalar(1);
      moon.position.set(40, 50, -80);
-      camera.position.set(0, Math.sin((25 * Math.PI) / 180) * baseCameraZ, Math.cos((25 * Math.PI) / 180) * baseCameraZ);
-      camera.lookAt(0, 0, 0);
+     camera.position.set(0, 0, baseCameraZ);
+     camera.lookAt(0, 0, 0);
      sky.material.color.set(0x0a0a2a);
      scene.fog.color.set(0x050510);
      scene.fog.near = 30;
@@ -1891,7 +1856,7 @@ return g;
       r = 24;
       mesh = makeSlime();
       label = makeTextSprite("Слизь");
-      speed = Math.max(2.0, 2.2 + (sl - 1) * 0.12);
+      speed = Math.max(2.0, 2.2 + Math.min(sl - 1, 8) * 0.12);
     } else if (spaceMode) {
       if (Math.random() < 0.35) {
         type = "meteor";
@@ -1913,8 +1878,8 @@ return g;
       r = isNun ? 22 : 28;
       mesh = isNun ? makeNun() : makeZombie();
       label = makeTextSprite(isNun ? "Тёмный Санта" : "Злой Санта");
-      // Одинаковая скорость на всех уровнях: повышенная база + рост с уровнем
-      speed = Math.max(1.8, (isNun ? 2.6 : 1.8) + (level - 1) * 0.12);
+      // Одинаковая скорость на всех уровнях: рост только до 19-го уровня, дальше потолок
+      speed = Math.max(1.8, (isNun ? 2.6 : 1.8) + Math.min(level - 1, 18) * 0.12);
     }
     scene.add(label);
     // Злые Санты крупнее — раньше терялись на фоне метеорита/слизи
@@ -2151,12 +2116,36 @@ return g;
     }
     renderLeaderboard();
   }
-  async function submitScore() {
-    if (score > best) {
-      best = score;
-      safeStorage.setItem("szh_best", best);
-      bestEl.textContent = best;
+  function renderLeaderboard() {
+    const lb = document.getElementById("leaderboard");
+    if (!lb) return;
+    if (!leaderboard.length) {
+      lb.innerHTML =
+        "<div style='color:#888;text-align:center;padding:12px;'>Пока нет рекордов</div>";
+      return;
     }
+    lb.innerHTML = leaderboard
+      .map(
+        (s, i) => {
+          const name = escapeHtml(s.name);
+          const contact = s.contact ? escapeHtml(s.contact) : null;
+          const nameHtml = contact
+            ? `<a href="${contact}" target="_blank" rel="noopener" 
+onclick="if(!window.open('${contact}','_blank')){window.top.location.href='${contact}';}return false;" 
+style="color:#7dd3fc;text-decoration:underline;cursor:pointer;">${name}</a>`
+            : name;
+          return `
+        <div style="display:flex;justify-content:space-between;padding:4px 6px;border-bottom:1px solid 
+rgba(255,255,255,0.08);">
+          <span>${i + 1}. ${nameHtml}</span>
+          <span style="color:#ff7a18;font-weight:700;">${s.score}</span>
+        </div>
+      `;
+        },
+      )
+      .join("");
+  }
+  async function submitScore() {
     if (!tgUser || score <= 0) {
       renderLeaderboard();
       return;
@@ -2173,7 +2162,34 @@ return g;
       const j = await r.json();
       if (Array.isArray(j.scores)) leaderboard = j.scores;
     } catch (e) {}
+    if (score > best) {
+      best = score;
+      safeStorage.setItem("szh_best", best);
+      bestEl.textContent = best;
+    }
     renderLeaderboard();
+  }
+
+  // —— Конфиг ивента (призы, статус) — подтягивается с сервера ——
+  let eventConfig = null; // { enabled, name, ended, prizes: [{place,title,description}] }
+  async function fetchEventConfig() {
+    try {
+      const r = await fetch("/game/event-config", { cache: "no-store" });
+      const j = await r.json();
+      eventConfig = j && typeof j === "object" ? j : null;
+    } catch (e) {
+      eventConfig = null;
+    }
+    renderEventBanner();
+  }
+  function renderEventBanner() {
+    const note = document.querySelector(".seasonal-note");
+    if (!note || !eventConfig || !eventConfig.enabled) return;
+    if (eventConfig.ended) {
+      note.textContent = "🏁 Ивент " + (eventConfig.name || "") + " завершён! Итоги — в таблице ниже";
+    } else {
+      note.textContent = "🎄 " + (eventConfig.name || "Ивент") + " идёт прямо сейчас! Собирай очки — в конце разыграем призы";
+    }
   }
 
   bestEl.textContent = best;
@@ -2228,7 +2244,9 @@ return g;
         spawnTimer = 500;
       } else {
         spawnEnemy();
-        spawnTimer = Math.max(420, 1100 - (planetMode ? Math.max(1, level - 19) : level) * 30);
+        // Плавный рост сложности: скорость и спавн перестают расти после 19-го уровня,
+        // поэтому с 20-го враги НЕ становятся быстрее, чем на предыдущих уровнях.
+        spawnTimer = Math.max(560, 1100 - Math.min(level, 19) * 30);
       }
     }
     bonusTimer -= dt;
@@ -2280,8 +2298,10 @@ return g;
             applyLevelAtmosphere(level);
             showLevelPulse(level);
             beep(920, 0.18, "triangle", 0.09);
-            checkStageTransition();
-             if (level >= 35 && !chest && !chestTakenThisRun) spawnChest();
+             if (level >= 5 && !spaceMode) { spaceCinematicDone = true; enterSpaceMode(); }
+             if (level >= 20 && !planetMode) { planetCinematicDone = true; enterPlanetMode(); }
+              if (level >= 35 && !chest && !chestTakenThisRun) spawnChest();
+               if (level >= 50 && !cityMode) { cityCinematicDone = true; enterCityMode(); }
           }
           hit = true;
           break;
@@ -2357,8 +2377,10 @@ return g;
              applyLevelAtmosphere(level);
              showLevelPulse(level);
              beep(920, 0.18, "triangle", 0.09);
-             checkStageTransition();
+            if (level >= 5 && !spaceMode && !cinematicStarted) startCinematic("space");
+            if (level >= 20 && !planetCinematicDone && !cinematic) startCinematic("planet");
              if (level >= 35 && !chest && !chestTakenThisRun) spawnChest();
+              if (level >= 50 && !cityCinematicDone && !cinematic) startCinematic("city");
            }
            addParticles(b.x, b.y, 0xff6600, 45);
            beep(120, 0.4, "sawtooth", 0.15);
@@ -2767,34 +2789,212 @@ for (const h of houses) {
     beep(880, 0.2, "triangle", 0.1);
   }
 
-  // ================= УРОВЕНЬ: ЗОЛОТОЕ ПОЛЕ =================
-  function enterFieldMode() {
-    setActiveStage("field");
-    stageAmbientRef.current = 0.6;
-    stageHemiRef.current = 0.5;
+  // ================= УРОВЕНЬ 50: ГОРОД =================
+  function enterCityMode() {
+    setActiveStage("city");
+    scene.children.slice().forEach((o) => { if (o.userData && o.userData.backgroundImage) scene.remove(o); });
+    stageAmbientRef.current = 0.55;
+    stageHemiRef.current = 0.35;
     applyLevelAtmosphere(level);
     cityMode = true;
     groundDecor.forEach((o) => { o.visible = false; });
     scene.children.forEach((o) => { if (o.userData && o.userData.backgroundDecor) o.visible = false; });
+    // прячем декор планеты и космоса — иначе кукуруза/деревья торчат сквозь асфальт
     scene.children.forEach((o) => { if (o.userData && (o.userData.planetDecor || o.userData.spaceDecor)) o.visible = false; });
-    if (player && player.mesh) scene.remove(player.mesh);
-    player.mesh = makePlayer();
-    player.mesh.visible = true;
-    player.mesh.scale.setScalar(1);
-    spaceMode = false;
-    scene.fog.color.set(0x3a2e10);
-    scene.fog.near = 60;
-    scene.fog.far = 380;
-    sky.material.color.set(0x8b7d4a);
-    ambient.intensity = stageAmbientRef.current = 0.6;
-    ambient.color.set(0xe8d88a);
-    hemi.intensity = stageHemiRef.current = 0.5;
-    dir.color.set(0xf5e78a);
-    dir.intensity = 0.8;
-    upgradeLine.textContent = "Золотое поле: путь к замку! 🌾";
-
-    // Земля: золотое пшеничное поле
-    // декорации нарисованы в backgrounds.js
+    const asphaltTex = (() => {
+      const c = document.createElement("canvas");
+      c.width = 256; c.height = 256;
+      const cx = c.getContext("2d");
+      cx.fillStyle = "#333338";
+      cx.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 1500; i++) {
+        cx.fillStyle = "rgba(255,255,255," + (Math.random() * 0.05) + ")";
+        cx.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
+      }
+      const tx = new THREE.CanvasTexture(c);
+      tx.wrapS = tx.wrapT = THREE.RepeatWrapping;
+      tx.repeat.set(10, 10);
+      return tx;
+    })();
+    const cityGround = new THREE.Mesh(new THREE.PlaneGeometry(300, 300, 40, 40), new THREE.MeshStandardMaterial({ map: asphaltTex, roughness: 0.9 }));
+    cityGround.rotation.x = -Math.PI / 2;
+    cityGround.position.y = ground.position.y;
+    cityGround.receiveShadow = true;
+    cityGround.userData.cityDecor = true;
+    scene.add(cityGround);
+    cityDecor.push(cityGround);
+    scene.fog.color.set(0x3a1055);
+    scene.fog.near = 50;
+    scene.fog.far = 350;
+    sky.material.color.set(0x5a1670); // фиолетово-малиновое неоновое небо как в кат-сцене
+    ambient.intensity = 0.55;
+    ambient.color.set(0xaa66cc);
+    hemi.intensity = 0.35;
+    dir.color.set(0xff9aee);
+    dir.intensity = 0.55;
+    starMaterial.color.set(0xff8ce8);
+    stars.material.opacity = 0.5;
+    stars.material.size = 0.27;
+    // —— НЕОН-СИТИ в стиле кат-сцены: тёмные башни + неоновые контуры + цветные окна ——
+    const neonEdgeColors = [0x33e5ff, 0xff44cc, 0xffe94d, 0x33e5ff, 0xff44cc];
+    const windowColors = [0x33e5ff, 0xff44cc, 0xffe94d];
+    let neonIdx = 0;
+    for (let side = -1; side <= 1; side += 2) {
+      for (let i = 0; i < 10; i++) {
+        const bw = 6 + Math.random() * 4;
+        const bh = 14 + Math.random() * 30; // выше — как небоскрёбы на фоне кат-сцены
+        const bx = side * (14 + Math.random() * 14);
+        const bz = -20 - i * 24;
+        const b = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bw), new THREE.MeshStandardMaterial({ color: 0x160d26, roughness: 0.9 }));
+        b.position.set(bx, ground.position.y + bh / 2, bz);
+        b.castShadow = true;
+        b.userData.cityDecor = true;
+        scene.add(b);
+        cityDecor.push(b);
+        // неоновый контур по краям здания (как обводка на фоне кат-сцены)
+        const neonCol = neonEdgeColors[neonIdx++ % neonEdgeColors.length];
+        const neonMat = new THREE.MeshBasicMaterial({ color: neonCol });
+        const edges = new THREE.LineSegments(new THREE.EdgesGeometry(b.geometry), new THREE.LineBasicMaterial({ color: neonCol }));
+        edges.position.copy(b.position); edges.scale.setScalar(1.001);
+        edges.userData.cityDecor = true;
+        scene.add(edges); cityDecor.push(edges);
+        // светящаяся полоса-крыша
+        const roofGlow = new THREE.Mesh(new THREE.BoxGeometry(bw + 0.15, 0.12, bw + 0.15), neonMat);
+        roofGlow.position.set(bx, ground.position.y + bh + 0.06, bz);
+        roofGlow.userData.cityDecor = true;
+        scene.add(roofGlow); cityDecor.push(roofGlow);
+        // окна в 3 неоновых цветах (голубые/розовые/жёлтые)
+        const towerWindowGlow = [];
+        for (let wy = 1.5; wy < bh - 1.5; wy += 2.4) {
+          for (let wx = -bw / 2 + 1; wx < bw / 2 - 0.5; wx += 1.7) {
+            if (Math.random() < 0.6) {
+              const wc = windowColors[(Math.random() * windowColors.length) | 0];
+              const win = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 1.0), new THREE.MeshBasicMaterial({ color: wc, transparent: true, opacity: 0.74 }));
+              win.position.set(bx + wx * side, ground.position.y + wy, bz + side * (bw / 2 + 0.06));
+              win.userData.cityDecor = true;
+              scene.add(win);
+              cityDecor.push(win);
+              towerWindowGlow.push(win);
+            }
+          }
+        }
+        citySignalLights.push({ windows: towerWindowGlow, phase: Math.random() * 7, color: neonCol });
+      }
+    }
+    addFloatingStageMarker(-13, ground.position.y + 8, -34, 0xff57df, 0.84);
+    addFloatingStageMarker(14, ground.position.y + 10, -74, 0x55eaff, 0.96);
+    addFloatingStageMarker(0, ground.position.y + 11, -110, 0xffc75e, 1.1);
+    // —— Зелёное зарево слизи в небе (как над городом в кат-сцене) ——
+    const slimeGlow = new THREE.Mesh(new THREE.SphereGeometry(60, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2.6), new THREE.MeshBasicMaterial({ color: 0x44ff66, transparent: true, opacity: 0.14, side: THREE.BackSide, depthWrite: false }));
+    slimeGlow.position.set(0, ground.position.y + 10, -60);
+    slimeGlow.userData.cityDecor = true;
+    scene.add(slimeGlow); cityDecor.push(slimeGlow);
+    // фиолетовый купол-холмы (магма/холмы на фоне кат-сцены)
+    const hills = new THREE.Mesh(new THREE.SphereGeometry(120, 24, 12, 0, Math.PI * 2, Math.PI * 0.62, Math.PI * 0.38), new THREE.MeshBasicMaterial({ color: 0x8a1aa8, side: THREE.BackSide }));
+    hills.position.set(0, ground.position.y - 40, 0);
+    hills.userData.cityDecor = true;
+    scene.add(hills); cityDecor.push(hills);
+    const cityRoad = new THREE.Mesh(new THREE.PlaneGeometry(18, 300), new THREE.MeshStandardMaterial({ color: 0x222226, roughness: 0.85 }));
+    cityRoad.rotation.x = -Math.PI / 2;
+    cityRoad.position.y = ground.position.y + 0.02;
+    cityRoad.userData.cityDecor = true;
+    scene.add(cityRoad);
+    cityDecor.push(cityRoad);
+    for (let z = -140; z <= 140; z += 10) {
+      const line = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 4), new THREE.MeshStandardMaterial({ color: 0xdddddd, emissive: 0x888888, emissiveIntensity: 0.3 }));
+      line.rotation.x = -Math.PI / 2;
+      line.position.set(0, ground.position.y + 0.04, z);
+      line.userData.cityDecor = true;
+      scene.add(line);
+      cityDecor.push(line);
+    }
+    for (const cz of [-40, 20, 80]) {
+      for (let i = -7; i <= 7; i += 1.4) {
+        const zebra = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 3.5), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xbbbbbb, emissiveIntensity: 0.2 }));
+        zebra.rotation.x = -Math.PI / 2;
+        zebra.position.set(i, ground.position.y + 0.05, cz);
+        zebra.userData.cityDecor = true;
+        scene.add(zebra);
+        cityDecor.push(zebra);
+      }
+      const sign = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 3, 6), new THREE.MeshStandardMaterial({ color: 0x555555, metalness: 0.6 }));
+      sign.position.set(9.5, ground.position.y + 1.5, cz);
+      sign.userData.cityDecor = true;
+      scene.add(sign);
+      cityDecor.push(sign);
+    }
+    for (let z = -120; z <= 120; z += 24) {
+      for (const lx of [-10, 10]) {
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, 7, 8), new THREE.MeshStandardMaterial({ color: 0x444448, metalness: 0.7 }));
+        pole.position.set(lx, ground.position.y + 3.5, z);
+        pole.userData.cityDecor = true;
+        scene.add(pole);
+        cityDecor.push(pole);
+        const lampHead = new THREE.Mesh(new THREE.SphereGeometry(0.3, 10, 10), new THREE.MeshStandardMaterial({ color: 0xffeebb, emissive: 0xffcc66, emissiveIntensity: 1.5 }));
+        lampHead.position.set(lx, ground.position.y + 7.2, z);
+        const lampHalo = new THREE.Mesh(new THREE.SphereGeometry(0.95, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffb955, transparent: true, opacity: 0.11, depthWrite: false }));
+        lampHalo.position.copy(lampHead.position);
+        lampHalo.userData.cityDecor = true;
+        scene.add(lampHalo);
+        cityDecor.push(lampHalo);
+        lampHead.userData.cityDecor = true;
+        scene.add(lampHead);
+        cityDecor.push(lampHead);
+      }
+    }
+    upgradeLine.textContent = "Уровень 50: ГОРОД 🏙️ — не задави пешеходов!";
+    cityCars = [];
+    const carColors = [0xcc2222, 0x2266cc, 0x22aa44, 0xddaa22, 0x888888, 0xaa22aa];
+    for (let i = 0; i < 5; i++) {
+      const car = new THREE.Group();
+      const cc = carColors[i % carColors.length];
+      const cbody = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.8, 4.2), new THREE.MeshStandardMaterial({ color: cc, metalness: 0.6, roughness: 0.35 }));
+      cbody.position.y = 0.6; cbody.castShadow = true; car.add(cbody);
+      const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.6, 2.0), new THREE.MeshStandardMaterial({ color: 0x223344, metalness: 0.4, roughness: 0.2 }));
+      cabin.position.set(0, 1.2, -0.2); car.add(cabin);
+      const wheelMat = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.9 });
+      for (const wz of [1.4, -1.4]) {
+        for (const wx of [-1.0, 1.0]) {
+          const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.25, 12), wheelMat);
+          wheel.rotation.z = Math.PI / 2;
+          wheel.position.set(wx, 0.35, wz);
+          car.add(wheel);
+        }
+      }
+      const headlightMat = new THREE.MeshStandardMaterial({ color: 0xffffcc, emissive: 0xffffaa, emissiveIntensity: 1.2 });
+      for (const hxx of [-0.6, 0.6]) {
+        const hl = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 8), headlightMat);
+        hl.position.set(hxx, 0.6, 2.1);
+        car.add(hl);
+      }
+      const dirSign = Math.random() > 0.5 ? 1 : -1;
+      car.position.set(dirSign > 0 ? -4.5 : 4.5, ground.position.y + 0.4, -60 - i * 40);
+      if (dirSign < 0) car.rotation.y = Math.PI;
+      car.userData.cityDecor = true;
+      scene.add(car);
+      cityDecor.push(car);
+      cityCars.push({ mesh: car, dir: dirSign, speed: 0.3 + Math.random() * 0.3 });
+    }
+    cityPedestrians = [];
+    const pedShirts = [0xdd4444, 0x4466dd, 0x44aa66, 0xddaa44, 0x8844dd, 0xdd66aa];
+    for (let i = 0; i < 8; i++) {
+      const ped = makePedestrian(pedShirts[i % pedShirts.length]);
+      ped.position.set(rand(-14, 14), ground.position.y + 0.1, rand(-80, 20));
+      ped.userData.cityDecor = true;
+      scene.add(ped);
+      cityDecor.push(ped);
+      cityPedestrians.push({ mesh: ped, x: ped.position.x, z: ped.position.z, vx: rand(-0.08, 0.08), vz: rand(-0.08, 0.08), phase: Math.random() * Math.PI * 2, alive: true });
+    }
+    // Фоновая заставка неоновый город (уровень 50)
+    {
+      const tex = new THREE.TextureLoader().load("bg_city.png");
+      const mat = new THREE.SpriteMaterial({ map: tex, depthTest: false, depthWrite: false });
+      const sp = new THREE.Sprite(mat);
+      sp.scale.set(300, 300, 1);
+      sp.position.set(0, 0, -120);
+      sp.userData.backgroundImage = true;
+      scene.add(sp);
+    }
   }
 
   function makePedestrian(shirtColor) {
@@ -2929,6 +3129,7 @@ for (const h of houses) {
     lb.id = "leaderboard";
     overlayInner.appendChild(lb);
     renderLeaderboard();
+    renderWinnersBlock(overlayInner);
   }
 
   function makeMeteorite() {
@@ -2976,25 +3177,29 @@ for (const h of houses) {
     // Реалистичная слизь: полупрозрачное желеобразное тело с внутренним ядром,
     // капли по краю, влажный блеск, глаза внутри тела
     const g = new THREE.Group();
-    const bodyMat = new THREE.MeshStandardMaterial({
+    const bodyMat = new THREE.MeshPhysicalMaterial({
       color: 0x2fbf62, emissive: 0x0d5c2a, emissiveIntensity: 0.45,
       roughness: 0.08, metalness: 0.0, transparent: true, opacity: 0.72,
+      clearcoat: 1.0, clearcoatRoughness: 0.06,
+      // ВАЖНО: без transmission! Преломление рендерится отдельным проходом на КАЖДЫЙ кадр
+      // для каждого меша — толпа слизней на высоких уровнях перегружала GPU
+      // (падение FPS до нуля и потеря WebGL-контекста => белый экран).
     });
-    const blob = new THREE.Mesh(new THREE.SphereGeometry(0.92, 16, 12), bodyMat);
+    const blob = new THREE.Mesh(new THREE.SphereGeometry(0.92, 24, 16), bodyMat);
     blob.scale.set(1, 0.68, 1); blob.castShadow = true; g.add(blob);
     // «пузико» — упрощённая нижняя часть, чтобы сидело на земле
-    const baseBlob = new THREE.Mesh(new THREE.SphereGeometry(0.85, 14, 10), bodyMat);
+    const baseBlob = new THREE.Mesh(new THREE.SphereGeometry(0.85, 18, 12), bodyMat);
     baseBlob.scale.set(1.05, 0.35, 1.05); baseBlob.position.y = -0.35; g.add(baseBlob);
     // внутреннее ядро (как у реальной слизи с «сердцем»)
-    const core = new THREE.Mesh(new THREE.SphereGeometry(0.35, 12, 10), new THREE.MeshStandardMaterial({ color: 0x8affaa, emissive: 0x44cc66, emissiveIntensity: 1.4, transparent: true, opacity: 0.5, roughness: 0.2 }));
+    const core = new THREE.Mesh(new THREE.SphereGeometry(0.35, 16, 12), new THREE.MeshStandardMaterial({ color: 0x8affaa, emissive: 0x44cc66, emissiveIntensity: 1.4, transparent: true, opacity: 0.5, roughness: 0.2 }));
     core.position.y = 0.05; core.scale.set(1, 0.75, 1); g.add(core);
     // глаза: белки + зрачки, чуть утоплены
     const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf5fff5, roughness: 0.25 });
     const pupilMat = new THREE.MeshStandardMaterial({ color: 0x0a2412, roughness: 0.2 });
     for (const ex of [-0.26, 0.26]) {
-      const white = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 8), whiteMat);
+      const white = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 12), whiteMat);
       white.position.set(ex, 0.14, 0.68); g.add(white);
-      const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), pupilMat);
+      const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), pupilMat);
       pupil.position.set(ex, 0.14, 0.79); g.add(pupil);
       const shine = new THREE.Mesh(new THREE.SphereGeometry(0.02, 6, 6), new THREE.MeshBasicMaterial({ color: 0xffffff }));
       shine.position.set(ex + 0.03, 0.2, 0.83); g.add(shine);
@@ -3003,7 +3208,7 @@ for (const h of houses) {
     const dripMat = bodyMat;
     for (let i = 0; i < 3; i++) {
       const a = i * 2.2;
-      const drip = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), dripMat);
+      const drip = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), dripMat);
       drip.position.set(Math.cos(a) * 0.8, -0.45, Math.sin(a) * 0.8);
       drip.scale.set(1, 0.6, 1); g.add(drip);
     }
@@ -3084,8 +3289,9 @@ for (const h of houses) {
     scene.add(g);
     return g;
   }
-function enterSpaceMode() {
+  function enterSpaceMode() {
     setActiveStage("space");
+    scene.children.slice().forEach((o) => { if (o.userData && o.userData.backgroundImage) scene.remove(o); });
     if (spaceCinematicDone && level >= 20 && !planetCinematicDone) {
       if (player && player.mesh) scene.remove(player.mesh);
       const shuttle = makeSpaceship();
@@ -3099,243 +3305,603 @@ function enterSpaceMode() {
       startCinematic("planet");
       return;
     }
-    stageAmbientRef.current = 0.15;
-    stageHemiRef.current = 0.05;
+    stageAmbientRef.current = 0.25;
+    stageHemiRef.current = 0.2;
     applyLevelAtmosphere(level);
     spaceMode = true;
     groundDecor.forEach((o) => { o.visible = false; });
+    // прячем фоновый декор (горы, лес, туман) — иначе закрывает космический пейзаж
     scene.children.forEach((o) => { if (o.userData && o.userData.backgroundDecor) o.visible = false; });
-    scene.children.forEach((o) => { if (o.userData && (o.userData.cityDecor || o.userData.planetDecor)) o.visible = false; });
-    if (player && player.mesh) scene.remove(player.mesh);
-    const _ship = makeSpaceship(); _ship.scale.setScalar(0.6); player.mesh = _ship; attachSpeech(player.mesh);
-    scene.fog.color.set(0x05001a);
-    scene.fog.near = 80;
+    if (spaceship) {
+      // переиспользуем ТОТ ЖЕ корабль, на котором мы уже летали — дубля не будет
+      if (player && player.mesh && player.mesh !== spaceship) scene.remove(player.mesh);
+      player.mesh = spaceship;
+      spaceship = null;
+      player.mesh.scale.setScalar(0.6);
+      if (!player.mesh.userData.speech) attachSpeech(player.mesh);
+      player.mesh.visible = true;
+    } else {
+      if (player && player.mesh) scene.remove(player.mesh);
+      const _ship = makeSpaceship(); _ship.scale.setScalar(0.6); player.mesh = _ship; attachSpeech(player.mesh);
+    }
+    scene.fog.color.set(0x000011);
+    scene.fog.near = 120;
     scene.fog.far = 420;
-    sky.material.color.set(0x0a0020);
+    sky.material.color.set(0x000005);
     starMaterial.color.set(0x99bbff);
     stars.material.opacity = 1.0;
     stars.material.size = 0.35;
-    ambient.intensity = stageAmbientRef.current = 0.15;
-    ambient.color.set(0x334488);
-    hemi.intensity = stageHemiRef.current = 0.05;
+    ambient.intensity = stageAmbientRef.current = 0.25;
+    ambient.color.set(0x8899cc);
+    hemi.intensity = stageHemiRef.current = 0.2;
     dir.color.set(0xffffff);
-    dir.intensity = 0.7;
-    upgradeLine.textContent = "Космос: планеты, астероиды и звёзды! 🚀";
-
-    // декорации нарисованы в backgrounds.js
+    dir.intensity = 0.9;
+    upgradeLine.textContent = "Космос: скафандры и реактивные ранцы! 🚀";
+    // НИЖНЯЯ ЧАСТЬ ФОНА: космическая дымка/неуловимая атмосфера вместо пустоты
+    const hazeColors = [0x223355, 0x334488, 0x5544aa, 0x226699];
+    for (let i = 0; i < 8; i++) {
+      const haze = new THREE.Mesh(
+        new THREE.PlaneGeometry(90 + Math.random() * 60, 10 + Math.random() * 14),
+        new THREE.MeshBasicMaterial({ color: hazeColors[i % hazeColors.length], transparent: true, opacity: 0.07 + Math.random() * 0.06, depthWrite: false, side: THREE.DoubleSide })
+      );
+      haze.position.set((Math.random() - 0.5) * 120, -(10 + Math.random() * 18), -80 - Math.random() * 70);
+      haze.rotation.z = (Math.random() - 0.5) * 0.3;
+      haze.userData.spaceDecor = true;
+      scene.add(haze);
+    }
+    // Нижняя туманность-градиент (широкая, тёплая снизу — как горизонт планеты)
+    const horizonGlow = new THREE.Mesh(
+      new THREE.PlaneGeometry(220, 26),
+      new THREE.MeshBasicMaterial({ color: 0x4a3060, transparent: true, opacity: 0.16, depthWrite: false })
+    );
+    horizonGlow.position.set(0, -14, -150);
+    horizonGlow.userData.spaceDecor = true;
+    scene.add(horizonGlow);
+    // Астероиды внизу (мелкие, ближе)
+    const lowAstMat = new THREE.MeshStandardMaterial({ color: 0x665544, roughness: 0.95 });
+    for (let i = 0; i < 14; i++) {
+      const ast = new THREE.Mesh(new THREE.DodecahedronGeometry(0.3 + Math.random() * 0.7, 0), lowAstMat);
+      ast.position.set((Math.random() - 0.5) * 100, -(6 + Math.random() * 14), -60 - Math.random() * 60);
+      ast.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3);
+      ast.userData.spaceDecor = true;
+      scene.add(ast);
+    }
+    // Гигантская планета с кольцом на горизонте
+    const gasGiant = new THREE.Mesh(
+      new THREE.SphereGeometry(16, 32, 32),
+      new THREE.MeshStandardMaterial({ color: 0xcc8844, emissive: 0x552200, emissiveIntensity: 0.3, roughness: 0.8 })
+    );
+    gasGiant.position.set(-55, 30, -160);
+    gasGiant.userData.spaceDecor = true;
+    scene.add(gasGiant);
+    registerStageAnimation(gasGiant, { bobAmount: 0.35, rotationSpeed: 0.035 });
+    addFloatingStageMarker(17, 11, -68, 0x66d9ff, 1.1);
+    addFloatingStageMarker(-18, 20, -95, 0xc06bff, 0.8);
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(20, 28, 48),
+      new THREE.MeshBasicMaterial({ color: 0xd8b070, transparent: true, opacity: 0.4, side: THREE.DoubleSide })
+    );
+    ring.position.copy(gasGiant.position);
+    ring.rotation.x = Math.PI / 2.4;
+    ring.rotation.y = 0.3;
+    ring.userData.spaceDecor = true;
+    scene.add(ring);
+    // Мерцающие цветные звёзды (два слоя)
+    const coloredStarsGeo = new THREE.BufferGeometry();
+    const cStarVerts = [];
+    for (let i = 0; i < 200; i++) {
+      cStarVerts.push((Math.random() - 0.5) * 220, Math.random() * 90 + 5, -100 - Math.random() * 120);
+    }
+    coloredStarsGeo.setAttribute("position", new THREE.Float32BufferAttribute(cStarVerts, 3));
+    const coloredStars = new THREE.Points(coloredStarsGeo, new THREE.PointsMaterial({ color: 0xaaddff, size: 0.4, transparent: true, opacity: 0.9 }));
+    coloredStars.userData.spaceDecor = true;
+    scene.add(coloredStars);
+    const nebulaGlowMat = new THREE.MeshBasicMaterial({ color: 0x6688ff, transparent: true, opacity: 0.08, depthWrite: false, side: THREE.DoubleSide });
+    for (let i = 0; i < 4; i++) {
+      const aurora = new THREE.Mesh(new THREE.PlaneGeometry(105, 26), nebulaGlowMat.clone());
+      aurora.position.set((i - 1.5) * 34, 23 + i * 3.2, -112 - i * 16);
+      aurora.rotation.z = (i % 2 ? -1 : 1) * 0.2;
+      aurora.userData.spaceDecor = true;
+      scene.add(aurora);
+      registerStageAnimation(aurora, { bobAmount: 1.6, bobSpeed: 0.24, drift: 2.4, driftSpeed: 0.13, rotationSpeed: 0.012 });
+    }
+    // Реалистичный космос: цветные туманности
+    const nebulaColors = [0x6633aa, 0x2255aa, 0xaa3366, 0x33aa88];
+    for (let i = 0; i < 5; i++) {
+      const nc = nebulaColors[i % nebulaColors.length];
+      const neb = new THREE.Mesh(
+        new THREE.SphereGeometry(12 + Math.random() * 10, 16, 16),
+        new THREE.MeshBasicMaterial({ color: nc, transparent: true, opacity: 0.12 })
+      );
+      neb.position.set((Math.random() - 0.5) * 140, 15 + Math.random() * 40, -120 - Math.random() * 80);
+      neb.userData.spaceDecor = true;
+      scene.add(neb);
+    }
+    // Кольцо астероидов вдалеке
+    const astMat = new THREE.MeshStandardMaterial({ color: 0x776655, roughness: 0.95 });
+    for (let i = 0; i < 22; i++) {
+      const ast = new THREE.Mesh(new THREE.DodecahedronGeometry(0.4 + Math.random() * 0.8, 0), astMat);
+      const aa = Math.random() * Math.PI * 2;
+      const ar = 60 + Math.random() * 40;
+      ast.position.set(Math.cos(aa) * ar, (Math.random() - 0.5) * 30, -100 - Math.random() * 60);
+      ast.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3);
+      ast.userData.spaceDecor = true;
+      scene.add(ast);
+    }
+    const pcolors = [0x2266aa, 0x338844, 0x886633, 0x44aaff, 0x66aa44];
+    for (let i = 0; i < 7; i++) {
+      const pl = new THREE.Mesh(new THREE.SphereGeometry(2 + Math.random()*5, 16, 16), new THREE.MeshStandardMaterial({color: pcolors[i % pcolors.length], emissive: pcolors[i % pcolors.length], emissiveIntensity: 0.25}));
+      pl.position.set((Math.random()-0.5)*80, 10 + Math.random()*40, -80 - Math.random()*60);
+      pl.userData.spaceDecor = true;
+      scene.add(pl);
+    }
+    // Фоновая заставка космоса (уровень 5)
+    {
+      const tex = new THREE.TextureLoader().load("bg_space.jpg");
+      const mat = new THREE.SpriteMaterial({ map: tex, depthTest: false, depthWrite: false });
+      const sp = new THREE.Sprite(mat);
+      sp.scale.set(300, 300, 1);
+      sp.position.set(0, 0, -120);
+      sp.userData.backgroundImage = true;
+      scene.add(sp);
+    }
   }
-
-function enterPlanetMode() {
+  function enterPlanetMode() {
     setActiveStage("planet");
+    scene.children.slice().forEach((o) => { if (o.userData && o.userData.backgroundImage) scene.remove(o); });
     planetSceneObjects = [];
     planetGround = null;
-    stageAmbientRef.current = 0.55;
-    stageHemiRef.current = 0.45;
+    stageAmbientRef.current = 0.75;
+    stageHemiRef.current = 0.55;
     applyLevelAtmosphere(level);
     planetMode = true;
     groundDecor.forEach((o) => { o.visible = false; });
+    // прячем зимний фоновый декор — иначе он загораживает замок и монументы
     scene.children.forEach((o) => { if (o.userData && o.userData.backgroundDecor) o.visible = false; });
+    // и декор города/космоса, если были там раньше
     scene.children.forEach((o) => { if (o.userData && (o.userData.cityDecor || o.userData.spaceDecor)) o.visible = false; });
     if (player && player.mesh) scene.remove(player.mesh);
     player.mesh = makePlayer();
     player.mesh.visible = true;
     player.mesh.scale.setScalar(1);
     spaceMode = false;
-    scene.fog.color.set(0x1a1a3a);
-    scene.fog.near = 50;
-    scene.fog.far = 360;
-    sky.material.color.set(0x0f1a3a);
-    ambient.intensity = stageAmbientRef.current = 0.55;
-    ambient.color.set(0xddeeff);
-    hemi.intensity = stageHemiRef.current = 0.45;
-    dir.color.set(0xffffff);
-    dir.intensity = 0.6;
-    upgradeLine.textContent = "Зимняя деревня: Санты и подарки! ❄️";
-
-    // Земля: заснеженное поле
-    const snowTex = (() => {
+    // фикс «проваливания»: игрок и слизь стоят на Y=-2 (уровень планетной земли), а не на мировом нуле
+    // Земля: холмистое поле с травяной текстурой (реалистичный дневной вид)
+    const pgroundGeo = new THREE.PlaneGeometry(300, 300, 60, 60);
+    const ppos = pgroundGeo.attributes.position;
+    for (let i = 0; i < ppos.count; i++) {
+      ppos.setZ(i, Math.sin(ppos.getX(i) * 0.1) * Math.cos(ppos.getY(i) * 0.08) * 0.5);
+    }
+    pgroundGeo.computeVertexNormals();
+    const grassTex = (() => {
       const c = document.createElement("canvas");
-      c.width = 256; c.height = 256;
+      c.width = 512; c.height = 512;
       const cx = c.getContext("2d");
-      cx.fillStyle = "#e8f0ff";
-      cx.fillRect(0, 0, 256, 256);
-      for (let i = 0; i < 3000; i++) {
-        cx.fillStyle = "rgba(255,255,255," + (0.2 + Math.random() * 0.3) + ")";
-        cx.fillRect(Math.random() * 256, Math.random() * 256, 2, 3);
+      cx.fillStyle = "#4a7a2a";
+      cx.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < 6000; i++) {
+        const x = Math.random() * 512, y = Math.random() * 512;
+        const g = 100 + Math.random() * 70;
+        cx.fillStyle = "rgb(" + (g * 0.55 | 0) + "," + g + "," + (g * 0.4 | 0) + ")";
+        cx.fillRect(x, y, 2, 3);
       }
       const t = new THREE.CanvasTexture(c);
       t.wrapS = t.wrapT = THREE.RepeatWrapping;
-      t.repeat.set(10, 10);
+      t.repeat.set(12, 12);
       return t;
     })();
-    const snowGround = new THREE.Mesh(new THREE.PlaneGeometry(400, 400, 32, 32), new THREE.MeshStandardMaterial({ map: snowTex, color: 0xffffff, roughness: 0.9 }));
-    snowGround.rotation.x = -Math.PI / 2;
-    snowGround.position.y = ground.position.y;
-    snowGround.receiveShadow = true;
-    snowGround.userData.planetDecor = true;
-    scene.add(snowGround);
-
-    // Дорожка к центру
-    const path = new THREE.Mesh(new THREE.PlaneGeometry(12, 420), new THREE.MeshStandardMaterial({ color: 0xcfd8ec, roughness: 0.9 }));
-    path.rotation.x = -Math.PI / 2;
-    path.position.set(0, ground.position.y + 0.06, -40);
-    path.receiveShadow = true;
-    path.userData.planetDecor = true;
-    scene.add(path);
-
-    // Елки (InstancedMesh)
-    const treeGeo = new THREE.ConeGeometry(1, 2.5, 8);
-    const treeMat = new THREE.MeshStandardMaterial({ color: 0x1a5a1a, roughness: 0.9 });
-    const trees = new THREE.InstancedMesh(treeGeo, treeMat, 40);
-    const tDummy = new THREE.Object3D();
-    for (let i = 0; i < 40; i++) {
-      const sx = (Math.random() - 0.5) * 140;
-      const sz = -30 - Math.random() * 300;
-      if (Math.abs(sx) < 14 && sz > -130 && sz < -50) continue;
-      tDummy.position.set(sx, ground.position.y + 1.25, sz);
-      tDummy.rotation.y = Math.random() * Math.PI * 2;
-      const s = 0.8 + Math.random() * 0.7;
-      tDummy.scale.set(s, s, s);
-      tDummy.updateMatrix();
-      trees.setMatrixAt(i, tDummy.matrix);
+    const pground = new THREE.Mesh(pgroundGeo, new THREE.MeshStandardMaterial({ map: grassTex, color: 0xffffff, roughness: 0.95, transparent: true, opacity: 1 }));
+    planetGround = pground;
+    pground.rotation.x = -Math.PI/2;
+    pground.position.y = ground.position.y;
+    pground.receiveShadow = true;
+    pground.userData.planetDecor = true;
+    pground.renderOrder = -1;
+    scene.add(pground);
+    const ridgeMaterials = [0x718b9a, 0x526d82, 0x3b5369].map((color) => new THREE.MeshStandardMaterial({ color, roughness: 0.98, flatShading: true }));
+    const ridgeSnowMat = new THREE.MeshStandardMaterial({ color: 0xeaf4f7, roughness: 0.9, flatShading: true });
+    for (let layer = 0; layer < 3; layer++) {
+      for (let i = 0; i < 11; i++) {
+        const side = i % 2 ? 1 : -1;
+        const ridge = new THREE.Mesh(new THREE.ConeGeometry(10 + Math.random() * 7, 12 + Math.random() * 12, 6), ridgeMaterials[layer]);
+        ridge.position.set(side * (24 + Math.random() * 48), ground.position.y + 3 + Math.random() * 3, -110 - layer * 24 - Math.random() * 55);
+        ridge.rotation.y = Math.random() * Math.PI;
+        ridge.userData.planetDecor = true;
+        scene.add(ridge);
+        const snowCap = new THREE.Mesh(new THREE.ConeGeometry(4 + Math.random() * 3, 4.2, 6), ridgeSnowMat);
+        snowCap.position.set(ridge.position.x, ridge.position.y + 6.3, ridge.position.z + 1.2);
+        snowCap.userData.planetDecor = true;
+        scene.add(snowCap);
+      }
     }
-    trees.userData.planetDecor = true;
-    scene.add(trees);
-
-    // Дома (как на картинке 2)
-    const wallMat = new THREE.MeshStandardMaterial({ color: 0x8b7355, roughness: 0.8 });
-    const roofMat = new THREE.MeshStandardMaterial({ color: 0x4a3a2a, roughness: 0.9 });
-    const windowMat = new THREE.MeshBasicMaterial({ color: 0xffeb99 });
-    const doorMat = new THREE.MeshStandardMaterial({ color: 0x5a2a1a, roughness: 0.7 });
-    const houseColors = [0x8b7355, 0x9a8a6a, 0x7a6a55, 0x9a7a5a];
-    for (let i = 0; i < 8; i++) {
-      const h = new THREE.Group();
-      const hc = houseColors[i % houseColors.length];
-      const wall = new THREE.Mesh(new THREE.BoxGeometry(8, 5, 6), new THREE.MeshStandardMaterial({ color: hc, roughness: 0.8 }));
-      wall.position.y = 2.5;
-      wall.castShadow = true;
-      h.add(wall);
-      const roof = new THREE.Mesh(new THREE.ConeGeometry(5, 4, 4), roofMat);
-      roof.position.y = 5.6;
-      roof.rotation.y = Math.PI / 4;
-      roof.castShadow = true;
-      h.add(roof);
-      const door = new THREE.Mesh(new THREE.BoxGeometry(1.2, 2, 0.15), doorMat);
-      door.position.set(0, 1.2, 3.06);
-      h.add(door);
-      const w1 = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.2), windowMat);
-      w1.position.set(-2.6, 3.2, 3.06);
-      h.add(w1);
-      const w2 = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.2), windowMat);
-      w2.position.set(2.6, 3.2, 3.06);
-      h.add(w2);
-      h.position.set((Math.random() - 0.5) * 100, ground.position.y + 0.02, -60 - i * 40);
-      h.userData.planetDecor = true;
-      scene.add(h);
-      registerStageAnimation(h, { bobAmount: 0.05, rotationSpeed: 0.005 });
+    const roadsideRockMat = new THREE.MeshStandardMaterial({ color: 0x69745e, roughness: 0.96, flatShading: true });
+    const grassTuftMat = new THREE.MeshStandardMaterial({ color: 0x587b3a, roughness: 0.94, flatShading: true });
+    const flowerMat = new THREE.MeshStandardMaterial({ color: 0xe8c76f, emissive: 0x7f571c, emissiveIntensity: 0.15, roughness: 0.75 });
+    for (let i = 0; i < 64; i++) {
+      const side = Math.random() > 0.5 ? 1 : -1;
+      const x = side * (7.8 + Math.random() * 17);
+      const z = -145 + Math.random() * 235;
+      const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.35 + Math.random() * 0.85, 0), roadsideRockMat);
+      rock.position.set(x, ground.position.y + 0.25, z);
+      rock.scale.set(1.25, 0.75 + Math.random() * 0.6, 1);
+      rock.rotation.set(Math.random(), Math.random() * Math.PI, Math.random());
+      rock.userData.planetDecor = true;
+      scene.add(rock);
+      for (let blade = 0; blade < 3; blade++) {
+        const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.45 + Math.random() * 0.45, 5), blade === 2 && i % 5 === 0 ? flowerMat : grassTuftMat);
+        tuft.position.set(x + (Math.random() - 0.5) * 0.8, ground.position.y + 0.28, z + (Math.random() - 0.5) * 0.7);
+        tuft.rotation.z = (Math.random() - 0.5) * 0.35;
+        tuft.userData.planetDecor = true;
+        scene.add(tuft);
+      }
     }
+    const planetRoadMat = new THREE.MeshStandardMaterial({ color: 0x4d555a, roughness: 0.93, metalness: 0.02 });
+    const road = new THREE.Mesh(new THREE.PlaneGeometry(11, 260, 12, 1), planetRoadMat);
+    road.userData.planetDecor = true;
+    road.userData.planetRoadDetail = true;
+    road.rotation.x = -Math.PI / 2;
+    road.position.set(0, ground.position.y + 0.24, -18);
+    road.receiveShadow = true;
+    road.renderOrder = 1;
+    scene.add(road);
+    const roadEdgeMat = new THREE.MeshStandardMaterial({ color: 0xddd6b7, roughness: 0.55, metalness: 0.12, emissive: 0x5b563a, emissiveIntensity: 0.18 });
+    const roadLineMat = new THREE.MeshStandardMaterial({ color: 0xffe49a, roughness: 0.45, emissive: 0xffbf55, emissiveIntensity: 0.34 });
+    for (const edgeX of [-5.25, 5.25]) {
+      const edge = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.055, 260), roadEdgeMat);
+      edge.userData.planetDecor = true; edge.userData.planetRoadDetail = true;
+      edge.position.set(edgeX, ground.position.y + 0.31, -18); scene.add(edge);
+    }
+    for (const lineX of [-0.19, 0.19]) {
+      const line = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.06, 260), roadLineMat);
+      line.userData.planetDecor = true; line.userData.planetRoadDetail = true;
+      line.position.set(lineX, ground.position.y + 0.32, -18); scene.add(line);
+    }
+    const dashMat = new THREE.MeshStandardMaterial({ color: 0xf7f0d5, roughness: 0.6, emissive: 0x514b32, emissiveIntensity: 0.18 });
+    for (let z = -136; z < 96; z += 8) {
+      const dash = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.065, 3.6), dashMat);
+      dash.position.set(0, ground.position.y + 0.33, z);
+      dash.userData.planetDecor = true; dash.userData.planetRoadDetail = true; scene.add(dash);
+    }
+    // Низкие каменные бордюры и встроенные световые ритмы делают дорогу частью ландшафта.
+    const curbMat = new THREE.MeshStandardMaterial({ color: 0x758078, roughness: 0.88, flatShading: true });
+    const insetGlowMat = new THREE.MeshStandardMaterial({ color: 0x92eaff, emissive: 0x24bfe8, emissiveIntensity: 0.7, roughness: 0.35 });
+    for (const side of [-1, 1]) {
+      const curb = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.24, 260), curbMat);
+      curb.position.set(side * 5.72, ground.position.y + 0.2, -18);
+      curb.userData.planetDecor = true; curb.userData.planetRoadDetail = true; scene.add(curb);
+      for (let z = -132; z < 92; z += 16) {
+        const inset = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.035, 3.2), insetGlowMat);
+        inset.position.set(side * 5.72, ground.position.y + 0.34, z);
+        inset.userData.planetDecor = true; inset.userData.planetRoadDetail = true; scene.add(inset);
+      }
+    }
+    const markerMat = new THREE.MeshStandardMaterial({ color: 0x77d9e8, emissive: 0x27c8ee, emissiveIntensity: 1.1, roughness: 0.28 });
+    const markerPostMat = new THREE.MeshStandardMaterial({ color: 0x606b76, roughness: 0.75, metalness: 0.28 });
+    for (let z = -128; z <= 72; z += 16) for (const side of [-1, 1]) {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.2, 1.25, 0.22), markerPostMat);
+      post.position.set(side * 6.3, ground.position.y + 0.62, z);
+      post.userData.planetDecor = true; post.userData.planetRoadDetail = true; scene.add(post);
+      const marker = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.18, 0.08), markerMat);
+      marker.position.set(side * 6.3, ground.position.y + 0.88, z + 0.08);
+      marker.userData.planetDecor = true; marker.userData.planetRoadDetail = true; scene.add(marker);
+    }
+    // Дневное небо с облаками
+    scene.fog.color.set(0xbcd8f0);
+    scene.fog.near = 140;  // туман начинается ещё дальше — монументы и замок читаются чётко
+    scene.fog.far = 450;
+    sky.material.color.set(0x87b8e8);
+    ambient.intensity = stageAmbientRef.current = 0.75;
+    ambient.color.set(0xffffff);
+    hemi.intensity = stageHemiRef.current = 0.55;
+    dir.color.set(0xfff2cc);
+    dir.intensity = 1.4;
+    moon.material.color.set(0xfff7e0);
+    moon.material.emissive.set(0xffeebb);
+    moon.material.emissiveIntensity = 0.4;
+    moon.scale.setScalar(1.3);
+    moon.position.set(-60, 65, -110);
+    // Облака
+    const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, transparent: true, opacity: 0.85 });
+    for (let i = 0; i < 14; i++) {
+      const cloud = new THREE.Group();
+      for (let j = 0; j < 4; j++) {
+        const puff = new THREE.Mesh(new THREE.SphereGeometry(2.5 + Math.random() * 2.5, 10, 8), cloudMat);
+        puff.position.set(j * 2.5 - 4 + Math.random(), Math.random(), Math.random() * 2);
+        cloud.add(puff);
+      }
+      cloud.position.set((Math.random() - 0.5) * 140, 18 + Math.random() * 16, -80 - Math.random() * 60);
+      cloud.userData.planetDecor = true;
+      scene.add(cloud);
+      registerStageAnimation(cloud, { bobAmount: 0.12, bobSpeed: 0.45, drift: 0.6, driftSpeed: 0.18, rotationSpeed: 0.008 });
+    }
+    // Дальний лес ПО КРАЯМ (центр открыт — там монументы и замок)
+    const dTreeMat = new THREE.MeshStandardMaterial({ color: 0x1e4a1e, roughness: 0.9 });
+    const dTrunkMat = new THREE.MeshStandardMaterial({ color: 0x3a2a18, roughness: 0.95 });
+    for (let i = 0; i < 110; i++) {
+      const fx = (Math.random() - 0.5) * 220;
+      const fz = -90 - Math.random() * 100;
+      if (Math.abs(fx) < 26) continue; // центр открыт для замка/камней
+      const th = 3 + Math.random() * 4;
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.25, th, 6), dTrunkMat);
+      trunk.position.set(fx, ground.position.y + th / 2, fz);
+      trunk.userData.planetDecor = true;
+      scene.add(trunk);
+      const crown = new THREE.Mesh(new THREE.SphereGeometry(1.4 + Math.random(), 8, 6), dTreeMat);
+      crown.position.set(fx, ground.position.y + th + 1, fz);
+      crown.userData.planetDecor = true;
+      scene.add(crown);
+    }
+    // КУКУРУЗНЫЕ ПОЛЯ: две больших грядки слева и справа + узкая полоса вдоль обочины
+    const cornStalkMat = new THREE.MeshStandardMaterial({color:0x3a8a2a, roughness:0.85});
+    const cornLeafMat = new THREE.MeshStandardMaterial({color:0x4aa030, roughness:0.8, side:THREE.DoubleSide});
+    const cornCobMat = new THREE.MeshStandardMaterial({color:0xe8c840, roughness:0.7});
+    function plantCornField(rowCount, stalksPerRow, baseX, spacingX, baseZ, spacingZ) {
+      for (let row = 0; row < rowCount; row++) {
+        for (let i = 0; i < stalksPerRow; i++) {
+          const cx2 = baseX + row * spacingX + (Math.random() - 0.5);
+          const cz2 = baseZ + i * spacingZ + (Math.random() - 0.5);
+          const stalkH = 1.6 + Math.random() * 0.7;
+          const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.1, stalkH, 5), cornStalkMat);
+          stalk.position.set(cx2, ground.position.y + stalkH / 2, cz2);
+          stalk.rotation.z = (Math.random() - 0.5) * 0.08;
+          stalk.userData.planetDecor = true;
+          scene.add(stalk);
+          for (let l = 0; l < 3; l++) {
+            const leaf = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.7), cornLeafMat);
+            leaf.position.set(cx2, ground.position.y + stalkH * (0.4 + l * 0.2), cz2);
+            leaf.rotation.z = (l % 2 ? 0.9 : -0.9);
+            leaf.rotation.y = Math.random() * Math.PI;
+            leaf.userData.planetDecor = true;
+            scene.add(leaf);
+          }
+          if (Math.random() < 0.4) {
+            const cob = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.3, 8), cornCobMat);
+            cob.position.set(cx2 + 0.1, ground.position.y + stalkH * 0.6, cz2);
+            cob.rotation.z = 0.5;
+            cob.userData.planetDecor = true;
+            scene.add(cob);
+          }
+        }
+      }
+    }
+    plantCornField(7, 34, -26, 3.2, -50, 2.4); // левое поле
+    plantCornField(7, 34, 26, 3.2, -50, 2.4);  // правое поле
+    plantCornField(1, 12, -8.6, 1.4, -18, 2.0); // вдоль дороги слева
+    plantCornField(1, 12, 8.6, 1.4, -18, 2.0);  // вдоль дороги справа
+    upgradeLine.textContent = "Планета: слизь, камни и замок! 🌽🏰";
 
-    // Елка с украшениями (центр, как на картинке)
-    const bigTree = new THREE.Group();
-    const bigTreeBody = new THREE.Mesh(new THREE.ConeGeometry(4, 10, 12), new THREE.MeshStandardMaterial({ color: 0x0f4d0f, roughness: 0.9 }));
-    bigTreeBody.position.y = 5;
-    bigTreeBody.castShadow = true;
-    bigTree.add(bigTreeBody);
-    const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.5, 0), new THREE.MeshBasicMaterial({ color: 0xffd700 }));
-    star.position.y = 10.2;
-    bigTree.add(star);
-    bigTree.position.set(0, ground.position.y + 0.02, -90);
-    bigTree.userData.planetDecor = true;
-    scene.add(bigTree);
-    registerStageAnimation(bigTree, { rotationSpeed: 0.01 });
+    // КАМЕННЫЕ МОНУМЕНТЫ ВДАЛЕКЕ: стоячие камни-менгиры, дольмен и обломанные арки (за полями)
+    const stoneMat = new THREE.MeshStandardMaterial({ color: 0x565349, roughness: 0.96, metalness: 0.02, flatShading: true });
+    const stoneMossMat = new THREE.MeshStandardMaterial({ color: 0x4f6838, roughness: 0.98 });
+    function addMenhir(x, z, h, w, tilt, rotY) {
+      // неровный стоячий камень: деформированный вытянутый додекаэдр, не «ящик»
+      const geo = new THREE.DodecahedronGeometry(w * 0.55, 1);
+      const pos = geo.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const py = pos.getY(i);
+        // вытягиваем по вертикали и сужаем кверху + лёгкий шум
+        const stretch = 2.6;
+        const noise = 1 + (Math.sin(i * 17.31) * 0.5 + 0.5) * 0.35;
+        const taper = 1 - (py + w * 0.55) / (w * 1.1) * 0.35; // сужение кверху
+        pos.setX(i, pos.getX(i) * noise * taper);
+        pos.setY(i, py * stretch * (0.95 + (Math.sin(i * 7.7) * 0.5 + 0.5) * 0.1));
+        pos.setZ(i, pos.getZ(i) * noise * taper);
+      }
+      pos.needsUpdate = true;
+      geo.computeVertexNormals();
+      const s = new THREE.Mesh(geo, stoneMat);
+      s.position.set(x, ground.position.y + h / 2 - 0.3, z);
+      s.rotation.z = tilt; s.rotation.y = rotY;
+      s.castShadow = true; s.receiveShadow = true;
+      s.userData.planetDecor = true;
+      scene.add(s);
+      // мох у основания
+      const moss = new THREE.Mesh(new THREE.SphereGeometry(w * 0.42, 8, 6), stoneMossMat);
+      moss.scale.set(1.1, 0.4, 0.9);
+      moss.position.set(x, ground.position.y + 0.12, z);
+      moss.userData.planetDecor = true;
+      scene.add(moss);
+      return s;
+    }
+    // круг менгиров (как Стоунхендж) вдалеке по центру
+    const stoneCenterZ = -78;
+    const stoneCount = 9;
+    const stoneRadius = 11;
+    for (let i = 0; i < stoneCount; i++) {
+      const a = (i / stoneCount) * Math.PI * 2;
+      const sx = Math.cos(a) * stoneRadius;
+      const sz = stoneCenterZ + Math.sin(a) * stoneRadius;
+      addMenhir(sx, sz, 4.0 + Math.random() * 1.2, 1.2 + Math.random() * 0.4, (Math.random() - 0.5) * 0.09, -a + Math.PI / 2);
+      // перемычки (линтели) на верху, у части пар
+      if (i % 2 === 0) {
+        const a2 = ((i + 1) / stoneCount) * Math.PI * 2;
+        const lintel = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.75, 1.15), stoneMat);
+        lintel.position.set((sx + Math.cos(a2) * stoneRadius) / 2, ground.position.y + 4.6, (sz + stoneCenterZ + Math.sin(a2) * stoneRadius) / 2);
+        lintel.rotation.y = -a + Math.PI / 2;
+        lintel.rotation.z = (Math.random() - 0.5) * 0.06; // чуть покосившиеся, древние
+        lintel.castShadow = true;
+        lintel.userData.planetDecor = true;
+        scene.add(lintel);
+      }
+    }
+    // алтарный камень в центре круга
+    const altar = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.9, 1.7), stoneMat);
+    altar.position.set(0, ground.position.y + 0.45, stoneCenterZ);
+    altar.castShadow = true; altar.receiveShadow = true;
+    altar.userData.planetDecor = true;
+    scene.add(altar);
+    // одиночные менгиры-часовые вдоль дороги и у полей
+    addMenhir(-12, -30, 3.4, 1.0, 0.06, 0.4);
+    addMenhir(13, -38, 3.8, 1.1, -0.05, -0.3);
+    addMenhir(-15, -52, 4.4, 1.3, 0.04, 1.1);
+    addMenhir(14, -58, 5.0, 1.4, -0.07, -0.9);
+    // обломанная арка СБИКУ ОТ ДОРОГИ (не перекрывает путь игроку)
+    const archL = addMenhir(-9.5, -68, 4.6, 1.2, 0.03, 0.15);
+    const archR = addMenhir(-4.5, -68, 4.6, 1.2, -0.03, -0.15);
+    const fallenLintel = new THREE.Mesh(new THREE.BoxGeometry(5.5, 0.9, 1.2), stoneMat);
+    fallenLintel.position.set(-7, ground.position.y + 0.45, -68.6);
+    fallenLintel.rotation.z = 0.05;
+    fallenLintel.castShadow = true;
+    fallenLintel.userData.planetDecor = true;
+    scene.add(fallenLintel);
 
-    // Снеговик (как на картинке 2)
-    const snowman = new THREE.Group();
-    const bottom = new THREE.Mesh(new THREE.SphereGeometry(1.4, 16, 12), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 }));
-    bottom.position.y = 1.4;
-    bottom.castShadow = true;
-    snowman.add(bottom);
-    const mid = new THREE.Mesh(new THREE.SphereGeometry(1.0, 14, 10), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 }));
-    mid.position.y = 3.0;
-    mid.castShadow = true;
-    snowman.add(mid);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.6, 12, 10), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 }));
-    head.position.y = 4.15;
-    head.castShadow = true;
-    snowman.add(head);
-    const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.65, 0.7, 12), new THREE.MeshStandardMaterial({ color: 0x111111 }));
-    hat.position.y = 4.85;
-    snowman.add(hat);
-    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.5, 6), new THREE.MeshStandardMaterial({ color: 0xffa500 }));
-    nose.position.set(0.25, 4.05, 0.55);
-    nose.rotation.x = -0.4;
-    snowman.add(nose);
-    snowman.position.set(-8, ground.position.y + 0.02, -70);
-    snowman.userData.planetDecor = true;
-    scene.add(snowman);
-    registerStageAnimation(snowman, { bobAmount: 0.15, bobSpeed: 1.2 });
-
-    // Подарок (розовый, как на картинке)
-    const gift = new THREE.Group();
-    const box = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.2, 1.2), new THREE.MeshStandardMaterial({ color: 0xff69b4, roughness: 0.4 }));
-    box.position.y = 0.6;
-    box.castShadow = true;
-    gift.add(box);
-    const ribbon = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.2, 1.3), new THREE.MeshStandardMaterial({ color: 0xffd700, roughness: 0.2 }));
-    ribbon.position.y = 0.6;
-    gift.add(ribbon);
-    gift.position.set(0, ground.position.y + 0.02, -60);
-    gift.userData.planetDecor = true;
-    scene.add(gift);
-    registerStageAnimation(gift, { bobAmount: 0.25, bobSpeed: 1.5 });
-
-    // Луна
-    const moon = new THREE.Mesh(new THREE.SphereGeometry(6, 20, 20), new THREE.MeshStandardMaterial({ color: 0xffeaa7, emissive: 0xffdd8a, emissiveIntensity: 0.8 }));
-    moon.position.set(40, 35, -60);
-    moon.userData.planetDecor = true;
-    scene.add(moon);
-
-    addFloatingStageMarker(-12, 4, -80, 0xffeb99, 1.0);
-    addFloatingStageMarker(12, 4, -130, 0xffd700, 0.9);
-    addFloatingStageMarker(0, 5, -200, 0xff69b4, 1.1);
-
+    // КОРОЛЕВСКИЙ ЗАМОК НА ГОРИЗОНТЕ (виден издалека, по центру за кругом камней)
+    const castleGroup = new THREE.Group();
+    castleGroup.position.set(0, ground.position.y, 0);
+    castleGroup.userData.planetDecor = true;
+    castleGroup.userData.castleDetail = true;
+    scene.add(castleGroup);
+    const castleWallMat = new THREE.MeshStandardMaterial({ color: 0x686d7c, roughness: 0.84, metalness: 0.08, emissive: 0x1a2131, emissiveIntensity: 0.34 });
+    const castleRoofMat = new THREE.MeshStandardMaterial({ color: 0x9a4265, roughness: 0.58, emissive: 0x632243, emissiveIntensity: 0.65 });
+    const castleWoodMat = new THREE.MeshStandardMaterial({ color: 0x56391f, roughness: 0.88 });
+    const castleTrimMat = new THREE.MeshStandardMaterial({ color: 0xd7ba79, roughness: 0.34, metalness: 0.62, emissive: 0x64451c, emissiveIntensity: 0.24 });
+    const castleGlowMat = new THREE.MeshBasicMaterial({ color: 0x7be7ff, transparent: true, opacity: 0.85, side: THREE.DoubleSide });
+    const cz = -96;
+    const castleScale = 2.65;
+    function addCastlePart(geo, mat, x, y, z, rotY) {
+      const m = new THREE.Mesh(geo, mat);
+      m.position.set(x * castleScale, ground.position.y + y * castleScale, z);
+      if (rotY !== undefined) m.rotation.y = rotY;
+      m.castShadow = true;
+      m.renderOrder = 10;
+      m.userData.castleDetail = true;
+      castleGroup.add(m);
+      return m;
+    }
+    // внешняя стена с зубцами
+    addCastlePart(new THREE.BoxGeometry(20, 7, 1.6), castleWallMat, 0, 1.5, cz);
+    for (let i = -5; i <= 5; i++) {
+      if (Math.abs(i) < 1.5) continue;
+      addCastlePart(new THREE.BoxGeometry(1.1, 1.0, 1.7), castleWallMat, i * 1.9, 5.5, cz);
+    }
+    // ворота
+    addCastlePart(new THREE.BoxGeometry(1.6, 5, 1.8), castleWallMat, -2.4, 0.5, cz);
+    addCastlePart(new THREE.BoxGeometry(1.6, 5, 1.8), castleWallMat, 2.4, 0.5, cz);
+    addCastlePart(new THREE.BoxGeometry(3.4, 1.2, 1.8), castleWallMat, 0, 3.2, cz);
+    addCastlePart(new THREE.BoxGeometry(2.8, 4.2, 0.3), castleWoodMat, 0, 1.0, cz);
+    // башни с коническими крышами и флагами
+    for (const tx of [-9, 9]) {
+      addCastlePart(new THREE.CylinderGeometry(1.8, 2.2, 12, 10), castleWallMat, tx, 4, cz);
+      addCastlePart(new THREE.ConeGeometry(2.3, 3.4, 10), castleRoofMat, tx, 11.5, cz);
+      addCastlePart(new THREE.CylinderGeometry(0.05, 0.05, 2.4, 6), castleWoodMat, tx, 14.2, cz);
+      const flag = addCastlePart(new THREE.PlaneGeometry(1.4, 0.8), new THREE.MeshStandardMaterial({ color: 0xaa2244, side: THREE.DoubleSide, roughness: 0.8 }), tx + 0.75, 14.8, cz);
+      flag.castShadow = false;
+    }
+    // главный донжон (keep) с большой крышей
+    addCastlePart(new THREE.BoxGeometry(6, 9, 5), castleWallMat, 0, 4.5, cz + 4);
+    const keepRoof = addCastlePart(new THREE.ConeGeometry(4.4, 3.2, 4), castleRoofMat, 0, 10.4, cz + 4, Math.PI / 4);
+    keepRoof.castShadow = false;
+    addCastlePart(new THREE.BoxGeometry(25, 1.05, 9), castleWallMat, 0, -0.25, cz + 1.4);
+    for (const wingX of [-12.4, 12.4]) {
+      addCastlePart(new THREE.BoxGeometry(1.2, 4.2, 8.5), castleWallMat, wingX, 1.9, cz + 2.1);
+      addCastlePart(new THREE.BoxGeometry(1.8, 0.45, 9), castleTrimMat, wingX, 4.15, cz + 2.1);
+      for (let zOff = -1; zOff <= 1; zOff += 2) addCastlePart(new THREE.BoxGeometry(1.5, 0.75, 1.5), castleWallMat, wingX, 4.7, cz + 2.1 + zOff * 2.1);
+    }
+    for (const y of [0.3, 4.8]) addCastlePart(new THREE.BoxGeometry(19.5, 0.28, 0.16), castleTrimMat, 0, y, cz + 0.86);
+    for (const windowX of [-6.4, 6.4, -9, 9, -2.4, 2.4]) addCastlePart(new THREE.PlaneGeometry(0.76, 1.15), castleGlowMat, windowX, 2.0, cz + 0.88);
+    const gateArch = addCastlePart(new THREE.TorusGeometry(2.2, 0.28, 10, 32, Math.PI), castleTrimMat, 0, 2.7, cz + 1.04);
+    gateArch.rotation.z = Math.PI;
+    const crest = addCastlePart(new THREE.OctahedronGeometry(1.1, 1), castleTrimMat, 0, 7.7, cz + 0.2);
+    crest.rotation.y = Math.PI / 4;
+    for (const tx of [-9, 9]) {
+      const banner = addCastlePart(new THREE.PlaneGeometry(2.4, 1.4), castleRoofMat, tx + 1.05, 14.2, cz + 0.1);
+      banner.userData.castleDetail = true;
+    }
+    const approach = new THREE.Mesh(new THREE.PlaneGeometry(9, 34), new THREE.MeshStandardMaterial({ color: 0xaaa38e, roughness: 0.9, metalness: 0.03 }));
+    approach.rotation.x = -Math.PI / 2;
+    approach.position.set(0, ground.position.y + 0.4, cz + 12);
+    approach.userData.planetDecor = true;
+    approach.userData.planetRoadDetail = true;
+    scene.add(approach);
+    const approachEdgeMat = new THREE.MeshStandardMaterial({ color: 0xe1ca88, emissive: 0x805d26, emissiveIntensity: 0.28, metalness: 0.4, roughness: 0.45 });
+    for (const side of [-1, 1]) {
+      const edge = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.18, 34), approachEdgeMat);
+      edge.position.set(side * 4.3, ground.position.y + 0.3, cz + 12);
+      edge.userData.planetDecor = true;
+      edge.userData.planetRoadDetail = true;
+      scene.add(edge);
+    }
+    const halo = new THREE.Mesh(new THREE.TorusGeometry(17, 0.09, 8, 96), new THREE.MeshBasicMaterial({ color: 0x88dfff, transparent: true, opacity: 0.42 }));
+    halo.position.set(0, ground.position.y + 1.2, cz + 1);
+    halo.rotation.x = -Math.PI / 2;
+    halo.userData.planetDecor = true;
+    scene.add(halo);
+    // Подсвеченные рунические кольца и кристаллы обрамляют замок, не закрывая его силуэт.
+    const runeMat = new THREE.MeshStandardMaterial({ color: 0xb7f4ff, emissive: 0x36cfff, emissiveIntensity: 0.8, metalness: 0.35, roughness: 0.3 });
+    const runeGroup = new THREE.Group();
+    runeGroup.position.set(0, ground.position.y + 0.18, cz + 1);
+    runeGroup.userData.planetDecor = true;
+    runeGroup.userData.castleDetail = true;
+    scene.add(runeGroup);
+    for (let i = 0; i < 12; i++) {
+      const angle = (i / 12) * Math.PI * 2;
+      const rune = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.08, i % 3 === 0 ? 1.35 : 0.7), runeMat);
+      rune.position.set(Math.cos(angle) * 17, 0.02, Math.sin(angle) * 17);
+      rune.rotation.y = -angle;
+      runeGroup.add(rune);
+    }
+    const crystalMat = new THREE.MeshStandardMaterial({ color: 0x91efff, emissive: 0x3acbff, emissiveIntensity: 0.95, roughness: 0.24, metalness: 0.25 });
+    const crystalOrbit = new THREE.Group();
+    crystalOrbit.userData.planetDecor = true;
+    crystalOrbit.userData.castleDetail = true;
+    scene.add(crystalOrbit);
+    for (let i = 0; i < 5; i++) {
+      const angle = (i / 5) * Math.PI * 2;
+      const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.8 + (i % 2) * 0.22, 0), crystalMat);
+      crystal.position.set(Math.cos(angle) * 22, ground.position.y + 2.3 + (i % 2) * 0.7, cz + 1 + Math.sin(angle) * 22);
+      crystal.rotation.z = 0.28;
+      crystalOrbit.add(crystal);
+    }
+    registerStageAnimation(crystalOrbit, { bobAmount: 0.18, bobSpeed: 1.4, rotationSpeed: 0.12, pulseMaterials: [crystalMat], pulseSpeed: 2.4 });
+    const castleBeacon = new THREE.PointLight(0x76dcff, 2.2, 54);
+    castleBeacon.position.set(0, ground.position.y + 11, cz + 4);
+    castleBeacon.userData.planetDecor = true;
+    castleBeacon.userData.castleDetail = true;
+    scene.add(castleBeacon);
+    addFloatingStageMarker(-16, ground.position.y + 5.4, -45, 0x68ff9a, 0.78);
+    addFloatingStageMarker(16, ground.position.y + 6.2, -62, 0xc8ff75, 0.95);
+    addFloatingStageMarker(0, ground.position.y + 4.6, -82, 0x75ffd0, 0.64);
+    planetSceneObjects = [];
+    scene.traverse((object) => {
+      if (object !== scene && object.userData && (object.userData.planetDecor || object.userData.castleDetail || object.userData.stageDecoration)) {
+        if (!planetSceneObjects.includes(object)) planetSceneObjects.push(object);
+        object.visible = !!object.userData.planetRoadDetail;
+      }
+    });
+    planetSceneObjects.push(...scene.children.filter((object) => object.isLight && object.userData && object.userData.planetDecor));
+    for (const animation of stageAnimations) {
+      if (animation.object.userData.stageDecoration && animation.object.parent) {
+        animation.object.visible = false;
+        if (!planetSceneObjects.includes(animation.object)) planetSceneObjects.push(animation.object);
+      }
+    }
+    const cinematicCaption = loreEl;
+    if (cinematicCaption) cinematicCaption.textContent = "Пробиваем облака над Вейп-Прайм… впереди — дорога к древнему замку!";
+    const roadsideGlow = new THREE.PointLight(0xffd27a, 1.7, 34);
+    roadsideGlow.position.set(-5.5, ground.position.y + 3.2, -24);
+    roadsideGlow.userData.planetDecor = true;
+    scene.add(roadsideGlow);
+    const roadsideGlow2 = new THREE.PointLight(0x6edcff, 1.2, 30);
+    roadsideGlow2.position.set(5.5, ground.position.y + 2.8, -52);
+    roadsideGlow2.userData.planetDecor = true;
+    scene.add(roadsideGlow2);
+    // Фоновая заставка планеты (уровень 20)
+    {
+      const tex = new THREE.TextureLoader().load("bg_planet.jpg");
+      const mat = new THREE.SpriteMaterial({ map: tex, depthTest: false, depthWrite: false });
+      const sp = new THREE.Sprite(mat);
+      sp.scale.set(300, 300, 1);
+      sp.position.set(0, 0, -120);
+      sp.userData.backgroundImage = true;
+      scene.add(sp);
+    }
+    // Кат-сцена скрывает декор до посадки; после неё включаем локальные источники света.
+    planetSceneObjects.push(castleBeacon, roadsideGlow, roadsideGlow2);
   }
-function enterCityMode() {
-    // убираем декорации поля, иначе они остаются внутри города
-    scene.children.slice().forEach((o) => { if (o.userData && o.userData.cityDecor) scene.remove(o); });
-    cityDecor = []; cityCars = []; cityPedestrians = [];
-    setActiveStage("city");
-    stageAmbientRef.current = 0.45;
-    stageHemiRef.current = 0.3;
-    applyLevelAtmosphere(level);
-    cityMode = true;
-    groundDecor.forEach((o) => { o.visible = false; });
-    scene.children.forEach((o) => { if (o.userData && o.userData.backgroundDecor) o.visible = false; });
-    scene.children.forEach((o) => { if (o.userData && (o.userData.planetDecor || o.userData.spaceDecor)) o.visible = false; });
-    if (player && player.mesh) scene.remove(player.mesh);
-    player.mesh = makePlayer();
-    player.mesh.visible = true;
-    player.mesh.scale.setScalar(1);
-    spaceMode = false;
-    scene.fog.color.set(0x2a0a3a);
-    scene.fog.near = 50;
-    scene.fog.far = 340;
-    sky.material.color.set(0x2a0a3a);
-    ambient.intensity = stageAmbientRef.current = 0.45;
-    ambient.color.set(0x663399);
-    hemi.intensity = stageHemiRef.current = 0.3;
-    dir.color.set(0xff44cc);
-    dir.intensity = 0.6;
-    upgradeLine.textContent = "Неон-сити: башни и рекламные огни! 🏙️";
-
-    // декорации нарисованы в backgrounds.js
-  }
-
-
   // Финализация переходной кат-сцены: чистим декор старого мира и входим в новый (видео)
   function finishCinematic(kind) {
-    if (!new Set(["space", "planet", "field", "city"]).has(kind)) return;
-    const chainToPlanet = false; // при прыжке через уровни сразу запускается перелёт
+    if (!new Set(["space", "planet", "city"]).has(kind)) return;
+    const chainToPlanet = kind === "space" && level >= 20 && !planetCinematicDone;
     if (kind === "planet") {
       planetSceneObjects.filter((object) => !object.userData.planetRoadDetail).forEach((object) => {
         scene.remove(object);
@@ -3388,29 +3954,23 @@ function enterCityMode() {
     planetGround = null;
     scene.children.slice().forEach((o) => { if (o.userData && o.userData.isShip) scene.remove(o); }); // фикс: убираем старый корабль
     spaceship = null; // старый корабль больше не «висит в фоне»
-    if (kind === "planet") { planetCinematicDone = true; spaceCinematicDone = true; enterFieldMode(); }
-     else if (kind === "field") { enterFieldMode(); }
+    if (kind === "planet") { planetCinematicDone = true; enterPlanetMode(); }
      else if (kind === "city") { cityCinematicDone = true; enterCityMode(); }
      else { spaceCinematicDone = true; enterSpaceMode(); }
     cinematicKind = null;
     cinematic = null;
     cinematicStarted = false;
     hideLoreCaption(); // текст исчезает вместе с кат-сценой
-    camera.position.set(0, Math.sin((25 * Math.PI) / 180) * baseCameraZ, Math.cos((25 * Math.PI) / 180) * baseCameraZ);
+    camera.position.z = baseCameraZ;
     camera.lookAt(0, 0, 0);
   }
 
-  // Переходы только на уровнях 5 (космос), 20 (поле) и 50 (город).
-  function checkStageTransition() {
-    if (cinematicStarted || cinematic) return;
-    const rank = { space: 1, field: 2, city: 3 }; // стартовая сцена в коде называется "planet"
-    const next = level >= 50 ? "city" : level >= 20 ? "planet" : level >= 5 ? "space" : null;
-    if (next && rank[next === "planet" ? "field" : next] > (rank[activeStage] || 0)) startCinematic(next); // "planet" = перелёт на поле
-  }
   function startCinematic(kind) {
-    if (!new Set(["space", "planet", "field", "city"]).has(kind)) return;
+    if (!new Set(["space", "planet", "city"]).has(kind)) return;
+    if (kind === "space" && spaceCinematicDone) return;
+    if (kind === "planet" && planetCinematicDone) return;
+    if (kind === "city" && cityCinematicDone) return;
     if (cinematic) return;
-    cinematicStarted = true; // сразу, чтобы переход не запустился дважды за время затемнения
     // —— ЗАТЕМНЕНИЕ ЭКРАНА (переход) ——
     startFadeTransition(() => {
       const started = startCinematicInner(kind);
@@ -3422,7 +3982,7 @@ function enterCityMode() {
     });
   }
   function startCinematicInner(kind) {
-    if (!new Set(["space", "planet", "field", "city"]).has(kind) || cinematic) return false;
+    if (!new Set(["space", "planet", "city"]).has(kind) || cinematic) return false;
     cinematicKind = kind;
     cinematic = { start: performance.now() };
     for (const e of enemies) removeEnemy(e);
@@ -3558,7 +4118,7 @@ function enterCityMode() {
   };
 
   function startGame() {
-    if (state === "playing" || state === "chest") return;
+    if (!tgUser || state === "playing" || state === "chest") return;
     ensureAudio();
     if (tgUser) {
       playerName = tgUser.first_name || tgUser.username || playerName || "Игрок";
@@ -3595,7 +4155,7 @@ function enterCityMode() {
     if (cutsceneVideoEl) return cutsceneVideoEl;
     cutsceneVideoEl = document.createElement("video");
     cutsceneVideoEl.id = "cutsceneVideo";
-    cutsceneVideoEl.style.cssText = "position:fixed;inset:0;width:100%;height:100%;object-fit:contain;z-index:870;background:#000;display:none;";
+    cutsceneVideoEl.style.cssText = "position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:870;background:#000;display:none;";
     cutsceneVideoEl.playsInline = true;
     cutsceneVideoEl.muted = false; // звук видео как в кат-сценах
     document.body.appendChild(cutsceneVideoEl);
@@ -3614,21 +4174,38 @@ function enterCityMode() {
       el.style.display = "block";
       el.onended = () => endCutsceneVideo();
       el.onerror = () => endCutsceneVideo();
-      const playAttempt = el.play();
+      const markStarted = () => { if (cutsceneVideoMode === kind) cutsceneVideoStarted = true; };
+    const scheduleUnstick = () => {
+      setTimeout(() => {
+        if (cutsceneVideoMode !== kind || cutsceneVideoStarted) return;
+        if (el.readyState >= 2 || el.currentTime > 0.05) { markStarted(); return; }
+        console.warn("Cutscene video stalled before playback; skipping.", { kind, src, readyState: el.readyState });
+        endCutsceneVideo(true);
+      }, 3500);
+    };
+    let playAttempt;
+      try {
+        playAttempt = el.play();
+      } catch (error) {
+        console.warn("Cutscene video could not start.", error);
+        endCutsceneVideo(true);
+        return false;
+      }
       if (playAttempt && typeof playAttempt.then === "function") {
         playAttempt.then(() => {
-          if (cutsceneVideoMode === kind) cutsceneVideoStarted = true;
+          markStarted();
         }).catch((error) => {
           if (cutsceneVideoMode !== kind) return;
           console.warn("Cutscene audio was blocked; retrying muted.", error);
           el.muted = true;
           el.play().then(() => {
-            if (cutsceneVideoMode === kind) cutsceneVideoStarted = true;
-          }).catch(() => endCutsceneVideo());
+            markStarted();
+          }).catch(() => endCutsceneVideo(true));
         });
       } else {
-        cutsceneVideoStarted = true;
+        markStarted();
       }
+      scheduleUnstick();
       return true;
     } catch (e) {
       cutsceneVideoDone = null;
@@ -3673,7 +4250,7 @@ function enterCityMode() {
       player.mesh.rotation.set(0, 0, 0);
       player.mesh.position.z = 0;
     }
-    camera.position.set(0, Math.sin((25 * Math.PI) / 180) * baseCameraZ, Math.cos((25 * Math.PI) / 180) * baseCameraZ);
+    camera.position.set(0, 0, baseCameraZ);
     camera.lookAt(0, 0, 0);
     introCinematic = null;
     hideLoreCaption();
@@ -3697,6 +4274,7 @@ function enterCityMode() {
     { key: "slime", title: "Слизь", color: "#51cf66", make: () => makeSlime() },
     { key: "pedestrian", title: "Прохожий", color: "#ff8787", make: () => makePedestrian(0xdd4444) },
     { key: "ship", title: "Корабль", color: "#99e9f2", make: () => makeSpaceship() },
+    { key: "chest", title: "Сундук", color: "#ffd43b", make: () => makeChest() },
   ];
   const BESTIARY_LORE = {
     vape: "Последний живой вейп в городке Свит-Холлоу. Когда-то он был обычным клубничным подом с полки магазина, но однажды ночью призрак основателя завода вдохнул в него жизнь. Теперь он пара-дышащий герой, который стреляет ароматным паром и защищает свой магазин от нежити.",
@@ -3706,6 +4284,7 @@ function enterCityMode() {
     slime: "Живая слизь с планеты Вейп-Прайм. Съедает всё, что пахнет фруктами. Появляется на планете (с 20 уровня) из древних раскопок рядом со Стоунхенджем.",
     pedestrian: "Обычные жители города Неон-Сити (с 50 уровня). Они ни в чём не виноваты! Если задеть их паром — теряешь очки, а они кричат всякое. Машины ездят сами по себе — у них автопилот от Sweethollow Motors.",
     ship: "Корабль инопланетян, который забрал тебя на космический уровень (5+), а на 20-м улетел в сторону планеты Вейп-Прайм. Гражданский транспорт Sweethollow Motors, модель «Пион-7».",
+    chest: "Появляется на 35-м уровне. Даёт ОДИН предмет навсегда: 4 жизни, 4 пули или 20 очков за монстра (но тогда монстры бьют вдвое больнее). В рюкзак влезает до 3 предметов.",
   };
 
   function ensureBestiaryViewer() {
@@ -3814,7 +4393,7 @@ function enterCityMode() {
     // табы-персонажи
     const tabs = document.createElement("div");
     tabs.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0;";
-    const icons = { vape: "🥎", zombie: "🎅", nun: "🧙", meteor: "☄️", slime: "🟢", pedestrian: "🏙️", ship: "🚀" };
+    const icons = { vape: "🥎", zombie: "🎅", nun: "🧙", meteor: "☄️", slime: "🟢", pedestrian: "🏙️", ship: "🚀", chest: "🧰" };
     BESTIARY_ENTRIES.forEach((e, i) => {
       const b = document.createElement("button");
       b.className = "bestiary-tab";
@@ -3842,7 +4421,7 @@ function enterCityMode() {
     crest.innerHTML = "<span class=\"crest-snow\">❄</span><span class=\"crest-present\">🎁</span><span class=\"crest-snow crest-snow-right\">❄</span>";
     overlayInner.appendChild(crest);
     const h1 = document.createElement("h1");
-    h1.textContent = "Sweet Zombie Hunt";
+    h1.textContent = "Sweet Santa Hunt";
     overlayInner.appendChild(h1);
     const sub = document.createElement("p");
     sub.className = "menu-subtitle";
@@ -3892,7 +4471,45 @@ function enterCityMode() {
     overlayInner.appendChild(info);
     const tgWrap = document.createElement("div");
     tgWrap.style.cssText = "width:100%;margin:8px 0;text-align:center;";
+    const tgContainer = document.createElement("div");
+    tgContainer.id = "tgWidgetContainer";
+    tgContainer.style.cssText = "display:flex;justify-content:center;margin:6px 0;min-height:44px;";
+    tgWrap.appendChild(tgContainer);
     overlayInner.appendChild(tgWrap);
+    if (!tgUser) {
+      loadTelegramWidget(tgWrap);
+    }
+    const tgHint = document.createElement("p");
+    tgHint.style.cssText = "font-size:12px;color:#888;margin:4px 0;";
+    tgHint.textContent = tgUser
+      ? `Вы вошли как ${tgUser.first_name || tgUser.username}`
+      : "Если кнопка Telegram не появилась, проверьте домен у @BotFather";
+    overlayInner.appendChild(tgHint);
+    if (!tgUser) {
+      const manual = document.createElement("div");
+      manual.style.cssText = "margin:8px 0;";
+      const minput = document.createElement("input");
+      minput.placeholder = "@username в Telegram";
+      minput.style.cssText = "width:100%;padding:8px;border-radius:8px;border:1px solid #444;background:#111;color:#fff;";
+      const mbtn = document.createElement("button");
+      mbtn.textContent = "Войти вручную";
+      mbtn.style.cssText = "width:100%;margin-top:6px;padding:8px;border-radius:8px;border:none;background:#ff7a18;color:#000;font-weight:700;cursor:pointer;";
+      mbtn.onclick = (e) => {
+        e.stopPropagation();
+        const v = minput.value.trim().replace(/^@+/, "");
+        if (!v) return;
+        playerName = v;
+        safeStorage.setItem("szh_name", playerName);
+        const msg = document.createElement("p");
+        msg.textContent = "Для отправки рекорда войдите через Telegram.";
+        msg.style.color = "#ff7a18";
+        minput.replaceWith(msg);
+        mbtn.remove();
+      };
+      manual.appendChild(minput);
+      manual.appendChild(mbtn);
+      overlayInner.appendChild(manual);
+    }
     {
       const btn = document.createElement("button");
       btn.textContent = "Играть";
@@ -3900,34 +4517,10 @@ function enterCityMode() {
         e.stopPropagation();
         startGame();
       };
-      overlayInner.appendChild(btn);
-    }
-
-    const tgHint = document.createElement("p");
-    tgHint.style.cssText = "font-size:12px;color:#888;margin:4px 0;";
-    tgHint.textContent = tgUser
-      ? `Вы вошли как ${tgUser.first_name || tgUser.username} — рекорд сохранится в таблицу`
-      : "Войти через Telegram (необязательно) — чтобы сохранить рекорд в таблице:";
-    overlayInner.appendChild(tgHint);
-
-    if (!tgUser) {
-      const tgContainer = document.createElement("div");
-      tgContainer.id = "tgWidgetContainer";
-      tgContainer.style.cssText = "display:flex;justify-content:center;margin:6px 0;min-height:44px;";
-      tgWrap.appendChild(tgContainer);
-      loadTelegramWidget(tgWrap);
-    } else {
-      const logout = document.createElement("button");
-      logout.textContent = "Выйти из Telegram";
-      logout.style.cssText = "margin-top:6px;padding:8px 14px;font-size:12px;border:1px solid rgba(255,255,255,0.2);border-radius:8px;background:transparent;color:#ccc;cursor:pointer;";
-      logout.onclick = (e) => {
-        e.stopPropagation();
-        try { safeStorage.removeItem("szh_tg"); safeStorage.removeItem("szh_name"); } catch {}
-        tgUser = null;
-        playerName = "";
-        buildMenu();
-      };
-      overlayInner.appendChild(logout);
+      // Когда ивент закончен — вместо кнопки «Играть» показываем итоги (призы)
+      if (!(eventConfig && eventConfig.enabled && eventConfig.ended)) {
+        overlayInner.appendChild(btn);
+      }
     }
     const lbTitle = document.createElement("h3");
     lbTitle.textContent = "Таблица рекордов";
@@ -3937,33 +4530,46 @@ function enterCityMode() {
     lb.id = "leaderboard";
     overlayInner.appendChild(lb);
     renderLeaderboard();
+    renderWinnersBlock(overlayInner);
   }
 
-  function renderLeaderboard() {
-    const lb = document.getElementById("leaderboard");
-    if (!lb) return;
-    if (!leaderboard.length) {
-      lb.innerHTML =
-        "<div style='color:#888;text-align:center;padding:12px;'>Пока нет рекордов</div>";
-      return;
+  // —— Победители ивента: показываются вместо кнопки «Играть», когда ивент закончился ——
+  function renderWinnersBlock(container) {
+    if (!eventConfig || !eventConfig.enabled || !eventConfig.ended) return;
+    const prizes = Array.isArray(eventConfig.prizes) ? eventConfig.prizes : [];
+    const winners = (leaderboard || []).slice(0, 3);
+    if (!winners.length && !prizes.length) return;
+    const medal = { 1: "🥇", 2: "🥈", 3: "🥉" };
+    const colors = { 1: "#ffd700", 2: "#c0c0c0", 3: "#cd7f32" };
+    const block = document.createElement("div");
+    block.style.cssText = "width:100%;margin:10px 0;padding:12px;background:rgba(255,215,0,0.08);border:1px solid rgba(255,215,0,0.4);border-radius:12px;";
+    const title = document.createElement("h3");
+    title.textContent = "🏆 Итоги ивента" + (eventConfig.name ? " — " + eventConfig.name : "");
+    title.style.color = "#ffd700";
+    block.appendChild(title);
+    for (const place of [1, 2, 3]) {
+      const prize = prizes.find((p) => Number(p.place) === place);
+      const winner = winners[place - 1];
+      const row = document.createElement("div");
+      row.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px solid rgba(255,255,255,0.08);";
+      const left = document.createElement("span");
+      const nameHtml = winner && winner.name ? escapeHtml(winner.name) : "—";
+      const prizeText = prize && prize.title ? escapeHtml(prize.title) : (prize && prize.description ? escapeHtml(prize.description) : "Приз уточняется");
+      left.innerHTML = `<span style="font-size:20px;margin-right:6px;">${medal[place]}</span><b style="color:${colors[place]};">${place}-е место:</b> ${nameHtml}`;
+      const right = document.createElement("span");
+      right.style.cssText = "color:#7dd3fc;font-size:13px;text-align:right;max-width:55%;";
+      right.textContent = prizeText;
+      row.appendChild(left);
+      row.appendChild(right);
+      block.appendChild(row);
+      if (prize && prize.description) {
+        const desc = document.createElement("div");
+        desc.style.cssText = "color:#999;font-size:12px;padding:0 4px 4px;";
+        desc.textContent = prize.description;
+        block.appendChild(desc);
+      }
     }
-    lb.innerHTML = leaderboard
-      .map(
-        (s, i) => {
-          const name = escapeHtml(s.name);
-          const contact = s.contact ? escapeHtml(s.contact) : null;
-          const nameHtml = contact
-            ? `<a href="${contact}" target="_blank" rel="noopener" onclick="if(!window.open('${contact}','_blank')){window.top.location.href='${contact}';}return false;" style="color:#7dd3fc;text-decoration:underline;cursor:pointer;">${name}</a>`
-            : name;
-          return `
-      <div style="display:flex;justify-content:space-between;padding:4px 6px;border-bottom:1px solid rgba(255,255,255,0.08);">
-        <span>${i + 1}. ${nameHtml}</span>
-        <span style="color:#ff7a18;font-weight:700;">${s.score}</span>
-      </div>
-    `;
-        },
-      )
-      .join("");
+    container.appendChild(block);
   }
   function escapeHtml(t) {
     return String(t).replace(
@@ -3987,8 +4593,7 @@ function enterCityMode() {
   }
 
   async function loadTelegramWidget(container) {
-    let box = container.querySelector("#tgWidgetContainer");
-    if (!box) { box = document.createElement("div"); box.id = "tgWidgetContainer"; box.style.cssText = "display:flex;justify-content:center;margin:6px 0;min-height:44px;"; container.appendChild(box); }
+    const box = container.querySelector("#tgWidgetContainer") || container;
     box.innerHTML = "";
     let botUsername = "gameeventlove_bot";
     try {
@@ -4100,6 +4705,7 @@ function enterCityMode() {
   bestEl.textContent = best;
   buildMenu();
   fetchLeaderboard();
+  fetchEventConfig();
 
   const backToSiteBtn = document.getElementById("backToSiteBtn");
   if (backToSiteBtn) {
@@ -4155,31 +4761,18 @@ function enterCityMode() {
   }
 
   let lastTime = performance.now();
-  let pausedByVisibility = false;
   document.addEventListener("visibilitychange", () => {
     lastTime = performance.now();
     if (document.hidden) {
       keys.left = false;
       keys.right = false;
       mouseX = null;
-      pausedByVisibility = (state === "playing");
-      try { if (typeof cutsceneVideoEl !== "undefined" && cutsceneVideoEl && !cutsceneVideoEl.paused) { cutsceneVideoEl._pausedByVisibility = true; cutsceneVideoEl.pause().catch(() => {}); } } catch (e) {}
       if (audioCtx && audioCtx.state === "running") audioCtx.suspend().catch(() => {});
-    } else {
-      try { if (typeof cutsceneVideoEl !== "undefined" && cutsceneVideoEl && cutsceneVideoEl._pausedByVisibility && cutsceneVideoMode) { cutsceneVideoEl.play().catch(() => {}); } } catch (e) {}
-      try { if (typeof cutsceneVideoEl !== "undefined" && cutsceneVideoEl) cutsceneVideoEl._pausedByVisibility = false; } catch (e) {}
-      if (pausedByVisibility && state === "playing" && audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
-      pausedByVisibility = false;
     }
   });
   function loop(now) {
     const dt = now - lastTime;
     lastTime = now;
-    if (document.hidden) {
-      renderer.render(scene, camera);
-      requestAnimationFrame(loop);
-      return;
-    }
     if (state === "playing" || state === "chest") {
        // Во время реально воспроизводимого видео бой на паузе.
        if (cutsceneVideoMode && cutsceneVideoStarted) {
