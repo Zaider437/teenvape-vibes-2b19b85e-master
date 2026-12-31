@@ -153,7 +153,7 @@
       levelPulseRef.current = pulse;
     }
     const chapter = activeStage === "space" ? "РљРћРЎРњРР§Р•РЎРљРР™ РЎР•РљРўРћР " : activeStage === "planet" ? "Р—РРњРќРЇРЇ Р”Р•Р Р•Р’РќРЇ" : activeStage === "field" ? "Р—РћР›РћРўРћР• РџРћР›Р•" : activeStage === "city" ? "РќР•РћРќ-РЎРРўР" : "РЎР’РРў-РҐРћР›Р›РћРЈ";
-    pulse.innerHTML = `<span>${chapter}</span><strong>РЈР РћР’Р•РќР¬ ${currentLevel}</strong><i>вњ¦ в”Ѓв”Ѓв”Ѓ вњ¦</i>`;
+    pulse.innerHTML = `<span>${chapter}</span><strong>УРОВЕНЬ ${currentLevel}</strong><i>✦ ━━━ ✦</i>`;
     pulse.classList.remove("level-pulse-show");
     void pulse.offsetWidth;
     pulse.classList.add("level-pulse-show");
@@ -1102,7 +1102,7 @@ for (let i = 0; i < 6; i++) {
   let cityCars = [];
   let cityPedestrians = [];
   // planetGroundLift СѓРґР°Р»С‘РЅ: Р·РµРјР»СЏ РїР»Р°РЅРµС‚С‹ С‚РµРїРµСЂСЊ РЅР° СѓСЂРѕРІРЅРµ Р±Р°Р·РѕРІРѕР№ Р·РµРјР»Рё
-  const killPhrases = ["Р’С‹РєСѓСЃРё!", "РўРµРїРµСЂСЊ Р±СѓРґРµС€СЊ Р·РЅР°С‚СЊ, РєР°РєРѕРІРѕ СЌС‚Рѕ вЂ” РєРѕРіРґР° С‚РµР±СЏ СЃРѕСЃСѓС‚!", "Р’С‹ СЃРєСѓСЂРёР»Рё РјРѕСЋ СЃРµРјСЊСЋ!", "РЈ РјР°РјС‹ С‚РµРїРµСЂСЊ РїРѕСЃРѕСЃРё!", "Р­С‚Рѕ Р±С‹Р» РЅРµ РєР°СЂС‚СЂРёРґР¶... Р° РµРіРѕ РіРѕР»РѕРІР°!"];
+  const killPhrases = ["Выкуси!", "Теперь будешь знать, каково это — когда тебя сосут!", "Вы скурили мою семью!", "У мамы теперь пососи!", "Это был не картридж... а его голова!"];
   let lastPhrase = "";
   let cinematicKind = null;
   let spaceCinematicDone = false;
@@ -1115,7 +1115,7 @@ for (let i = 0; i < 6; i++) {
 
   // Player 3D
   function attachSpeech(g) {
-    const speechPhrases = ["РџРѕР»СѓС‡Р°Р№С‚Рµ, С‚РІР°СЂРё!", "Р•С‰С‘ СЂР°Р·?", "Р‘РѕР»СЊС€Рµ РЅРё СЂР°Р·Сѓ!", "Р”Р° РєР°Рє РІС‹ СЃРјРµРµС‚Рµ!", "Р”Р° РІС‹ С‡С‘, СЃРµСЂСЊС‘Р·РЅРѕ?", "Р‘С‹РІР°Р»Рѕ Рё Р»СѓС‡С€Рµ", "Рђ РєР°Рє С‚РµР±Рµ С‚Р°РєРѕРµ?"];
+    const speechPhrases = ["Получайте, твари!", "Ещё раз?", "Больше ни разу!", "Да как вы смеете!", "Да вы чё, серьёзно?", "Бывало и лучше", "А как тебе такое?"];
     const speechCanvas = document.createElement("canvas");
     speechCanvas.width = 512; speechCanvas.height = 128;
     const speechCtx = speechCanvas.getContext("2d");
@@ -1354,7 +1354,7 @@ g.scale.setScalar(1.15);
 scene.add(g);
 return g;
   }
-  // вЂ”вЂ” Р—Р›РћР™ РЎРђРќРўРђ-РљР›РђРЈРЎ в„–2: РўС‘РјРЅС‹Р№ РЎР°РЅС‚Р°-Р‘РѕСЃСЃ СЃ Р»РµРґСЏРЅС‹Рј РїРѕСЃРѕС…РѕРј вЂ”вЂ”
+  // вЂ”вЂ” Р—Р›РћР™ РЎРђРќРўРђ-РљР›РђРЈРЎ в„–2: Тёмный Санта-Р‘РѕСЃСЃ СЃ Р»РµРґСЏРЅС‹Рј РїРѕСЃРѕС…РѕРј вЂ”вЂ”
   function makeNun() {
     const g = new THREE.Group();
     const robeMat  = new THREE.MeshStandardMaterial({ color: 0x1a2a4a, roughness: 0.8, metalness: 0.1 });
@@ -1815,7 +1815,7 @@ return g;
     reloadUntil = 0;
     scoreEl.textContent = 0;
     levelEl.textContent = 1;
-    upgradeLine.textContent = "РЈР»СѓС‡С€РµРЅРёСЏ: РЅРµС‚";
+    upgradeLine.textContent = "Улучшения: нет";
      // reset world
      setActiveStage("planet");
      applyLevelAtmosphere(1);
@@ -1890,21 +1890,21 @@ return g;
       type = "slime";
       r = 24;
       mesh = makeSlime();
-      label = makeTextSprite("РЎР»РёР·СЊ");
+      label = makeTextSprite("Слизь");
       speed = Math.max(2.0, 2.2 + (sl - 1) * 0.12);
     } else if (spaceMode) {
       if (Math.random() < 0.35) {
         type = "meteor";
         r = 20;
         mesh = makeMeteorite();
-        label = makeTextSprite("РњРµС‚РµРѕСЂРёС‚");
+        label = makeTextSprite("Метеорит");
         speed = Math.max(2.4, 2.6 + (sl - 1) * 0.12);
       } else {
         const isNun = Math.random() < 0.35;
         type = isNun ? "nun" : "zombie";
         r = isNun ? 22 : 28;
         mesh = isNun ? makeNun() : makeZombie();
-        label = makeTextSprite(isNun ? "РўС‘РјРЅС‹Р№ РЎР°РЅС‚Р°" : "Р—Р»РѕР№ РЎР°РЅС‚Р°");
+        label = makeTextSprite(isNun ? "Тёмный Санта" : "Злой Санта");
         speed = Math.max(2.2, (isNun ? 2.8 : 2.2) + (sl - 1) * 0.12);
       }
     } else {
@@ -1912,7 +1912,7 @@ return g;
       type = isNun ? "nun" : "zombie";
       r = isNun ? 22 : 28;
       mesh = isNun ? makeNun() : makeZombie();
-      label = makeTextSprite(isNun ? "РўС‘РјРЅС‹Р№ РЎР°РЅС‚Р°" : "Р—Р»РѕР№ РЎР°РЅС‚Р°");
+      label = makeTextSprite(isNun ? "Тёмный Санта" : "Злой Санта");
       // РћРґРёРЅР°РєРѕРІР°СЏ СЃРєРѕСЂРѕСЃС‚СЊ РЅР° РІСЃРµС… СѓСЂРѕРІРЅСЏС…: РїРѕРІС‹С€РµРЅРЅР°СЏ Р±Р°Р·Р° + СЂРѕСЃС‚ СЃ СѓСЂРѕРІРЅРµРј
       speed = Math.max(1.8, (isNun ? 2.6 : 1.8) + (level - 1) * 0.12);
     }
@@ -2362,7 +2362,7 @@ return g;
            }
            addParticles(b.x, b.y, 0xff6600, 45);
            beep(120, 0.4, "sawtooth", 0.15);
-           upgradeLine.textContent = "Р‘РѕРЅСѓСЃ: Р”РёРЅР°РјРёС‚! рџ’Ґ";
+           upgradeLine.textContent = "Бонус: Динамит! 💥";
          } else if (b.kind === "freeze") {
            freezeUntil = performance.now() + 15000;
            for (let j = enemies.length - 1; j >= 0; j--) {
@@ -2375,11 +2375,11 @@ return g;
            }
            addParticles(b.x, b.y, 0x66ccff, 35);
            beep(880, 0.2, "sine", 0.1);
-           upgradeLine.textContent = "Р‘РѕРЅСѓСЃ: Р—Р°РјРѕСЂРѕР·РєР°! вќ„пёЏ";
+           upgradeLine.textContent = "Бонус: Заморозка! ❄️";
          } else {
            buffUntil = performance.now() + 6000;
-           if (spaceMode && !planetMode) { slowUntil = performance.now() + 20000; upgradeLine.textContent = "РЈР»СѓС‡С€РµРЅРёСЏ: Р·Р°РјРµРґР»РµРЅРёРµ РІСЂР°РіРѕРІ 20СЃ"; }
-           upgradeLine.textContent = `РЈР»СѓС‡С€РµРЅРёСЏ: РЈСЃРёР»РµРЅРЅС‹Р№ РїР°СЂ (${b.name}) вЂ” РїР»РѕС‰Р°РґСЊ +100%`;
+           if (spaceMode && !planetMode) { slowUntil = performance.now() + 20000; upgradeLine.textContent = "Улучшения: замедление врагов 20с"; }
+            upgradeLine.textContent = `Улучшения: Усиленный пар (${b.name}) — площадь +100%`;
            addParticles(b.x, b.y, flavorColorHex(b.flavor), 22);
            beep(680, 0.14, "triangle", 0.09);
          }
@@ -2614,12 +2614,12 @@ for (const h of houses) {
      const nowT = performance.now();
      if (nowT < freezeUntil) {
        const rem = Math.ceil((freezeUntil - nowT) / 1000);
-       upgradeLine.textContent = `Р—Р°РјРѕСЂРѕР·РєР°: ${rem}СЃ вќ„пёЏ`;
+        upgradeLine.textContent = `Заморозка: ${rem}с ❄️`;
      } else if (nowT < buffUntil) {
        const rem = Math.ceil((buffUntil - nowT) / 1000);
-       upgradeLine.textContent = `РЈР»СѓС‡С€РµРЅРёСЏ: РЈСЃРёР»РµРЅРЅС‹Р№ РїР°СЂ (${rem}СЃ)`;
+        upgradeLine.textContent = `Улучшения: Усиленный пар (${rem}с)`;
      } else {
-       upgradeLine.textContent = "РЈР»СѓС‡С€РµРЅРёСЏ: РЅРµС‚";
+       upgradeLine.textContent = "Улучшения: нет";
      }
   }
 
@@ -2703,13 +2703,13 @@ for (const h of houses) {
     overlay.classList.remove("hidden");
     overlayInner.innerHTML = "";
     const h1 = document.createElement("h1");
-    h1.textContent = "рџЋЃ РЎСѓРЅРґСѓРє СѓР»СѓС‡С€РµРЅРёР№!";
+    h1.textContent = "🎁 Сундук улучшений!";
     overlayInner.appendChild(h1);
     const p = document.createElement("p");
-    p.textContent = "Р’С‹Р±РµСЂРё РћР”РРќ РїСЂРµРґРјРµС‚ вЂ” РѕРЅ Р±СѓРґРµС‚ СЂР°Р±РѕС‚Р°С‚СЊ РќРђР’РЎР•Р“Р”Рђ:";
+    p.textContent = "Выбери ОДИН предмет — он будет работать НАВСЕГДА:";
     overlayInner.appendChild(p);
     const allOptions = [
-      { key: "lives", title: "вќ¤пёЏ 4 Р¶РёР·РЅРё РЅР°РІСЃРµРіРґР°", desc: "Р‘Р°Р·РѕРІРѕРµ Р·РґРѕСЂРѕРІСЊРµ СѓРІРµР»РёС‡РµРЅРѕ РґРѕ 4" },
+      { key: "lives", title: "❤️пёЏ 4 Р¶РёР·РЅРё РЅР°РІСЃРµРіРґР°", desc: "Р‘Р°Р·РѕРІРѕРµ Р·РґРѕСЂРѕРІСЊРµ СѓРІРµР»РёС‡РµРЅРѕ РґРѕ 4" },
       { key: "bullets", title: "рџ”« +2 РїСѓР»Рё Рє Р·Р°Р»РїСѓ", desc: "Р’С‹СЃС‚СЂРµР» СЂР°СЃСЃС‹РїР°РµС‚СЃСЏ РЅР° 5 РїСѓР»СЊ РІРјРµСЃС‚Рѕ 3" },
       { key: "score", title: "рџ’° 20 РѕС‡РєРѕРІ Р·Р° РјРѕРЅСЃС‚СЂР°", desc: "РќРћ: РјРѕРЅСЃС‚СЂС‹ РѕС‚РЅРёРјР°СЋС‚ СЃСЂР°Р·Сѓ 2 Р¶РёР·РЅРё!" },
     ];
@@ -2717,11 +2717,11 @@ for (const h of houses) {
     const options = allOptions.filter((o) => !_permPerks.includes(o.key));
     if (!options.length) {
       const all = document.createElement("p");
-      all.textContent = "Р’СЃРµ РїСЂРµРґРјРµС‚С‹ СѓР¶Рµ СЃРѕР±СЂР°РЅС‹! рџЋ‰";
+      all.textContent = "Все предметы уже собраны! 🎉";
       all.style.color = "#ffd700";
       overlayInner.appendChild(all);
       const btn = document.createElement("button");
-      btn.textContent = "РџСЂРѕРґРѕР»Р¶РёС‚СЊ";
+      btn.textContent = "Продолжить";
       btn.onclick = (e) => {
         e.stopPropagation();
         if (chest) { scene.remove(chest.mesh); chest = null; }
@@ -2763,11 +2763,11 @@ for (const h of houses) {
     overlay.classList.add("hidden");
     overlayInner.innerHTML = "";
     state = "playing";
-    upgradeLine.textContent = "Р СЋРєР·Р°Рє: " + perks.length + "/3 вЂ” " + key;
+     upgradeLine.textContent = "Рюкзак: " + perks.length + "/3 — " + key;
     beep(880, 0.2, "triangle", 0.1);
   }
 
-  // ================= РЈР РћР’Р•РќР¬: Р—РћР›РћРўРћР• РџРћР›Р• =================
+  // ================= УРОВЕНЬ: Р—РћР›РћРўРћР• РџРћР›Р• =================
   function enterFieldMode() {
     setActiveStage("field");
     stageAmbientRef.current = 0.6;
@@ -2791,7 +2791,7 @@ for (const h of houses) {
     hemi.intensity = stageHemiRef.current = 0.5;
     dir.color.set(0xf5e78a);
     dir.intensity = 0.8;
-    upgradeLine.textContent = "Р—РѕР»РѕС‚РѕРµ РїРѕР»Рµ: РїСѓС‚СЊ Рє Р·Р°РјРєСѓ! рџЊѕ";
+    upgradeLine.textContent = "Золотое поле: путь к замку! 🌾";
 
     // Р—РµРјР»СЏ: Р·РѕР»РѕС‚РѕРµ РїС€РµРЅРёС‡РЅРѕРµ РїРѕР»Рµ
     // РґРµРєРѕСЂР°С†РёРё РЅР°СЂРёСЃРѕРІР°РЅС‹ РІ backgrounds.js
@@ -2909,20 +2909,20 @@ for (const h of houses) {
     overlay.classList.remove("hidden");
     overlayInner.innerHTML = "";
     const h1 = document.createElement("h1");
-    h1.textContent = "РРіСЂР° РѕРєРѕРЅС‡РµРЅР°";
+    h1.textContent = "Таблица рекордов";
     overlayInner.appendChild(h1);
     const p = document.createElement("p");
     p.textContent = `Р’Р°С€ СЃС‡С‘С‚: ${score}. Р РµРєРѕСЂРґ: ${best}.`;
     overlayInner.appendChild(p);
     const btn = document.createElement("button");
-    btn.textContent = "РРіСЂР°С‚СЊ СЃРЅРѕРІР°";
+    btn.textContent = "Играть снова";
     btn.onclick = (e) => {
       e.stopPropagation();
       startGame();
     };
     overlayInner.appendChild(btn);
     const lbTitle = document.createElement("h3");
-    lbTitle.textContent = "РўР°Р±Р»РёС†Р° СЂРµРєРѕСЂРґРѕРІ";
+    lbTitle.textContent = "Таблица рекордов";
     lbTitle.style.color = "#ff7a18";
     overlayInner.appendChild(lbTitle);
     const lb = document.createElement("div");
@@ -3120,7 +3120,7 @@ function enterSpaceMode() {
     hemi.intensity = stageHemiRef.current = 0.05;
     dir.color.set(0xffffff);
     dir.intensity = 0.7;
-    upgradeLine.textContent = "РљРѕСЃРјРѕСЃ: РїР»Р°РЅРµС‚С‹, Р°СЃС‚РµСЂРѕРёРґС‹ Рё Р·РІС‘Р·РґС‹! рџљЂ";
+    upgradeLine.textContent = "Космос: скафандры и реактивные ранцы! 🚀";
 
     // РґРµРєРѕСЂР°С†РёРё РЅР°СЂРёСЃРѕРІР°РЅС‹ РІ backgrounds.js
   }
@@ -3150,7 +3150,7 @@ function enterPlanetMode() {
     hemi.intensity = stageHemiRef.current = 0.45;
     dir.color.set(0xffffff);
     dir.intensity = 0.6;
-    upgradeLine.textContent = "Р—РёРјРЅСЏСЏ РґРµСЂРµРІРЅСЏ: РЎР°РЅС‚С‹ Рё РїРѕРґР°СЂРєРё! вќ„пёЏ";
+    upgradeLine.textContent = "Планета: слизь, камни и замок! 🌽🏰";
 
     // Р—РµРјР»СЏ: Р·Р°СЃРЅРµР¶РµРЅРЅРѕРµ РїРѕР»Рµ
     const snowTex = (() => {
@@ -3326,7 +3326,7 @@ function enterCityMode() {
     hemi.intensity = stageHemiRef.current = 0.3;
     dir.color.set(0xff44cc);
     dir.intensity = 0.6;
-    upgradeLine.textContent = "РќРµРѕРЅ-СЃРёС‚Рё: Р±Р°С€РЅРё Рё СЂРµРєР»Р°РјРЅС‹Рµ РѕРіРЅРё! рџЏ™пёЏ";
+    upgradeLine.textContent = "Неон-сити: башни и рекламные огни! 🏙️";
 
     // РґРµРєРѕСЂР°С†РёРё РЅР°СЂРёСЃРѕРІР°РЅС‹ РІ backgrounds.js
   }
@@ -3434,7 +3434,7 @@ function enterCityMode() {
     spawnTimer = 1200;
     bonusTimer = 5000;
     cinematicStarted = true;
-    upgradeLine.textContent = kind === "planet" ? "РЈСЂРѕРІРµРЅСЊ 20: РЅРѕРІС‹Р№ РјРёСЂ! рџЄђ" : kind === "city" ? "РЈСЂРѕРІРµРЅСЊ 50: РІСЉРµР·Р¶Р°РµРј РІ РіРѕСЂРѕРґ! рџЏ™пёЏ" : "РЈСЂРѕРІРµРЅСЊ 5: Р·Р°РїСѓСЃРє! рџљЂ";
+    upgradeLine.textContent = kind === "planet" ? "Уровень 20: новый мир! 🪐" : kind === "city" ? "Уровень 50: въезжаем в город! 🏙️" : "Уровень 5: запуск! 🚀";
     if (!playCutsceneVideo(kind, () => finishCinematic(kind))) finishCinematic(kind);
     return true;
   }
@@ -3679,7 +3679,7 @@ function enterCityMode() {
     hideLoreCaption();
   }
 
-  // ================= Р‘Р•РЎРўРРђР РР™ / Р›РћР  (РёРєРѕРЅРєР° в„№пёЏ РІ РјРµРЅСЋ) вЂ” 3D-РІРµСЂСЃРёСЏ =================
+  // ================= Р‘Р•РЎРўРРђР РР™ / Р›РћР  (РёРєРѕРЅРєР° ℹ️ РІ РјРµРЅСЋ) вЂ” 3D-РІРµСЂСЃРёСЏ =================
   // 3D-РІРёС‚СЂРёРЅР°: СЃРІРѕСЏ РєР°РјРµСЂР°/СЃС†РµРЅР° РЅР° overlay-РєР°РЅРІР°СЃРµ, РјРѕРґРµР»СЊ РєСЂСѓС‚РёС‚СЃСЏ РЅР° 360В° РєР°Рє РїРёРєР°Рї-Р±РѕРЅСѓСЃ.
   let bestiaryViewer = null; // { scene, camera, renderer, current, turntable }
   const BESTIARY_ENTRIES = [
@@ -3691,17 +3691,17 @@ function enterCityMode() {
         g.add(body);
         return g;
       } },
-    { key: "zombie", title: "Р—Р»РѕР№ РЎР°РЅС‚Р°", color: "#ff6b6b", make: () => makeZombie() },
-    { key: "nun", title: "РўС‘РјРЅС‹Р№ РЎР°РЅС‚Р°", color: "#74c0fc", make: () => makeNun() },
-    { key: "meteor", title: "РњРµС‚РµРѕСЂРёС‚", color: "#ffa94d", make: () => makeMeteorite() },
-    { key: "slime", title: "РЎР»РёР·СЊ", color: "#51cf66", make: () => makeSlime() },
+    { key: "zombie", title: "Злой Санта", color: "#ff6b6b", make: () => makeZombie() },
+    { key: "nun", title: "Тёмный Санта", color: "#74c0fc", make: () => makeNun() },
+    { key: "meteor", title: "Метеорит", color: "#ffa94d", make: () => makeMeteorite() },
+    { key: "slime", title: "Слизь", color: "#51cf66", make: () => makeSlime() },
     { key: "pedestrian", title: "РџСЂРѕС…РѕР¶РёР№", color: "#ff8787", make: () => makePedestrian(0xdd4444) },
     { key: "ship", title: "РљРѕСЂР°Р±Р»СЊ", color: "#99e9f2", make: () => makeSpaceship() },
   ];
   const BESTIARY_LORE = {
     vape: "РџРѕСЃР»РµРґРЅРёР№ Р¶РёРІРѕР№ РІРµР№Рї РІ РіРѕСЂРѕРґРєРµ РЎРІРёС‚-РҐРѕР»Р»РѕСѓ. РљРѕРіРґР°-С‚Рѕ РѕРЅ Р±С‹Р» РѕР±С‹С‡РЅС‹Рј РєР»СѓР±РЅРёС‡РЅС‹Рј РїРѕРґРѕРј СЃ РїРѕР»РєРё РјР°РіР°Р·РёРЅР°, РЅРѕ РѕРґРЅР°Р¶РґС‹ РЅРѕС‡СЊСЋ РїСЂРёР·СЂР°Рє РѕСЃРЅРѕРІР°С‚РµР»СЏ Р·Р°РІРѕРґР° РІРґРѕС…РЅСѓР» РІ РЅРµРіРѕ Р¶РёР·РЅСЊ. РўРµРїРµСЂСЊ РѕРЅ РїР°СЂР°-РґС‹С€Р°С‰РёР№ РіРµСЂРѕР№, РєРѕС‚РѕСЂС‹Р№ СЃС‚СЂРµР»СЏРµС‚ Р°СЂРѕРјР°С‚РЅС‹Рј РїР°СЂРѕРј Рё Р·Р°С‰РёС‰Р°РµС‚ СЃРІРѕР№ РјР°РіР°Р·РёРЅ РѕС‚ РЅРµР¶РёС‚Рё.",
     zombie: "РЎР°РЅС‚Р°-РљР»Р°СѓСЃС‹, РєРѕС‚РѕСЂС‹Рј РЅРµ Р·Р°РїР»Р°С‚РёР»Рё Р·Р° overtime РІ РєР°РЅСѓРЅ РќРѕРІРѕРіРѕ РіРѕРґР°. РўРµРїРµСЂСЊ РѕРЅРё Р·Р»С‹Рµ: РІРѕСЂСѓСЋС‚ РїРѕРґР°СЂРєРё РёР· РІРёС‚СЂРёРЅ РјР°РіР°Р·РёРЅР° Рё РЅРµСЃСѓС‚ РёС… РІ РјРµС€РєР°С… РѕР±СЂР°С‚РЅРѕ РІ СЃРІРѕСЋ РїРµС‰РµСЂСѓ РЅР° РЎРµРІРµСЂРЅРѕРј РїРѕР»СЋСЃРµ. РњРµРґР»РµРЅРЅС‹Рµ, РЅРѕ РёС… РјРЅРѕРіРѕ. РџРѕСЏРІР»СЏСЋС‚СЃСЏ СЃ 1 СѓСЂРѕРІРЅСЏ, РЅРѕС‡СЊСЋ РЅР° Р·Р°СЃРЅРµР¶РµРЅРЅРѕРј С€РѕСЃСЃРµ.",
-    nun: "РўС‘РјРЅС‹Р№ РЎР°РЅС‚Р° вЂ” СЃР°РјС‹Р№ РјРѕРіСѓС‡РёР№ РёР· Р·Р»С‹С… РЎР°РЅС‚Р°-РљР»Р°СѓСЃРѕРІ. Р•РіРѕ Р»РµРґСЏРЅРѕР№ РїРѕСЃРѕС… Р·Р°РјРѕСЂР°Р¶РёРІР°РµС‚ РїР°СЂ, Р° РіР»Р°Р·Р° РіРѕСЂСЏС‚ СЃРёРЅРёРј РѕРіРЅС‘Рј. Р‘С‹СЃС‚СЂРµРµ РѕР±С‹С‡РЅС‹С… РЎР°РЅС‚Р° Рё РЅР°РіР»РµРµ: РёРґС‘С‚ РїРѕ С†РµРЅС‚СЂСѓ РґРѕСЂРѕРіРё Рё РєРѕР»РґСѓРµС‚ РїСЂСЏРјРѕ РЅР° С…РѕРґСѓ. РџРѕСЏРІР»СЏРµС‚СЃСЏ СЃ 1 СѓСЂРѕРІРЅСЏ.",
+    nun: "Тёмный Санта вЂ” СЃР°РјС‹Р№ РјРѕРіСѓС‡РёР№ РёР· Р·Р»С‹С… РЎР°РЅС‚Р°-РљР»Р°СѓСЃРѕРІ. Р•РіРѕ Р»РµРґСЏРЅРѕР№ РїРѕСЃРѕС… Р·Р°РјРѕСЂР°Р¶РёРІР°РµС‚ РїР°СЂ, Р° РіР»Р°Р·Р° РіРѕСЂСЏС‚ СЃРёРЅРёРј РѕРіРЅС‘Рј. Р‘С‹СЃС‚СЂРµРµ РѕР±С‹С‡РЅС‹С… РЎР°РЅС‚Р° Рё РЅР°РіР»РµРµ: РёРґС‘С‚ РїРѕ С†РµРЅС‚СЂСѓ РґРѕСЂРѕРіРё Рё РєРѕР»РґСѓРµС‚ РїСЂСЏРјРѕ РЅР° С…РѕРґСѓ. РџРѕСЏРІР»СЏРµС‚СЃСЏ СЃ 1 СѓСЂРѕРІРЅСЏ.",
     meteor: "РћР±Р»РѕРјРѕРє Р°СЃС‚РµСЂРѕРёРґР°, РєРѕС‚РѕСЂС‹Р№ СѓРїР°Р» РІРјРµСЃС‚Рµ СЃ РєРѕСЂР°Р±Р»С‘Рј РёРЅРѕРїР»Р°РЅРµС‚СЏРЅ. Р“РѕСЂСЏС‡РёР№, Р·Р»РѕР№ Рё РїР°С…РЅРµС‚ РіРѕСЂРµР»С‹Рј РєР°СЂС‚СЂРёРґР¶РµРј. Р’ РєРѕСЃРјРѕСЃРµ (СЃ 5 СѓСЂРѕРІРЅСЏ) РјРµС‚РµРѕСЂРёС‚С‹ Р»РµС‚СЏС‚ РїСЂСЏРјРѕ РЅР° С‚РµР±СЏ вЂ” РёС… РїСЂРёРЅРѕСЃРёС‚ РјР°РіРЅРёС‚РЅР°СЏ Р±СѓСЂСЏ.",
     slime: "Р–РёРІР°СЏ СЃР»РёР·СЊ СЃ РїР»Р°РЅРµС‚С‹ Р’РµР№Рї-РџСЂР°Р№Рј. РЎСЉРµРґР°РµС‚ РІСЃС‘, С‡С‚Рѕ РїР°С…РЅРµС‚ С„СЂСѓРєС‚Р°РјРё. РџРѕСЏРІР»СЏРµС‚СЃСЏ РЅР° РїР»Р°РЅРµС‚Рµ (СЃ 20 СѓСЂРѕРІРЅСЏ) РёР· РґСЂРµРІРЅРёС… СЂР°СЃРєРѕРїРѕРє СЂСЏРґРѕРј СЃРѕ РЎС‚РѕСѓРЅС…РµРЅРґР¶РµРј.",
     pedestrian: "РћР±С‹С‡РЅС‹Рµ Р¶РёС‚РµР»Рё РіРѕСЂРѕРґР° РќРµРѕРЅ-РЎРёС‚Рё (СЃ 50 СѓСЂРѕРІРЅСЏ). РћРЅРё РЅРё РІ С‡С‘Рј РЅРµ РІРёРЅРѕРІР°С‚С‹! Р•СЃР»Рё Р·Р°РґРµС‚СЊ РёС… РїР°СЂРѕРј вЂ” С‚РµСЂСЏРµС€СЊ РѕС‡РєРё, Р° РѕРЅРё РєСЂРёС‡Р°С‚ РІСЃСЏРєРѕРµ. РњР°С€РёРЅС‹ РµР·РґСЏС‚ СЃР°РјРё РїРѕ СЃРµР±Рµ вЂ” Сѓ РЅРёС… Р°РІС‚РѕРїРёР»РѕС‚ РѕС‚ Sweethollow Motors.",
@@ -3760,7 +3760,7 @@ function enterCityMode() {
     v.current = wrap;
     v.turntable = wrap;
     // Р»РѕСЂ Рё Р·Р°РіРѕР»РѕРІРѕРє
-    document.getElementById("bestiaryTitle").innerHTML = entry.title + " <span style='color:" + entry.color + "'>в—Џ</span>";
+    document.getElementById("bestiaryTitle").innerHTML = entry.title + " <span style='color:" + entry.color + "'>●</span>";
     document.getElementById("bestiaryLore").textContent = BESTIARY_LORE[entry.key] || "";
     // РїРѕРґСЃРІРµС‚РєР° Р°РєС‚РёРІРЅРѕР№ РєРЅРѕРїРєРё
     const tabs = document.querySelectorAll(".bestiary-tab");
@@ -3797,7 +3797,7 @@ function enterCityMode() {
     overlay.classList.remove("hidden");
     overlayInner.innerHTML = "";
     const h1 = document.createElement("h1");
-    h1.textContent = "рџ“– Р‘РµСЃС‚РёР°СЂРёР№ Рё Р»РѕСЂ";
+    h1.textContent = "📖 Бестиарий и лор";
     h1.style.cssText = "font-size:20px;margin-bottom:0;"; // РєРѕРјРїР°РєС‚РЅС‹Р№ Р·Р°РіРѕР»РѕРІРѕРє (РѕР±С‹С‡РЅС‹Р№ h1 40px РЅРµ РІР»РµР·Р°РµС‚)
     overlayInner.appendChild(h1);
     // 3D-РІРёС‚СЂРёРЅР°
@@ -3826,7 +3826,7 @@ function enterCityMode() {
     });
     overlayInner.appendChild(tabs);
     const btn = document.createElement("button");
-    btn.textContent = "в†ђ РќР°Р·Р°Рґ РІ РјРµРЅСЋ";
+    btn.textContent = "← Назад в меню";
     btn.onclick = (e) => { e.stopPropagation(); stopBestiaryViewer(); buildMenu(); };
     overlayInner.appendChild(btn);
     bestiaryShow(0);
@@ -3839,18 +3839,18 @@ function enterCityMode() {
     const crest = document.createElement("div");
     crest.className = "holiday-crest";
     crest.setAttribute("aria-hidden", "true");
-    crest.innerHTML = "<span class=\"crest-snow\">вќ„</span><span class=\"crest-present\">рџЋЃ</span><span class=\"crest-snow crest-snow-right\">вќ„</span>";
+    crest.innerHTML = "<span class=\"crest-snow\">❄</span><span class=\"crest-present\">🎁</span><span class=\"crest-snow crest-snow-right\">❄</span>";
     overlayInner.appendChild(crest);
     const h1 = document.createElement("h1");
     h1.textContent = "Sweet Zombie Hunt";
     overlayInner.appendChild(h1);
     const sub = document.createElement("p");
     sub.className = "menu-subtitle";
-    sub.textContent = "РќРћР’РћР“РћР”РќРР™ 3D-Р—РђР‘Р•Р“ В· РЎР•Р—РћРќ 2026";
+    sub.textContent = "СЕЗОННЫЙ 3D-ЗАБЕГ · ЗИМА 2026";
     overlayInner.appendChild(sub);
     const seasonalNote = document.createElement("div");
     seasonalNote.className = "seasonal-note";
-    seasonalNote.textContent = "рџЋ„ Р—Р°СЃРЅРµР¶РµРЅРЅС‹Р№ Sweet Hollow Р¶РґС‘С‚ Р·Р°С‰РёС‚РЅРёРєР° В· РЎРѕР±РёСЂР°Р№ РїРѕРґР°СЂРєРё Рё РѕС‚Р±РµР№СЃСЏ РѕС‚ Р·Р»С‹С… РЎР°РЅС‚";
+    seasonalNote.textContent = "🎄 Заснеженный Sweet Hollow ждёт защитника · Собирай подарки и отбейся от злых Сант";
     overlayInner.appendChild(seasonalNote);
     // вЂ”вЂ” Р Р®РљР—РђРљ (3 СЃР»РѕС‚Р°, РїСЂРµРґРјРµС‚С‹ РќРђР’РЎР•Р“Р”Рђ) вЂ”вЂ”
     let _menuPerks = [];
@@ -3858,16 +3858,16 @@ function enterCityMode() {
     const bpWrap = document.createElement("div");
     bpWrap.style.cssText = "display:flex;align-items:center;gap:10px;margin:10px 0;padding:10px;background:rgba(255,122,24,0.08);border:1px solid rgba(255,122,24,0.4);border-radius:12px;";
     const bpIcon = document.createElement("div");
-    bpIcon.textContent = "рџЋ’";
+    bpIcon.textContent = "🎒";
     bpIcon.style.cssText = "font-size:34px;";
     bpWrap.appendChild(bpIcon);
     const bpLabel = document.createElement("div");
-    bpLabel.textContent = "Р СЋРєР·Р°Рє РїРµСЂРєРѕРІ:";
+    bpLabel.textContent = "Рюкзак перков:";
     bpLabel.style.cssText = "font-size:13px;color:#ccc;";
     bpWrap.appendChild(bpLabel);
     const bpSlots = document.createElement("div");
     bpSlots.style.cssText = "display:flex;gap:6px;";
-  const perkIcons = { lives: "вќ¤пёЏ", bullets: "рџ”«", score: "рџ’°" };
+  const perkIcons = { lives: "❤️пёЏ", bullets: "рџ”«", score: "рџ’°" };
     const perkNames = { lives: "4 Р¶РёР·РЅРё РЅР°РІСЃРµРіРґР°", bullets: "+2 РїСѓР»Рё Рє Р·Р°Р»РїСѓ", score: "20 РѕС‡РєРѕРІ (2 СѓСЂРѕРЅР°)" };
     for (let i = 0; i < 3; i++) {
       const slot = document.createElement("div");
@@ -3880,7 +3880,7 @@ function enterCityMode() {
     bpWrap.appendChild(bpSlots);
     // вЂ”вЂ” РРљРћРќРљРђ РРќР¤Рћ (СЃРїСЂР°РІР° РѕС‚ СЂСЋРєР·Р°РєР°) вЂ”вЂ”
     const infoBtn = document.createElement("button");
-    infoBtn.textContent = "в„№пёЏ";
+    infoBtn.textContent = "ℹ️";
     infoBtn.title = "Р‘РµСЃС‚РёР°СЂРёР№ Рё Р»РѕСЂ РёРіСЂС‹";
     infoBtn.style.cssText = "margin-left:auto;width:44px;height:44px;font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;background:rgba(122,162,255,0.15);border:1px solid rgba(122,162,255,0.5);border-radius:12px;cursor:pointer;flex-shrink:0;";
     infoBtn.onclick = (e) => { e.stopPropagation(); showBestiary(); };
@@ -3895,7 +3895,7 @@ function enterCityMode() {
     overlayInner.appendChild(tgWrap);
     {
       const btn = document.createElement("button");
-      btn.textContent = "РРіСЂР°С‚СЊ";
+      btn.textContent = "Играть";
       btn.onclick = (e) => {
         e.stopPropagation();
         startGame();
@@ -3918,7 +3918,7 @@ function enterCityMode() {
       loadTelegramWidget(tgWrap);
     } else {
       const logout = document.createElement("button");
-      logout.textContent = "Р’С‹Р№С‚Рё РёР· Telegram";
+      logout.textContent = "Выйти из Telegram";
       logout.style.cssText = "margin-top:6px;padding:8px 14px;font-size:12px;border:1px solid rgba(255,255,255,0.2);border-radius:8px;background:transparent;color:#ccc;cursor:pointer;";
       logout.onclick = (e) => {
         e.stopPropagation();
@@ -3930,7 +3930,7 @@ function enterCityMode() {
       overlayInner.appendChild(logout);
     }
     const lbTitle = document.createElement("h3");
-    lbTitle.textContent = "РўР°Р±Р»РёС†Р° СЂРµРєРѕСЂРґРѕРІ";
+    lbTitle.textContent = "Таблица рекордов";
     lbTitle.style.color = "#ff7a18";
     overlayInner.appendChild(lbTitle);
     const lb = document.createElement("div");
@@ -4150,8 +4150,8 @@ function enterCityMode() {
   document.getElementById("hud").appendChild(ammoEl);
   // update lives in loop
   function updateLivesUI() {
-    livesEl.textContent = "вќ¤".repeat(Math.max(0, lives));
-    ammoEl.textContent = reloading ? "РџРµСЂРµР·Р°СЂСЏРґРєР°..." : `РџР°С‚СЂРѕРЅС‹: ${ammo}/${MAX_AMMO}` + (perks.length ? ` | Р СЋРєР·Р°Рє: ${perks.length}/3` : "");
+    livesEl.textContent = "❤️".repeat(Math.max(0, lives));
+    ammoEl.textContent = reloading ? "РџРµСЂРµР·Р°СЂСЏРґРєР°..." : `РџР°С‚СЂРѕРЅС‹: ${ammo}/${MAX_AMMO}` + (perks.length ? ` | Рюкзак: ${perks.length}/3` : "");
   }
 
   let lastTime = performance.now();
