@@ -1,4 +1,4 @@
-﻿(() => {
+(() => {
   "use strict";
 
   const wrap = document.getElementById("gameWrap");
