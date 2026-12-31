@@ -3,7 +3,7 @@
   const cv = document.createElement("canvas");
   cv.id = "bg2d";
   cv.style.cssText = "position:absolute;inset:0";
-  document.getElementById("gameWrap").prepend(cv);
+  document.getElementById("gameWrap").appendChild(cv);
   const c = cv.getContext("2d");
   let W, H, h, U, cx, seed;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;

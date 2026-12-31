@@ -11,7 +11,11 @@
     "jsx": "react-jsx",
     "module": "ESNext",
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
-    "types": ["vite/client", "@testing-library/jest-dom"],
+    "types": [
+      "vite/client",
+      "@testing-library/jest-dom",
+      "vitest/globals"
+    ],
 
     /* Bundler mode */
     "moduleResolution": "Bundler",
@@ -27,7 +31,10 @@
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true,
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@testing-library/jest-dom": ["node_modules/@testing-library/jest-dom/types/index.d.ts"],
+      "vitest/globals": ["node_modules/vitest/globals/types/index.d.ts"],
+      "vite/client": ["node_modules/vite/dist/node/vite.d.ts"]
     }
   }
 }
