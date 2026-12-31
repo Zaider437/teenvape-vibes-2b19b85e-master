@@ -197,8 +197,8 @@
     camera.aspect = W / H;
     const cameraZ = (W * SCALE) / (2 * Math.tan((60 * Math.PI) / 180 / 2));
     try { baseCameraZ = cameraZ; } catch (e) {}
-    // Старый угол обзора: камера строго по центру, без наклона вниз (как было до коммита 11e506d)
-    try { if (!cinematic) { camera.position.set(0, 0, cameraZ); camera.lookAt(0, 0, 0); } } catch (e) { camera.position.set(0, 0, cameraZ); camera.lookAt(0, 0, 0); }
+    // Камера ставится один раз при инициализации; ресайз только обновляет aspect/projection, иначе камера «сбрасывается» в центр
+    if (camera.position.z === 0) { camera.position.set(0, 0, cameraZ); camera.lookAt(0, 0, 0); }
     camera.updateProjectionMatrix();
   }
   window.addEventListener("resize", resize);
